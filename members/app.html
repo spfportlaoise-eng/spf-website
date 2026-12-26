@@ -33,6 +33,9 @@ body.is-staff .office{display:flex}
 .om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
 .om .mob{display:none}
 .lm{display:none}
+.fsw{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:-4px 0 20px;gap:4px}
+.fsw button{border:0;background:none;border-radius:999px;padding:9px 20px;font-weight:700;font-size:15px;color:var(--mute);cursor:pointer}
+.fsw button[aria-selected=true]{background:var(--db);color:#fff}
 .pbl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;min-width:0}
 .pb.off{background:transparent;border-style:dashed}.pb.off .dnm{color:#8aa0a8;font-weight:600}.pb.off .pbp{opacity:.5}
@@ -333,7 +336,9 @@ dialog img{border-radius:12px;max-height:85vh}
 </section>
 
 <section data-p="family" hidden>
-  <div class="hello"><div><h1>My family</h1><p>Your details and your giving. Changes to your details save for your whole family.</p></div></div>
+  <div class="hello"><div><h1>My family</h1><p>Your family's details and your giving.</p></div></div>
+  <div class="fsw" id="fsw" role="tablist"><button type="button" data-fs="det" aria-selected="true">Our details</button><button type="button" data-fs="giv" aria-selected="false">Our giving</button></div>
+  <div id="fam-det">
   <div id="fam-none" class="card" hidden><p class="muted">Your email isn't linked to a family yet. Ask the treasurer or secretary to link it.</p></div>
   <div class="card" id="fphc" hidden style="margin-bottom:16px"><h3>Family photo</h3>
     <div class="fph"><span id="fph-pv"></span><div style="display:grid;gap:8px;flex:1;min-width:200px">
@@ -357,8 +362,9 @@ dialog img{border-radius:12px;max-height:85vh}
     </div>
     <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="f-save">Save changes</button><span class="small muted" id="f-msg"></span></div>
   </form>
-  <div id="giving">
-  <div class="hello" style="margin:34px 0 8px"><div><h2 style="font-size:28px">Our giving</h2><p id="g-sub"></p></div>
+  </div>
+  <div id="giving" hidden>
+  <div class="hello" style="margin:0 0 8px"><div><p id="g-sub"></p></div>
     <select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div>
   <div id="g-dwrap" hidden><h2 class="sh" style="margin-top:6px" id="g-dh"></h2><p class="small muted" id="g-dnote" style="margin:-4px 0 10px"></p><div class="dues" id="g-dues"></div></div>
   <h2 class="sh" style="margin-top:6px">Everything you gave</h2>
@@ -835,7 +841,9 @@ $("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-sa
 
 /* ---------- tabs ---------- */
 const loaders={directory:loadDir,family:()=>{ loadFamily(); loadGiving(); },accounts:loadAccounts,access:loadAccess};
-function show(t){ if(t==="events"||t==="giving") t=t==="events"?"home":"family";
+function famSwitch(w){ document.querySelectorAll("#fsw [data-fs]").forEach(b=>b.setAttribute("aria-selected",b.dataset.fs===w)); $("fam-det").hidden=w!=="det"; $("giving").hidden=w!=="giv"; }
+$("fsw").addEventListener("click",e=>{ const b=e.target.closest("[data-fs]"); if(b) famSwitch(b.dataset.fs); });
+function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home";
   document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   $("ob").classList.toggle("on",!!document.querySelector(`#om [data-t="${t}"]`)&&(t!=="accounts"||innerWidth<=700)); closeOffice();
   document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
