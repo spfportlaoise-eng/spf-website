@@ -135,6 +135,9 @@ const nowM=()=>{ const n=new Date(); return n.getFullYear()+"-"+pad2(n.getMonth(
 function monthsIn(r){ if(!r||!r.from||!r.to) return 0; const a=r.from.slice(0,7), b=r.to.slice(0,7)<nowM()?r.to.slice(0,7):nowM(); if(b<a) return 0;
   return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))+1; }
 const tot=l=>(l||[]).reduce((a,c)=>a+(+c.total||0),0);
+/* the usual monthly rent: the most common rent payment (a double month shouldn't skew it) */
+function rentMonthly(r){ const L=((r&&r.out)||[]).filter(x=>/^rent$/i.test(x.cat)).map(x=>+x.amt); if(!L.length){ const c=((r&&r.outc)||[]).find(c=>/^rent$/i.test(c.cat)); return c&&c.n?(+c.total)/c.n:0; }
+  const f={}; L.forEach(v=>f[v]=(f[v]||0)+1); return +Object.entries(f).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0]; }
 const kEu=v=>{ v=+v||0; return Math.abs(v)>=1000?"€"+(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,"")+"k":"€"+Math.round(v); };
 function change(a,b){ if(!b) return null; return (a-b)/b*100; }
 const chWord=(c,noun)=>c==null?"":Math.abs(c)<1?`about the same as ${noun}`:`${c>0?"up":"down"} ${Math.abs(c).toFixed(Math.abs(c)<10?1:0)}% on ${noun}`;
@@ -180,7 +183,7 @@ function glance(cur,prev,year,extra){
   const same=P&&nc===np, per=v=>v/(nc||1), pper=v=>v/(np||1);
   const fc=+cur.families||0, fp=P?+prev.families||0:0, pfc=fc?(+cur.fam_total||0)/fc/(nc||1):0, pfp=fp?(+prev.fam_total||0)/fp/(np||1):0;
   const sun=(cur.inc||[]).find(c=>/^sunday offering/i.test(c.cat)), rent=(cur.outc||[]).find(c=>/^rent$/i.test(c.cat));
-  const held=(+cur.close.bank||0)+(+cur.close.cash||0), rentMo=rent&&rent.n?(+rent.total)/rent.n:0;
+  const held=(+cur.close.bank||0)+(+cur.close.cash||0), rentMo=rentMonthly(cur);
   const ms=yearMonths(cur,year), live=ms.filter(m=>!m.dim), big=live.slice().sort((a,b)=>b.out-a.out)[0];
   let h=`<h2>${e(year)} at a glance</h2><div class="sum">`+
     tile("Money in",eu(ti),nc<12?`over ${nc} month${nc===1?"":"s"} · ${eu(per(ti))} a month`:`${eu(per(ti))} a month on average`)+
@@ -210,7 +213,7 @@ function glance(cur,prev,year,extra){
 /* One family's year. o: {year, rows, prevRows, cur, prev} */
 function famGlance(o){ const y=o.year, cur=o.cur||{inc:[],outc:[]}, prev=o.prev, nc=monthsIn(cur), np=prev?monthsIn(prev):0, py=String(+y-1);
   const own=o.rows.filter(r=>!PASS(r)), mine=own.reduce((a,r)=>a+(+r.amt||0),0), last=!o.cur?0:(o.prevRows||[]).filter(r=>!PASS(r)).reduce((a,r)=>a+(+r.amt||0),0), ci=tot(cur.inc), co=tot(cur.outc);
-  const rent=(cur.outc||[]).find(c=>/^rent$/i.test(c.cat)), rentMo=rent&&rent.n?(+rent.total)/rent.n:0;
+  const rentMo=rentMonthly(cur);
   const ms=yearMonths(cur,y), byM={}; own.forEach(r=>{ const m=r.d.slice(0,7); byM[m]=(byM[m]||0)+(+r.amt||0); });
   const live=ms.filter(m=>!m.dim), gave=live.filter(m=>byM[m.m]).length, du=o.due;
   /* with dues: a month is filled once its dues are covered, empty while still to pay; without: filled when they gave */
@@ -232,5 +235,5 @@ function famGlance(o){ const y=o.year, cur=o.cur||{inc:[],outc:[]}, prev=o.prev,
   h+=`<div class="pverse">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”<small>2 Corinthians 9:7 (KJV)</small></div><p class="note" style="text-align:center">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p>`;
   return h; }
 
-window.SPFPrint={report,giving,period,show,close,glance,famGlance,monthsIn};
+window.SPFPrint={report,giving,period,show,close,glance,famGlance,monthsIn,charts:{rentMonthly,monthBars,heldLine,catBars,yearMonths,legend,tot,change,chWord,COL,eu,MONL}};
 })();

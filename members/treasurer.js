@@ -187,7 +187,7 @@ function vEntries(){
     <form class="tform" id="t-add">${entryFields("ta-")}<div class="wall" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn">Save entry</button><span class="small muted" id="t-amsg"></span></div></form>
     <datalist id="t-notes">${[...new Set(tx.map(t=>t.note).filter(Boolean))].slice(0,200).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg" id="tf-y" style="margin:0">${[...yrs,""].map(y=>`<button type="button" data-y="${y}" aria-pressed="${F.y===y}">${y||"All years"}</button>`).join("")}</div>
-    <button type="button" class="btn line sm" id="tf-print">Print these entries</button></div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn line sm" id="tf-print">Print these entries</button><button type="button" class="btn sm" id="tf-pres">Present ${esc(F.y||String(YEAR))}</button></div></div>
   <div class="filters"><select id="tf-m"><option value="">${F.y?"All of "+F.y:"All months"}</option>${months.filter(m=>!F.y||m.startsWith(F.y)).map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
     <select id="tf-k">${[["","In and out"],["in","Money in"],["out","Money out"],["move","Cash to bank"],["norc","Out, no receipt"]].map(([v,l])=>`<option value="${v}" ${F.k===v?"selected":""}>${l}</option>`).join("")}</select>
     <select id="tf-c"><option value="">All categories</option>${cats.map(c=>`<option ${F.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
@@ -241,6 +241,13 @@ async function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector
   SPFPrint.report({title, period:P.label, filters:prFilters(), open, close, inc, out:F.k==="move"?null:out, moves, layout:lay, sign:$("pr-sig")&&$("pr-sig").checked,
     glance:gl, by:ME&&(ME.name||ME.email), file:`SPF ${title} ${F.m||F.y||"all years"}`.replace(/\s+/g," ")}); }
 B().addEventListener("click",e=>{ if(e.target.closest("#tf-print")) printAsk(); });
+/* the year as a full-screen slideshow for the projector */
+async function present(btn){ const y=T.f.y||String(YEAR); btn.disabled=true; const was=btn.textContent; btn.textContent="Getting the figures…";
+  const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
+  try{ const cur=await R(y), prev=await R(+y-1); if(!cur) return alert(`Nothing recorded for ${y} yet.`);
+    const d=duesSum(+y); SPFPresent.open(cur,prev,y,{dues:d.n?d:null}); }
+  catch(err){ fail(err,"get the figures"); } finally{ btn.disabled=false; btn.textContent=was; } }
+B().addEventListener("click",e=>{ const b=e.target.closest("#tf-pres"); if(b) present(b); });
 document.addEventListener("click",e=>{ const l=e.target.closest("#pr-lay [data-lay]"); if(l){ l.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===l)); }
   if(e.target.closest("#pr-go")) printGo(); });
 /* year view: what came in from last year and what goes on to the next (bank + cash) */
