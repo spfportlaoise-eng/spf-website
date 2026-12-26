@@ -42,6 +42,7 @@ label.per{cursor:pointer;display:inline-flex;gap:6px;align-items:center}label.pe
 .bhead{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}.bhead h3{font-size:19px;margin:0}
 .payform{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--ash-l);padding:12px;border-radius:12px}.payform .field{flex:1 1 140px}
 .tact{display:flex;gap:4px;justify-content:flex-end}
+.ln.sub{font-size:13px;color:var(--mute);padding:2px 0 6px 14px;font-style:italic}
 .tact button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:13px;text-decoration:underline;padding:2px 4px}
 .rcb{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:12px;padding:2px 9px;cursor:pointer;color:var(--db);white-space:nowrap}
 .rcb.miss{border-color:#f0d49c;color:#8a5a00;background:#fbefd9}
@@ -179,12 +180,14 @@ const autoBill=p=>{ const c=$(p+"cat"), b=$(p+"bill"); if(!c||!b||b.value) retur
 
 function vEntries(){
   const tx=T.data.tx, months=[...new Set(tx.map(t=>t.d.slice(0,7)))], cats=[...new Set(tx.map(t=>t.cat).filter(Boolean))].sort();
-  const F=T.f||(T.f={m:"",k:"",c:"",fam:"",q:""});
+  const F=T.f||(T.f={y:String(YEAR),m:"",k:"",c:"",fam:"",q:""});
+  const yrs=[...new Set([...tx.map(t=>t.d.slice(0,4)),String(YEAR)])].sort();
   B().innerHTML=`<div class="card tw" style="margin-bottom:18px"><h3>Add an entry</h3>
     <div class="seg" id="t-kind">${[["in","Money in"],["out","Money out"],["move","Cash to bank"]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${T.kind===k}">${l}</button>`).join("")}</div>
     <form class="tform" id="t-add">${entryFields("ta-")}<div class="wall" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn">Save entry</button><span class="small muted" id="t-amsg"></span></div></form>
     <datalist id="t-notes">${[...new Set(tx.map(t=>t.note).filter(Boolean))].slice(0,200).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
-  <div class="filters"><select id="tf-m"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
+  <div class="seg" id="tf-y">${[...yrs,""].map(y=>`<button type="button" data-y="${y}" aria-pressed="${F.y===y}">${y||"All years"}</button>`).join("")}</div>
+  <div class="filters"><select id="tf-m"><option value="">${F.y?"All of "+F.y:"All months"}</option>${months.filter(m=>!F.y||m.startsWith(F.y)).map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
     <select id="tf-k">${[["","In and out"],["in","Money in"],["out","Money out"],["move","Cash to bank"],["norc","Out, no receipt"]].map(([v,l])=>`<option value="${v}" ${F.k===v?"selected":""}>${l}</option>`).join("")}</select>
     <select id="tf-c"><option value="">All categories</option>${cats.map(c=>`<option ${F.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
     <select id="tf-f"><option value="">All families</option>${T.data.fams.map(f=>`<option value="${esc(f.id)}" ${F.fam===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
@@ -193,11 +196,11 @@ function vEntries(){
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>From / to</th><th>Category</th><th>Details</th><th>Paid by</th><th class="n">In</th><th class="n">Out</th><th></th></tr></thead><tbody id="tf-rows"></tbody></table></div>`;
   ledger(); }
 function ledger(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
-  const rows=T.data.tx.filter(t=>(!F.m||t.d.startsWith(F.m))&&(!F.c||t.cat===F.c)&&(!F.fam||t.fam===F.fam)
+  const rows=T.data.tx.filter(t=>(!F.y||t.d.startsWith(F.y))&&(!F.m||t.d.startsWith(F.m))&&(!F.c||t.cat===F.c)&&(!F.fam||t.fam===F.fam)
     &&(!F.k||(F.k==="norc"?t.kind==="out"&&!hasRc(t)&&!/^Bank charges/.test(t.cat||""):t.kind===F.k))
     &&(!q||[t.note,t.cat,fn[t.fam],String(t.amt)].some(x=>x&&String(x).toLowerCase().includes(q))));
   const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
-  $("tf-sum").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entr${rows.length===1?"y":"ies"}</small><b>${eur(tin-tout)}</b></div>`;
+  $("tf-sum").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entr${rows.length===1?"y":"ies"}</small><b>${eur(tin-tout)}</b></div>`+yearBal(F);
   const lim=T.all?rows.length:100;
   $("tf-rows").innerHTML=rows.slice(0,lim).map(t=>{ const mv=t.kind==="move", who=t.fam?esc(fn[t.fam]||t.fam):mv?'<span class="muted">Transfer</span>':t.kind==="out"?'<span class="muted">Expense</span>':'<span class="muted">General</span>';
     const det=mv?(t.move_from==="bank"?"Cash out of the bank":"Cash into the bank")+(t.note?" · "+esc(t.note):""):(t.note&&t.note!==t.cat?esc(t.note):"");
@@ -206,6 +209,13 @@ function ledger(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
       <td>${mv?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="bank"?"Bank":"Cash"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):mv?`<span class="muted">${eur(t.amt)}</span>`:""}</td>
       <td><div class="tact">${rc}${canW()?`<button data-ed="${esc(t.id)}">Edit</button>`:""}</div></td></tr>`; }).join("")||`<tr><td colspan="8" class="muted">Nothing matches.</td></tr>`;
   if(rows.length>lim) $("tf-rows").insertAdjacentHTML("beforeend",`<tr><td colspan="8"><button class="btn line sm" id="tf-all">Show all ${rows.length} entries</button></td></tr>`); }
+/* year view: what came in from last year and what goes on to the next (bank + cash) */
+function yearBal(F){ if(!F.y||F.m||F.k||F.c||F.fam||F.q.trim()) return ""; const y=+F.y, S=T.data.set;
+  const a=balances(`${y-1}-12-31`), started=S.openDate&&S.openDate.startsWith(F.y);
+  const b=y<YEAR?balances(`${y}-12-31`):balances();
+  return `<div class="stat"><small>${started?"Opening balance":"Brought in from "+(y-1)}</small><b>${eur(a.bank+a.cash)}</b><span>Bank ${eur(a.bank)} · cash ${eur(a.cash)}</span></div>`+
+    `<div class="stat"><small>${y<YEAR?"Carried to "+(y+1):"Balance today"}</small><b>${eur(b.bank+b.cash)}</b><span>Bank ${eur(b.bank)} · cash ${eur(b.cash)}</span></div>`; }
+B().addEventListener("click",e=>{ const b=e.target.closest("#tf-y [data-y]"); if(!b) return; T.f.y=b.dataset.y; T.f.m=""; T.all=false; vEntries(); });
 B().addEventListener("input",e=>{ if(e.target.id==="tf-q"){ T.f.q=e.target.value; ledger(); } });
 B().addEventListener("change",e=>{ const id=e.target.id;
   if(["tf-m","tf-k","tf-c","tf-f"].includes(id)){ T.f[{"tf-m":"m","tf-k":"k","tf-c":"c","tf-f":"fam"}[id]]=e.target.value; ledger(); }
@@ -280,8 +290,8 @@ function vDues(){
     <div class="stat ${Tt.shortNet>0?"bad":"good"}"><small>Still to come</small><b>${eur(Tt.shortNet)}</b><span>across ${going.length} famil${going.length===1?"y":"ies"}</span></div>
     <div class="stat"><small>Tithe above dues</small><b>${eur(Tt.tithe)}</b><span>${eur(Tt.given)} given in all</span></div></div>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Family</th><th>Dues paid</th><th class="n">Tithe</th><th class="n">Total given</th><th>Status</th></tr></thead><tbody>
-    ${going.length?`<tr class="grp"><td colspan="5">Catching up · ${going.length}</td></tr>`+going.map(row).join(""):""}
     ${done.length?`<tr class="grp"><td colspan="5">Up to date · ${done.length}</td></tr>`+done.map(row).join(""):""}
+    ${going.length?`<tr class="grp"><td colspan="5">Catching up · ${going.length}</td></tr>`+going.map(row).join(""):""}
     <tr class="tot"><td>All member families</td><td>${pc}% · ${eur(Tt.paid)} of ${eur(due)}</td><td class="n">${eur(Tt.tithe)}</td><td class="n">${eur(Tt.given)}</td><td>${Tt.shortNet?eur(Tt.shortNet)+" to go":""}</td></tr></tbody></table></div>
   ${others.length?`<h2 class="sh">Well-wishers, friends and former members</h2><div class="card"><table><tbody>${others.map(f=>`<tr><td>${esc(f.name)} <span class="small muted">${esc(TYPES[f.type||"family"])}</span></td><td class="n">${eur(famIn(f.id).filter(t=>t.d.startsWith(String(y))).reduce((a,t)=>a+t.amt,0))} given in ${y}</td></tr>`).join("")}</tbody></table></div>`:""}`; }
 B().addEventListener("change",e=>{ if(e.target.id==="td-y"){ T.y=+e.target.value; render(); } });
@@ -416,7 +426,7 @@ $("t-dlgin").addEventListener("click",e=>{ if(e.target.id==="sp-clear"&&confirm(
 function vVarghese(){ const A=T.data.arc;
   if(!A){ B().innerHTML='<div class="card"><p class="muted">These records haven\'t been loaded yet.</p></div>'; return; }
   B().innerHTML=`<p class="small muted" style="margin-bottom:14px;max-width:760px">Varghese uncle's accounts to 31 August 2025, from his printed statements and checked against the AIB statements. Read only: nothing here changes the current accounts. Only the treasurer, secretary, pastor and committee see this page.</p>
-  <div class="yrs">${A.cards.map(c=>`<div class="card yc"><h3>${esc(c.title)}</h3>${c.rows.map(([k,v,b])=>`<div class="ln ${b?"tot":"mu"}"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}${c.close!=null?`<div class="ln cl"><span>Closing</span><span>${eur(c.close)}</span></div>`:""}${c.note?`<p class="small muted" style="margin-top:8px">${esc(c.note)}</p>`:""}</div>`).join("")}</div>
+  <div class="yrs">${A.cards.map(c=>`<div class="card yc"><h3>${esc(c.title)}</h3>${c.rows.map(([k,v,b])=>`<div class="ln ${b===2?"sub":b?"tot":"mu"}"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}${c.close!=null?`<div class="ln cl"><span>Closing</span><span>${eur(c.close)}</span></div>`:""}${c.note?`<p class="small muted" style="margin-top:8px">${esc(c.note)}</p>`:""}</div>`).join("")}</div>
   <h2 class="sh">The handover on 1 September 2025</h2><div class="card"><p class="small muted" style="margin-bottom:8px">What the records say should have been held when the accounts passed to Febin, and what he actually received.</p>
     ${A.handover.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}<div class="ln cl"><span>Not accounted for</span><span style="color:var(--red)">${eur(A.gap)}</span></div></div>
   <h2 class="sh">Corrections to his statement</h2><div class="card"><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px">${A.notes.map(([h,t])=>`<li><b>${esc(h)}:</b> ${esc(t)}</li>`).join("")}</ul></div>`; }
