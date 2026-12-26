@@ -37,7 +37,7 @@ body.is-staff .office{display:flex}
 .pb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;min-width:0}
 .pb.off{background:transparent;border-style:dashed}.pb.off .dnm{color:#8aa0a8;font-weight:600}.pb.off .pbp{opacity:.5}
 .pbm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.pbp{width:58px;height:58px;border-radius:14px;object-fit:cover;object-position:center 25%;flex:none;background:var(--ash-l)}
+.pbp{width:72px;height:54px;border-radius:12px;object-fit:cover;object-position:center 25%;flex:none;background:var(--ash-l)}
 .noph{display:grid;place-items:center}.noph img{width:30px;height:30px;opacity:.55}
 .pbt{min-width:0;display:grid;gap:2px}
 .pbx{display:flex;gap:8px;align-items:center;margin-top:3px}
@@ -49,10 +49,10 @@ body.is-staff .office{display:flex}
 .cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cb.wa{color:#128C4A;border-color:#bfe5cf}.cb:hover{background:var(--ash-l)}
 .fdph img{width:100%;height:auto;max-height:min(62vh,560px);object-fit:contain;background:#0d2b3a;border-radius:20px 20px 0 0;display:block}
-.fph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.fph .pv{width:150px;height:110px;border-radius:14px;object-fit:cover;background:var(--ash-l);flex:none}
+.fph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.fph .pv{width:160px;height:120px;border-radius:14px;object-fit:cover;background:var(--ash-l);flex:none}
 .fph .noph img{width:44px;height:44px}
 @media(max-width:800px){.pbl{grid-template-columns:1fr}}
-@media(max-width:420px){.cb span{display:none}.cb{padding:9px}.pbp{width:50px;height:50px}}
+@media(max-width:420px){.cb span{display:none}.cb{padding:9px}.pbp{width:60px;height:45px}}
 .form>*,.work>*,.person,.list>*{min-width:0}
 .field input,.field select{min-width:0;max-width:100%}
 .tl button{border:0;background:none;padding:14px 13px 11px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
@@ -409,6 +409,12 @@ dialog img{border-radius:12px;max-height:85vh}
 </div>
 
 <dialog id="lb"><img alt=""></dialog>
+<dialog id="cropdlg" class="fdlg" style="width:min(560px,94vw)"><div class="fdin">
+  <h3>Frame your photo</h3><p class="small muted" style="margin:-2px 0 12px">Drag the photo to move it, and use the slider to zoom. Everyone will see what's inside the frame.</p>
+  <canvas id="crop-cv" style="width:100%;border-radius:14px;touch-action:none;cursor:grab;display:block;background:#0d2b3a"></canvas>
+  <div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px"><span class="small muted">Zoom</span><input type="range" id="crop-z" min="1" max="3" step="0.01" value="1" style="flex:1"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn line" id="crop-no">Cancel</button><button type="button" class="btn gold" id="crop-ok">Use this photo</button></div>
+</div></dialog>
 <dialog id="fdlg" class="fdlg"><div class="fdph" id="fd-photo"></div><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button><h3 id="fd-name"></h3><div id="fd-badge"></div><div class="dbody" id="fd-body"></div></div></dialog>
 
 <script src="config.js"></script>
@@ -784,11 +790,33 @@ async function loadFamily(){
 function drawMyPhoto(){ $("fphc").hidden=false; const u=D.myPhoto&&PH[D.myPhoto];
   $("fph-pv").innerHTML=u?`<img class="pv" src="${esc(u)}" alt="Our family photo">`:`<span class="pv noph"><img src="/assets/emblem.png" alt=""></span>`;
   $("fph-lbl").textContent=u?"Change photo":"Add a family photo"; $("fph-rm").hidden=!u; }
-async function shrinkPhoto(f){ const bmp=await createImageBitmap(f), s=Math.min(1,1400/Math.max(bmp.width,bmp.height)), c=document.createElement("canvas");
-  c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return await new Promise(r=>c.toBlob(r,"image/jpeg",.85)); }
-$("fph-in").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; $("fph-msg").textContent="Uploading…";
-  try{ const blob=await shrinkPhoto(f), path=`${ME.family_id}/${Date.now()}.jpg`, old=D.myPhoto;
+/* crop to a 4:3 frame the family chooses: drag to move, slider, wheel or pinch to zoom */
+function cropPhoto(bmp){ return new Promise(done=>{
+  const dlg=$("cropdlg"), cv=$("crop-cv"), z=$("crop-z"), ctx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
+  dlg.showModal(); const W=cv.clientWidth, H=Math.round(W*3/4); cv.style.height=H+"px"; cv.width=W*dpr; cv.height=H*dpr;
+  const base=Math.max(W/bmp.width,H/bmp.height); let zoom=1, cx=bmp.width/2, cy=bmp.height/2; z.value=1;
+  const clamp=()=>{ const sc=base*zoom, hw=W/2/sc, hh=H/2/sc; cx=Math.min(Math.max(cx,hw),bmp.width-hw); cy=Math.min(Math.max(cy,hh),bmp.height-hh); };
+  const draw=()=>{ clamp(); const sc=base*zoom; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.drawImage(bmp,W/2-cx*sc,H/2-cy*sc,bmp.width*sc,bmp.height*sc);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; for(const t of [1/3,2/3]){ ctx.beginPath(); ctx.moveTo(W*t,0); ctx.lineTo(W*t,H); ctx.moveTo(0,H*t); ctx.lineTo(W,H*t); ctx.stroke(); } };
+  const pts=new Map(); let pinch=0;
+  const down=e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); cv.style.cursor="grabbing"; };
+  const move=e=>{ if(!pts.has(e.pointerId)) return; const [px,py]=pts.get(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){ const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) zoom=Math.min(3,Math.max(1,zoom*d/pinch)); pinch=d; z.value=zoom; }
+    else { const sc=base*zoom; cx-=(e.clientX-px)/sc; cy-=(e.clientY-py)/sc; } draw(); };
+  const up=e=>{ pts.delete(e.pointerId); pinch=0; cv.style.cursor="grab"; };
+  const wheel=e=>{ e.preventDefault(); zoom=Math.min(3,Math.max(1,zoom*(e.deltaY<0?1.08:1/1.08))); z.value=zoom; draw(); };
+  const slide=()=>{ zoom=+z.value; draw(); };
+  const finish=ok=>{ cv.removeEventListener("pointerdown",down); cv.removeEventListener("pointermove",move); cv.removeEventListener("pointerup",up); cv.removeEventListener("pointercancel",up); cv.removeEventListener("wheel",wheel); z.removeEventListener("input",slide);
+    $("crop-ok").onclick=$("crop-no").onclick=null; dlg.onclose=null; dlg.close();
+    if(!ok) return done(null);
+    const OW=Math.min(1200,Math.round(W/(base*zoom))*1||1200), OH=Math.round(OW*3/4), o=document.createElement("canvas"); o.width=OW; o.height=OH;
+    const sc=base*zoom*OW/W; o.getContext("2d").drawImage(bmp,OW/2-cx*sc,OH/2-cy*sc,bmp.width*sc,bmp.height*sc); o.toBlob(b=>done(b),"image/jpeg",.86); };
+  cv.addEventListener("pointerdown",down); cv.addEventListener("pointermove",move); cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up); cv.addEventListener("wheel",wheel,{passive:false}); z.addEventListener("input",slide);
+  $("crop-ok").onclick=()=>finish(true); $("crop-no").onclick=()=>finish(false); dlg.onclose=()=>finish(false); draw(); }); }
+$("fph-in").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; $("fph-msg").textContent="Opening…";
+  let bmp; try{ bmp=await createImageBitmap(f); }catch(_){ $("fph-msg").textContent="That photo type can't be opened here. Try a JPG or PNG, or upload it from your phone."; return; }
+  $("fph-msg").textContent=""; const blob=await cropPhoto(bmp); if(!blob) return; $("fph-msg").textContent="Uploading…";
+  try{ const path=`${ME.family_id}/${Date.now()}.jpg`, old=D.myPhoto;
     const up=await sb.storage.from("family-photos").upload(path,blob,{contentType:"image/jpeg"}); if(up.error) throw up.error;
     const { error } = await sb.rpc("set_family_photo",{path}); if(error) throw error;
     if(old) await sb.storage.from("family-photos").remove([old]);
