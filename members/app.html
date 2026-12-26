@@ -37,7 +37,7 @@ body.is-staff .office{display:flex}
 .pb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;min-width:0}
 .pb.off{background:transparent;border-style:dashed}.pb.off .dnm{color:#8aa0a8;font-weight:600}.pb.off .pbp{opacity:.5}
 .pbm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.pbp{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:var(--ash-l)}
+.pbp{width:58px;height:58px;border-radius:14px;object-fit:cover;object-position:center 25%;flex:none;background:var(--ash-l)}
 .noph{display:grid;place-items:center}.noph img{width:30px;height:30px;opacity:.55}
 .pbt{min-width:0;display:grid;gap:2px}
 .pbx{display:flex;gap:8px;align-items:center;margin-top:3px}
@@ -48,7 +48,7 @@ body.is-staff .office{display:flex}
 .cb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--db);text-decoration:none;background:#fff}
 .cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cb.wa{color:#128C4A;border-color:#bfe5cf}.cb:hover{background:var(--ash-l)}
-.fdph img{width:100%;max-height:320px;object-fit:cover;object-position:center 30%;border-radius:20px 20px 0 0;display:block}
+.fdph img{width:100%;height:auto;max-height:min(62vh,560px);object-fit:contain;background:#0d2b3a;border-radius:20px 20px 0 0;display:block}
 .fph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.fph .pv{width:150px;height:110px;border-radius:14px;object-fit:cover;background:var(--ash-l);flex:none}
 .fph .noph img{width:44px;height:44px}
 @media(max-width:800px){.pbl{grid-template-columns:1fr}}
@@ -537,6 +537,7 @@ async function loadDays(){
 const PH={}; // signed photo links, kept for the visit
 async function photoUrls(paths){ const need=[...new Set(paths.filter(p=>p&&!PH[p]))]; if(!need.length) return;
   const { data } = await sb.storage.from("family-photos").createSignedUrls(need,3600); (data||[]).forEach(x=>{ if(x.signedUrl) PH[x.path]=x.signedUrl; }); }
+const mdTxt=m=>{ const M=["January","February","March","April","May","June","July","August","September","October","November","December"]; return m?`${+m.slice(3,5)} ${M[+m.slice(0,2)-1]}`:""; };
 const waNum=n=>{ let d=String(n||"").replace(/[^0-9+]/g,""); if(!d) return ""; if(d.startsWith("+")) d=d.slice(1); else if(d.startsWith("00")) d=d.slice(2); else if(d.startsWith("0")) d="353"+d.slice(1); else if(d.length===9&&d.startsWith("8")) d="353"+d; return d; };
 const IC={call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2.3 2.2 4.6 5 5.2l1-1.3-1.8-1-1 .7c-.9-.4-1.7-1.2-2.1-2.1l.7-1-1-1.8z"/></svg>'};
@@ -553,8 +554,10 @@ async function loadDir(){
   const body=f=>{ const ppl=f.people||[], phones=new Set(ppl.map(p=>p.phone).filter(Boolean));
     const fp=f.phone&&!phones.has(f.phone)?`<div class="fp">Family phone: ${tel(f.phone)}</div>`:"";
     const where=f.eircode?`<a class="small muted" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.eircode+" Ireland")}" target="_blank" rel="noopener">${esc(f.eircode)} · Map</a>`:"";
-    return `${fp}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
-      return `<div class="p"><div><b>${esc(p.name)}</b><small>${esc(p.role||"")}${p.months!=null&&p.months<12?` · ${p.months} month${p.months===1?"":"s"}`:p.age!=null&&p.age<18?` · ${p.age}`:""}${away}</small></div>${p.phone?tel(p.phone):""}</div>`; }).join("")}</div>`; };
+    const an=f.anniv?`<div class="fp">Wedding anniversary: <b>${mdTxt(f.anniv)}</b></div>`:"";
+    return `${fp}${an}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
+      const age=p.months!=null&&p.months<12?` · ${p.months} month${p.months===1?"":"s"}`:p.age!=null&&p.age<18?` · ${p.age}`:"";
+      return `<div class="p"><div><b>${esc(p.name)}</b><small>${esc(p.role||"")}${age}${p.bday?` · Birthday ${mdTxt(p.bday)}`:""}${away}</small></div>${p.phone?tel(p.phone):""}</div>`; }).join("")}</div>`; };
   D.dirBody=Object.fromEntries(all.filter(f=>f.listed).map(f=>[f.id,{f,html:body(f)}]));
   const tick=`<svg class="vtick" viewBox="0 0 24 24" aria-label="Confirmed by family"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.09-1.34.25C14.79 2.4 13.49 1.5 12 1.5s-2.79.9-3.39 2.2c-.42-.16-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.79 2.8 1.98 3.55-.1.38-.15.78-.15 1.2 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.6 1.3 1.9 2.2 3.39 2.2s2.79-.9 3.39-2.2c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.42-.05-.82-.15-1.2 1.19-.75 1.98-2.05 1.98-3.55z"/><path fill="#fff" d="M10.5 16.6 6.9 13l1.4-1.4 2.2 2.2 5.2-5.2 1.4 1.4z"/></svg>`;
   D.tick=tick;
