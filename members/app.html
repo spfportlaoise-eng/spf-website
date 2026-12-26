@@ -325,7 +325,7 @@ dialog img{border-radius:12px;max-height:85vh}
   <h2 class="sh">Where the money went</h2>
   <div class="card"><div class="lg" id="a-lg"></div><div id="a-cats"></div></div>
   <h2 class="sh">Every entry</h2>
-  <div class="filters"><select id="a-m"></select><select id="a-k"><option value="">Money in and out</option><option value="in">Money in</option><option value="out">Money out</option></select><select id="a-c"></select></div>
+  <div class="filters"><select id="a-m"></select><select id="a-k"><option value="">Money in and out</option><option value="in">Money in</option><option value="out">Money out</option><option value="move">Cash to bank</option></select><select id="a-c"></select></div>
   <div class="stats" id="a-stats"></div>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>From / to</th><th>Category</th><th>Details</th><th>Paid by</th><th class="n">In</th><th class="n">Out</th></tr></thead><tbody id="a-rows"></tbody></table></div>
 </section>
@@ -576,7 +576,7 @@ $("g-yr").addEventListener("change",loadGiving);
 
 /* ---------- accounts ---------- */
 async function loadAccounts(){
-  if(!D.tx){ const { data } = await sb.from("tx").select("id,d,kind,amt,cat,note,via,fam").order("d",{ascending:false}).limit(5000); D.tx=(data||[]).map(t=>({...t,amt:+t.amt}));
+  if(!D.tx){ const { data } = await sb.from("tx").select("id,d,kind,amt,cat,note,via,fam,move_from").order("d",{ascending:false}).limit(5000); D.tx=(data||[]).map(t=>({...t,amt:+t.amt}));
     const { data:s } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); D.set=(s&&s.data)||{};
     const { data:fn } = await sb.from("families").select("id,name"); D.fname=Object.fromEntries((fn||[]).map(f=>[f.id,f.name]));
     const months=[...new Set(D.tx.map(t=>t.d.slice(0,7)))];
@@ -586,16 +586,16 @@ async function loadAccounts(){
   const m=$("a-m").value, k=$("a-k").value, c=$("a-c").value, rows=D.tx.filter(t=>(!m||t.d.startsWith(m))&&(!k||t.kind===k)&&(!c||t.cat===c));
   const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
   $("a-stats").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entries</small><b>${eur(tin-tout)}</b></div>`;
-  $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${t.fam?esc(D.fname[t.fam]||t.fam):t.kind==="out"?'<span class="muted" style="font-weight:400">Expense</span>':'<span class="muted" style="font-weight:400">General</span>'}</b></td><td>${esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
+  $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${t.fam?esc(D.fname[t.fam]||t.fam):t.kind==="move"?'<span class="muted" style="font-weight:400">Transfer</span>':t.kind==="out"?'<span class="muted" style="font-weight:400">Expense</span>':'<span class="muted" style="font-weight:400">General</span>'}</b></td><td>${t.kind==="move"?"Cash to bank":esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.kind==="move"?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
 }
 function renderAccTop(){
   const S=D.set, staff=document.body.classList.contains("is-staff"), rel=S.release, last=D.tx.reduce((mx,t)=>t.d>mx?t.d:mx,"");
   const ld=d=>d?new Date(d).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"}):"";
   $("a-sub").textContent=(staff?"Everything the treasurer has recorded":"The church accounts as released by the treasurer")+(last?`, up to ${ld(last)}.`:".")+(S.openDate?` Figures start on ${ld(S.openDate)}, when Febin took over as treasurer.`:"");
   let bank=+S.openBank||0, cash=+S.openCash||0;
-  for(const t of D.tx){ if(S.openDate&&t.d<S.openDate) continue; const sg=t.kind==="in"?1:-1; if(t.via==="bank") bank+=sg*t.amt; else cash+=sg*t.amt; }
+  for(const t of D.tx){ if(S.openDate&&t.d<S.openDate) continue; if(t.kind==="move"){ if(t.move_from==="bank"){ bank-=t.amt; cash+=t.amt; } else { cash-=t.amt; bank+=t.amt; } continue; } const sg=t.kind==="in"?1:-1; if(t.via==="bank") bank+=sg*t.amt; else cash+=sg*t.amt; }
   $("a-bal").innerHTML=`<div class="stat"><small>In the bank</small><b>${eur(bank)}</b></div><div class="stat"><small>Cash in hand</small><b>${eur(cash)}</b></div><div class="stat"><small>Total held</small><b>${eur(bank+cash)}</b></div>`;
-  const Y={}; for(const t of D.tx){ const y=t.d.slice(0,4), o=Y[y]||(Y[y]={in:{},out:{}}); o[t.kind][t.cat||"Other"]=(o[t.kind][t.cat||"Other"]||0)+t.amt; }
+  const Y={}; for(const t of D.tx){ if(t.kind==="move") continue; const y=t.d.slice(0,4), o=Y[y]||(Y[y]={in:{},out:{}}); o[t.kind][t.cat||"Other"]=(o[t.kind][t.cat||"Other"]||0)+t.amt; }
   const ys=Object.keys(Y).sort(); let open=(+S.openBank||0)+(+S.openCash||0); const P=[];
   for(const y of ys){ const d=Y[y], ti=Object.values(d.in).reduce((a,v)=>a+v,0), to=Object.values(d.out).reduce((a,v)=>a+v,0);
     const lbl=y==="2025"&&S.openDate&&S.openDate.startsWith("2025-09")?"Sep to Dec 2025":y; P.push({lbl,y,open,inc:d.in,out:d.out,ti,to,close:open+ti-to}); open=open+ti-to; }
@@ -724,5 +724,6 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
+<script src="treasurer.js?v=1"></script>
 </body>
 </html>

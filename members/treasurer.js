@@ -1,0 +1,426 @@
+/* SPF members area: treasurer tools.
+   Everyone on staff (treasurer, secretary, pastor, committee) can look; only the treasurer can change anything.
+   The database enforces the same rules, so hiding a button here is only for tidiness. */
+(()=>{
+const T = { view:"entries", kind:"in", edit:null, pay:null, y:null };
+const IN_CATS=["Sunday offering","Family contribution","Subscription","Building fund","Tithe","Arrears","Donation","Other income"];
+const OUT_CATS=["Rent","Guest ministers & pastors","Sunday School & VBS","Events & farewells","Equipment & maintenance","Printing & stationery","Website","Contributions to other bodies","Supplies & consumables","Bank charges","Fines & penalties","Cash expenses (not itemised)"];
+const TYPES={family:"Member family",single:"Here alone",exmember:"Ex-member",wellwisher:"Well-wisher"};
+const VIEWS=[["entries","Entries"],["dues","Family dues"],["bills","Bills"],["bank","Bank check"],["questions","Questions"],["settings","Settings"],["varghese","Varghese uncle"]];
+const canW=()=>ME&&ME.role==="treasurer";
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=ymd(new Date()), curM=today.slice(0,7), YEAR=+today.slice(0,4);
+const addM=(m,n)=>{ let y=+m.slice(0,4), mo=+m.slice(5,7)-1+n; y+=Math.floor(mo/12); mo=((mo%12)+12)%12; return y+"-"+String(mo+1).padStart(2,"0"); };
+const dS=d=>`${+d.slice(8,10)} ${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const slug=s=>String(s).toLowerCase().replace(/^(bro|sis|pr|pastor)\.?\s+/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||newId();
+const isPastor=f=>f.id==="pastor-sebastian"||/^(pastor|uncle sebastian)/i.test(f.name||"");
+const bare=n=>String(n||"").replace(/^(bro|sis|pr)\.?\s+/i,"");
+const famSort=(a,b)=>(isPastor(b)-isPastor(a))||bare(a.name).localeCompare(bare(b.name),undefined,{sensitivity:"base"});
+const hasRc=t=>(t.receipts&&t.receipts.length)||t.rlink;
+const forList=t=>Array.isArray(t.for_months)?t.for_months:t.for_months?[t.for_months]:[];
+const busy=(btn,on)=>{ if(btn){ btn.disabled=on; } };
+const fail=(e,what)=>{ console.error(e); alert(`Couldn't ${what}. ${e&&e.message?e.message:"Please try again."}`); };
+
+/* ---------- page ---------- */
+const sec=document.createElement("section"); sec.dataset.p="treasurer"; sec.hidden=true;
+sec.innerHTML=`<style>
+.tsub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.tsub button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--mute);cursor:pointer}
+.tsub button[aria-pressed=true]{background:var(--db);border-color:var(--db);color:#fff}
+.tsub .pin{margin-left:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.seg button{border:0;background:#fff;padding:8px 16px;font-weight:600;font-size:14px;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--earth);color:var(--db)}
+.tform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.tform .w2{grid-column:span 2}.tform .wall{grid-column:1/-1}
+.pers{display:flex;flex-wrap:wrap;gap:6px}
+.per{font-size:13px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--ash-l)}
+.per.paid{border-color:var(--teal);color:var(--teal)}.per.late{border-color:var(--red);color:var(--red);font-weight:600}.per.due{border-color:#c9902e;color:#8a5a00}.per.none{color:var(--mute)}
+label.per{cursor:pointer;display:inline-flex;gap:6px;align-items:center}label.per input{width:auto;min-height:0}
+.bill{padding:16px 0;border-bottom:1px solid var(--ash-m);display:grid;gap:10px}.bill:last-child{border:0}
+.bhead{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}.bhead h3{font-size:19px;margin:0}
+.payform{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--ash-l);padding:12px;border-radius:12px}.payform .field{flex:1 1 140px}
+.tact{display:flex;gap:4px;justify-content:flex-end}
+.tact button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:13px;text-decoration:underline;padding:2px 4px}
+.rcb{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:12px;padding:2px 9px;cursor:pointer;color:var(--db);white-space:nowrap}
+.rcb.miss{border-color:#f0d49c;color:#8a5a00;background:#fbefd9}
+.result{padding:12px 14px;border-radius:12px;background:var(--ash-l);font-size:15px}
+.okc{color:var(--teal);font-weight:700}.offc{color:var(--red);font-weight:700}
+.qst{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid}
+.qst.open{color:#8a5a00;border-color:#e3a750}.qst.asked{color:var(--teal);border-color:var(--teal)}.qst.resolved{color:var(--mute);border-color:var(--line)}
+.dsub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.dbar{display:flex;align-items:center;gap:8px}.dbar .track{flex:1;height:8px;background:var(--ash-m);border-radius:4px;overflow:hidden;min-width:80px}.dbar .fill{height:100%;background:var(--teal)}.dbar .fill.part{background:var(--earth)}
+.chip-ok{font-size:12px;font-weight:700;color:#1d6b4f;background:#e6f4ee;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip-due{font-size:12px;font-weight:700;color:#8a2c17;background:#fdeeea;border-radius:999px;padding:3px 10px;white-space:nowrap}
+tr.grp td{background:var(--ash-l);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+tr.tot td{font-weight:700;border-top:2px solid var(--db)}
+.mini{min-height:36px!important;padding:4px 8px!important;font-size:14px}
+.tdlg{border:0;border-radius:20px;padding:0;width:min(640px,94vw);background:#fff}.tdlg::backdrop{background:rgba(0,20,30,.7)}
+.tdin{padding:24px;position:relative}.tdin h3{margin:0 40px 14px 0}
+.rclist{display:grid;gap:10px;margin:8px 0 14px}.rclist a{font-weight:600}.rclist img{max-height:340px;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:800px){.tform{grid-template-columns:1fr 1fr}.tform .w2{grid-column:1/-1}}
+</style>
+<div class="hello"><div><h1>Treasurer</h1><p id="t-lead"></p></div></div>
+<div class="tsub" id="t-sub"></div>
+<div id="t-body"><p class="muted">Loading the accounts…</p></div>
+<dialog class="tdlg" id="t-dlg"><div class="tdin" id="t-dlgin"></div></dialog>`;
+document.querySelector("main").appendChild(sec);
+const tab=document.createElement("button"); tab.setAttribute("role","tab"); tab.dataset.t="treasurer"; tab.className="staff"; tab.textContent="Treasurer";
+const accTab=document.querySelector('.tabs [data-t="accounts"]'); accTab.after(tab);
+tab.addEventListener("click",()=>show("treasurer"));
+const B=()=>$("t-body");
+
+/* ---------- data ---------- */
+async function loadAll(force){
+  if(T.data && !force) return T.data;
+  const [tx,fam,set,bills,cks,qs,arc]=await Promise.all([
+    sb.from("tx").select("*").order("d",{ascending:false}).limit(10000),
+    sb.rpc("staff_families"),
+    sb.from("settings").select("data").eq("id","main").maybeSingle(),
+    sb.from("bills").select("*"),
+    sb.from("checks").select("*").order("d",{ascending:false}),
+    sb.from("acct_questions").select("*").order("sort"),
+    sb.from("acct_archive").select("*").eq("id","varghese").maybeSingle()]);
+  const err=[tx,fam,set,bills,cks,qs].find(r=>r.error); if(err) throw err.error;
+  T.data={ tx:(tx.data||[]).map(t=>({...t,amt:+t.amt})), fams:(fam.data||[]).slice().sort(famSort), set:(set.data&&set.data.data)||{},
+    bills:(bills.data||[]).map(b=>({id:b.id,name:b.name,...(b.data||{})})).sort((a,b)=>(a.order??9)-(b.order??9)),
+    cks:(cks.data||[]).map(c=>({...c,bank:+c.bank,cash:+c.cash,book_bank:+c.book_bank,book_cash:+c.book_cash})), qs:qs.data||[], arc:arc.data&&arc.data.data };
+  T.data.fname=Object.fromEntries(T.data.fams.map(f=>[f.id,f.name]));
+  return T.data; }
+const changed=async()=>{ D.tx=null; D.mine=null; D.md=undefined; await loadAll(true); render(); };
+
+/* ---------- maths ---------- */
+const r2=v=>Math.round(v*100)/100;
+function balances(upto){ const S=T.data.set; let bank=+S.openBank||0, cash=+S.openCash||0;
+  for(const t of T.data.tx){ if((S.openDate&&t.d<S.openDate)||(upto&&t.d>upto)) continue; const a=+t.amt||0;
+    if(t.kind==="move"){ if(t.move_from==="bank"){ bank-=a; cash+=a; } else { cash-=a; bank+=a; } continue; }
+    const s=t.kind==="in"?1:-1; if(t.via==="bank") bank+=s*a; else cash+=s*a; }
+  return {bank:r2(bank),cash:r2(cash)}; }
+const cfg=()=>({sub:100,subSingle:null,fund:50,from:"2026-01",fundFrom:"",...(T.data.set.dues||{})});
+const mdOf=f=>({type:f.type,joined:f.joined,left:f.left_in,workers:f.workers,special:f.special,dues:T.data.set.dues});
+const famIn=id=>T.data.tx.filter(t=>t.fam===id&&t.kind==="in");
+function famDuesRaw(f,y){ const du=duesFor(mdOf(f)); if(!du) return null; return {du,...splitDues(famIn(f.id),du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg)}; }
+function famDues(f,y){ const b=famDuesRaw(f,y); if(!b) return null; const w=(f.waive||{})[y];
+  b.waived=w?Math.min(+w.amt||0,b.short):0; b.waiveNote=w&&w.note||""; b.shortNet=r2(Math.max(0,b.short-b.waived));
+  const fy=+cfg().from.slice(0,4); let prior=0, paid=0;
+  for(let py=fy; py<y; py++){ const pb=famDuesRaw(f,py), pw=(f.waive||{})[py]; if(pb) prior+=Math.max(0,pb.short-(pw?+pw.amt||0:0)); }
+  for(let py=fy+1; py<=y; py++) paid+=famIn(f.id).filter(t=>t.cat==="Arrears"&&t.d.startsWith(String(py))).reduce((a,t)=>a+t.amt,0);
+  b.earlier=r2(Math.max(0,prior-paid)); return b; }
+const workingNow=f=>(f.workers||[]).filter(w=>wActive(w,curM)).length;
+
+/* bills: a period is YYYY-MM (monthly) or YYYY (yearly) */
+const billPeriods=(b,y)=>+b.every===12?[String(y)]:MON.map((_,i)=>y+"-"+String(i+1).padStart(2,"0"));
+function billDue(b,p){ const day=String(Math.min(28,+b.day||1)).padStart(2,"0"); return +b.every===12?p+"-"+String(+b.month||1).padStart(2,"0")+"-"+day:addM(p,+b.lag||0)+"-"+day; }
+const billPaid=(b,p)=>T.data.tx.some(t=>t.bill===b.id&&forList(t).includes(p));
+function billState(b,p){ if(billPaid(b,p)) return "paid"; if(b.start&&p<b.start) return "none"; const due=billDue(b,p); if(due<today) return "late";
+  const soon=new Date(due); soon.setDate(soon.getDate()-14); return today>=ymd(soon)?"due":"later"; }
+const perLabel=(b,p)=>+b.every===12?p:mLabel(p);
+function billShown(b){ return [...billPeriods(b,YEAR-1),...billPeriods(b,YEAR),...(+b.every===12?[String(YEAR+1)]:[addM(YEAR+"-12",1)])]
+  .filter(p=>!b.start||p>=b.start).filter(p=>+b.every===12||p>=addM(curM,-11)); }
+const overdue=()=>T.data.bills.flatMap(b=>billShown(b).filter(p=>billState(b,p)==="late").map(p=>({b,p})));
+
+/* ---------- render ---------- */
+async function loadTreasurer(force){
+  try{ await loadAll(force); }catch(e){ B().innerHTML=`<div class="err">Couldn't open the treasurer tools. ${esc(e.message||"")}<br>If this is the first time, the database update (spf-update-10) may not have been run yet.</div>`; return; }
+  render(); }
+function render(){
+  const od=overdue().length, oq=T.data.qs.filter(q=>q.status!=="resolved").length, nr=T.data.tx.filter(t=>t.kind==="out"&&!hasRc(t)&&!/^Bank charges/.test(t.cat||"")&&t.d>="2026-01-01").length;
+  const badge={bills:od,questions:oq};
+  $("t-sub").innerHTML=VIEWS.map(([k,l])=>`<button type="button" data-tv="${k}" aria-pressed="${T.view===k}">${l}${badge[k]?`<span class="pin">${badge[k]}</span>`:""}</button>`).join("");
+  const last=T.data.cks[0];
+  $("t-lead").textContent=(canW()?"Add entries, mark bills paid and keep the books straight.":"You can see everything here. Only the treasurer can change it.")+
+    (last?` Last bank check ${dS(last.d)}.`:"")+(nr&&canW()?` ${nr} payment${nr===1?"":"s"} this year without a receipt.`:"");
+  ({entries:vEntries,dues:vDues,bills:vBills,bank:vBank,questions:vQuestions,settings:vSettings,varghese:vVarghese})[T.view]();
+  document.querySelectorAll("#t-body .tw").forEach(e=>e.hidden=!canW());
+}
+$("t-sub").addEventListener("click",e=>{ const b=e.target.closest("[data-tv]"); if(!b) return; T.view=b.dataset.tv; T.edit=null; T.pay=null; render(); });
+
+/* ===== entries ===== */
+const catOpts=(k,cur)=>{ const L=(k==="in"?IN_CATS:OUT_CATS).slice(); if(cur&&!L.includes(cur)) L.push(cur); return L.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join(""); };
+const famOpts=cur=>`<option value="">No family</option>`+T.data.fams.filter(f=>f.active!==false||f.id===cur).map(f=>`<option value="${esc(f.id)}" ${f.id===cur?"selected":""}>${esc(f.name)}</option>`).join("");
+const billOpts=cur=>`<option value="">No</option>`+T.data.bills.map(b=>`<option value="${esc(b.id)}" ${b.id===cur?"selected":""}>${esc(b.name)}</option>`).join("");
+function perBoxes(bid,chosen,selfId){ const b=T.data.bills.find(x=>x.id===bid); if(!b) return "";
+  const ps=billShown(b); chosen=chosen||[];
+  const open=ps.filter(p=>chosen.includes(p)||!T.data.tx.some(t=>t.id!==selfId&&t.bill===b.id&&forList(t).includes(p)));
+  const pick=chosen.length?chosen:open.slice(0,1);
+  return `<span class="small muted" style="display:block;margin-bottom:4px">Which ${+b.every===12?"year":"months"} does this pay?</span><div class="pers">`+
+    open.map(p=>`<label class="per"><input type="checkbox" value="${p}" ${pick.includes(p)?"checked":""}>${esc(perLabel(b,p))}</label>`).join("")+`</div>`; }
+function entryFields(p,t){ t=t||{}; const k=t.kind||T.kind;
+  if(k==="move") return `<label class="field">Amount (€)<input id="${p}amt" type="number" step="0.01" min="0" inputmode="decimal" required value="${t.amt??""}"></label>
+    <label class="field">Date<input id="${p}d" type="date" required value="${t.d||today}"></label>
+    <label class="field w2">Which way<select id="${p}from"><option value="cash" ${t.move_from!=="bank"?"selected":""}>Cash paid into the bank</option><option value="bank" ${t.move_from==="bank"?"selected":""}>Cash taken out of the bank</option></select></label>
+    <label class="field wall">Note<input id="${p}note" value="${esc(t.note||"")}" placeholder="e.g. Lodged Sunday offerings"></label>`;
+  return `<label class="field">Amount (€)<input id="${p}amt" type="number" step="0.01" min="0" inputmode="decimal" required value="${t.amt??""}"></label>
+    <label class="field">Date<input id="${p}d" type="date" required value="${t.d||today}"></label>
+    <label class="field w2">What was it<input id="${p}note" list="t-notes" autocomplete="off" value="${esc(t.note||"")}" placeholder="${k==="in"?"e.g. Sunday offering":"e.g. Hall rent for January"}"></label>
+    <label class="field">Category<select id="${p}cat">${catOpts(k,t.cat)}</select></label>
+    ${k==="in"?`<label class="field w2">Family (if any)<select id="${p}fam">${famOpts(t.fam)}</select></label>`:`<label class="field w2">Pays a bill<select id="${p}bill">${billOpts(t.bill)}</select></label>`}
+    <label class="field">Paid by<select id="${p}via"><option value="cash" ${t.via!=="bank"?"selected":""}>Cash</option><option value="bank" ${t.via==="bank"?"selected":""}>Bank</option></select></label>
+    ${k==="out"?`<div class="wall" id="${p}per">${perBoxes(t.bill,forList(t),t.id)}</div>`:""}
+    ${k==="out"?`<label class="field wall">Receipt${t.id?" (add more)":" (photo or PDF)"}<input id="${p}rc" type="file" accept="image/*,application/pdf" multiple></label>`:""}`; }
+function readEntry(p,k){ const v=id=>{ const e=$(p+id); return e?e.value:""; };
+  const amt=parseFloat(v("amt")), d=v("d"); if(!(amt>0)||!d) return null;
+  if(k==="move") return {kind:"move",amt:r2(amt),d,move_from:v("from"),note:v("note").trim()||null,cat:null,fam:null,via:null,bill:null,for_months:null};
+  const o={kind:k,amt:r2(amt),d,note:v("note").trim()||null,cat:v("cat"),via:v("via"),move_from:null};
+  if(k==="in"){ o.fam=v("fam")||null; o.bill=null; o.for_months=null; }
+  else { o.fam=null; o.bill=v("bill")||null; const ps=[...document.querySelectorAll(`#${p}per input:checked`)].map(i=>i.value); o.for_months=o.bill&&ps.length?ps:null; }
+  return o; }
+async function shrink(f){ if(!/^image\//.test(f.type)||/svg|gif/.test(f.type)) return f;
+  try{ const bmp=await createImageBitmap(f), s=Math.min(1,1800/Math.max(bmp.width,bmp.height)); if(s===1&&f.size<900000) return f;
+    const c=document.createElement("canvas"); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)); return new File([blob],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}); }catch(e){ return f; } }
+async function uploadRc(id,files){ const out=[];
+  for(const f0 of files){ const f=await shrink(f0); if(f.size>10e6){ alert(`${f0.name} is over 10 MB, so it was skipped.`); continue; }
+    const path=`${id}/${Date.now().toString(36)}-${f.name.replace(/[^\w.\-]+/g,"_")}`;
+    const { error } = await sb.storage.from("receipts").upload(path,f,{contentType:f.type}); if(error) throw error;
+    out.push({path,n:f0.name,t:f.type}); }
+  return out; }
+const autoBill=p=>{ const c=$(p+"cat"), b=$(p+"bill"); if(!c||!b||b.value) return; const m=T.data.bills.find(x=>x.cat===c.value); if(m){ b.value=m.id; $(p+"per").innerHTML=perBoxes(m.id); } };
+
+function vEntries(){
+  const tx=T.data.tx, months=[...new Set(tx.map(t=>t.d.slice(0,7)))], cats=[...new Set(tx.map(t=>t.cat).filter(Boolean))].sort();
+  const F=T.f||(T.f={m:"",k:"",c:"",fam:"",q:""});
+  B().innerHTML=`<div class="card tw" style="margin-bottom:18px"><h3>Add an entry</h3>
+    <div class="seg" id="t-kind">${[["in","Money in"],["out","Money out"],["move","Cash to bank"]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${T.kind===k}">${l}</button>`).join("")}</div>
+    <form class="tform" id="t-add">${entryFields("ta-")}<div class="wall" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn">Save entry</button><span class="small muted" id="t-amsg"></span></div></form>
+    <datalist id="t-notes">${[...new Set(tx.map(t=>t.note).filter(Boolean))].slice(0,200).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
+  <div class="filters"><select id="tf-m"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
+    <select id="tf-k">${[["","In and out"],["in","Money in"],["out","Money out"],["move","Cash to bank"],["norc","Out, no receipt"]].map(([v,l])=>`<option value="${v}" ${F.k===v?"selected":""}>${l}</option>`).join("")}</select>
+    <select id="tf-c"><option value="">All categories</option>${cats.map(c=>`<option ${F.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+    <select id="tf-f"><option value="">All families</option>${T.data.fams.map(f=>`<option value="${esc(f.id)}" ${F.fam===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+    <input id="tf-q" type="search" placeholder="Search" value="${esc(F.q)}" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px"></div>
+  <div class="stats" id="tf-sum"></div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>From / to</th><th>Category</th><th>Details</th><th>Paid by</th><th class="n">In</th><th class="n">Out</th><th></th></tr></thead><tbody id="tf-rows"></tbody></table></div>`;
+  ledger(); }
+function ledger(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
+  const rows=T.data.tx.filter(t=>(!F.m||t.d.startsWith(F.m))&&(!F.c||t.cat===F.c)&&(!F.fam||t.fam===F.fam)
+    &&(!F.k||(F.k==="norc"?t.kind==="out"&&!hasRc(t)&&!/^Bank charges/.test(t.cat||""):t.kind===F.k))
+    &&(!q||[t.note,t.cat,fn[t.fam],String(t.amt)].some(x=>x&&String(x).toLowerCase().includes(q))));
+  const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
+  $("tf-sum").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entr${rows.length===1?"y":"ies"}</small><b>${eur(tin-tout)}</b></div>`;
+  const lim=T.all?rows.length:100;
+  $("tf-rows").innerHTML=rows.slice(0,lim).map(t=>{ const mv=t.kind==="move", who=t.fam?esc(fn[t.fam]||t.fam):mv?'<span class="muted">Transfer</span>':t.kind==="out"?'<span class="muted">Expense</span>':'<span class="muted">General</span>';
+    const det=mv?(t.move_from==="bank"?"Cash out of the bank":"Cash into the bank")+(t.note?" · "+esc(t.note):""):(t.note&&t.note!==t.cat?esc(t.note):"");
+    const n=(t.receipts||[]).length+(t.rlink?1:0), rc=t.kind==="out"?(n?`<button class="rcb" data-rc="${esc(t.id)}">📎 ${n}</button>`:/^Bank charges/.test(t.cat||"")?"":`<button class="rcb miss" data-rc="${esc(t.id)}">No receipt</button>`):"";
+    return `<tr><td style="white-space:nowrap">${dS(t.d)}</td><td><b style="font-weight:600">${who}</b></td><td>${mv?"Cash to bank":esc(t.cat||"")}</td><td>${det}${t.for_months?`<div class="dsub">for ${forList(t).map(p=>p.length===4?p:MON[+p.slice(5)-1]+" "+p.slice(2,4)).join(", ")}</div>`:""}</td>
+      <td>${mv?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="bank"?"Bank":"Cash"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):mv?`<span class="muted">${eur(t.amt)}</span>`:""}</td>
+      <td><div class="tact">${rc}${canW()?`<button data-ed="${esc(t.id)}">Edit</button>`:""}</div></td></tr>`; }).join("")||`<tr><td colspan="8" class="muted">Nothing matches.</td></tr>`;
+  if(rows.length>lim) $("tf-rows").insertAdjacentHTML("beforeend",`<tr><td colspan="8"><button class="btn line sm" id="tf-all">Show all ${rows.length} entries</button></td></tr>`); }
+B().addEventListener("input",e=>{ if(e.target.id==="tf-q"){ T.f.q=e.target.value; ledger(); } });
+B().addEventListener("change",e=>{ const id=e.target.id;
+  if(["tf-m","tf-k","tf-c","tf-f"].includes(id)){ T.f[{"tf-m":"m","tf-k":"k","tf-c":"c","tf-f":"fam"}[id]]=e.target.value; ledger(); }
+  if(id==="ta-bill") $("ta-per").innerHTML=perBoxes(e.target.value);
+  if(id==="ta-cat") autoBill("ta-");
+  if(id==="ta-fam"&&$("ta-note")&&!$("ta-note").value&&e.target.value) $("ta-note").value=$("ta-cat").value; });
+B().addEventListener("click",e=>{ const k=e.target.closest("#t-kind [data-k]"); if(k){ T.kind=k.dataset.k; render(); return; }
+  if(e.target.id==="tf-all"){ T.all=true; ledger(); return; }
+  const ed=e.target.closest("[data-ed]"); if(ed) return openEdit(ed.dataset.ed);
+  const rc=e.target.closest("[data-rc]"); if(rc) return openRc(rc.dataset.rc); });
+B().addEventListener("submit",async e=>{ if(e.target.id!=="t-add") return; e.preventDefault();
+  const o=readEntry("ta-",T.kind); if(!o) return alert("Please give an amount and a date.");
+  const btn=e.target.querySelector("button"); busy(btn,true); $("t-amsg").textContent="Saving…";
+  try{ const id=newId(); const files=[...(($("ta-rc")||{}).files||[])];
+    const { error } = await sb.from("tx").insert({id,...o,receipts:[]}); if(error) throw error;
+    if(files.length){ const rcs=await uploadRc(id,files); const { error:e2 } = await sb.from("tx").update({receipts:rcs}).eq("id",id); if(e2) throw e2; }
+    const msg=`Saved: ${o.kind==="move"?"cash to bank":o.kind==="in"?"money in":"money out"}, ${eur(o.amt)} on ${dS(o.d)}.`;
+    await changed(); $("t-amsg").textContent=msg; $("ta-amt").focus();
+  }catch(err){ busy(btn,false); $("t-amsg").textContent=""; fail(err,"save that entry"); } });
+
+/* edit dialog */
+function dlg(html){ $("t-dlgin").innerHTML=`<button type="button" class="fdx" data-x aria-label="Close">×</button>`+html; if(!$("t-dlg").open) $("t-dlg").showModal(); }
+$("t-dlg").addEventListener("click",e=>{ if(e.target.id==="t-dlg"||e.target.closest("[data-x]")) $("t-dlg").close(); });
+function openEdit(id){ const t=T.data.tx.find(x=>x.id===id); if(!t) return; T.edit=id;
+  dlg(`<h3>Edit entry</h3><form class="tform" id="t-edf">${entryFields("te-",t)}
+    <div class="wall" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn">Save changes</button><button type="button" class="btn line" data-x>Cancel</button><button type="button" class="btn line" id="t-del" style="margin-left:auto;color:var(--red)">Delete entry</button></div></form>`); }
+$("t-dlgin").addEventListener("change",e=>{ if(e.target.id==="te-bill") $("te-per").innerHTML=perBoxes(e.target.value,[],T.edit); if(e.target.id==="te-cat") autoBill("te-"); });
+$("t-dlgin").addEventListener("submit",async e=>{ if(e.target.id!=="t-edf") return; e.preventDefault(); const t=T.data.tx.find(x=>x.id===T.edit); if(!t) return;
+  const o=readEntry("te-",t.kind); if(!o) return alert("Please give an amount and a date.");
+  const btn=e.target.querySelector("button"); busy(btn,true);
+  try{ const files=[...(($("te-rc")||{}).files||[])]; if(files.length) o.receipts=[...(t.receipts||[]),...await uploadRc(t.id,files)];
+    const { error } = await sb.from("tx").update(o).eq("id",t.id); if(error) throw error; $("t-dlg").close(); await changed();
+  }catch(err){ busy(btn,false); fail(err,"save those changes"); } });
+$("t-dlgin").addEventListener("click",async e=>{
+  if(e.target.id==="t-del"){ const t=T.data.tx.find(x=>x.id===T.edit); if(!t||!confirm(`Delete this entry for ${eur(t.amt)} on ${dS(t.d)}? This can't be undone.`)) return;
+    try{ const paths=(t.receipts||[]).map(r=>r.path).filter(Boolean); if(paths.length) await sb.storage.from("receipts").remove(paths);
+      const { error } = await sb.from("tx").delete().eq("id",t.id); if(error) throw error; $("t-dlg").close(); await changed(); }catch(err){ fail(err,"delete that entry"); } }
+  const rm=e.target.closest("[data-rcrm]"); if(rm){ const t=T.data.tx.find(x=>x.id===T.rcOpen); const i=+rm.dataset.rcrm, r=t&&(t.receipts||[])[i]; if(!r||!confirm(`Remove ${r.n||"this receipt"}?`)) return;
+    try{ if(r.path) await sb.storage.from("receipts").remove([r.path]); const rest=t.receipts.filter((_,j)=>j!==i); const { error } = await sb.from("tx").update({receipts:rest}).eq("id",t.id); if(error) throw error; await changed(); openRc(t.id); }catch(err){ fail(err,"remove that receipt"); } }
+});
+async function openRc(id){ const t=T.data.tx.find(x=>x.id===id); if(!t) return; T.rcOpen=id;
+  const items=await Promise.all((t.receipts||[]).map(async(r,i)=>{ if(!r.path) return `<div class="small muted">${esc(r.n||"Receipt")}: still in the old accounts app. Attach it again here to keep everything in one place.${canW()?` <button class="link" data-rcrm="${i}">remove</button>`:""}</div>`;
+    const { data } = await sb.storage.from("receipts").createSignedUrl(r.path,600); const u=data&&data.signedUrl;
+    return `<div>${/^image\//.test(r.t||"")&&u?`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.n||"Receipt")}"></a>`:""}<a href="${esc(u||"#")}" target="_blank" rel="noopener">${esc(r.n||"Receipt")}</a>${canW()?` <button class="link" data-rcrm="${i}">remove</button>`:""}</div>`; }));
+  if(t.rlink) items.push(`<div><a href="${esc(t.rlink)}" target="_blank" rel="noopener">Linked receipt</a></div>`);
+  dlg(`<h3>Receipts</h3><p class="small muted">${esc(t.note||t.cat||"")} · ${eur(t.amt)} on ${dS(t.d)}</p><div class="rclist">${items.join("")||'<p class="muted">No receipt yet.</p>'}</div>
+    ${canW()?`<label class="field">Add a receipt<input type="file" id="rc-add" accept="image/*,application/pdf" multiple></label><p class="small muted" id="rc-msg"></p>`:""}`); }
+$("t-dlgin").addEventListener("change",async e=>{ if(e.target.id!=="rc-add") return; const t=T.data.tx.find(x=>x.id===T.rcOpen), files=[...e.target.files]; if(!t||!files.length) return;
+  $("rc-msg").textContent="Uploading…";
+  try{ const add=await uploadRc(t.id,files); const { error } = await sb.from("tx").update({receipts:[...(t.receipts||[]),...add]}).eq("id",t.id); if(error) throw error; await changed(); openRc(t.id); }
+  catch(err){ $("rc-msg").textContent=""; fail(err,"upload that receipt"); } });
+
+/* ===== family dues ===== */
+function vDues(){
+  const c=cfg(), y=T.y||YEAR, yrs=[]; for(let i=+c.from.slice(0,4); i<=YEAR; i++) yrs.push(i);
+  const fams=T.data.fams.filter(f=>f.active!==false||famIn(f.id).some(t=>t.d.startsWith(String(y))));
+  const list=[], others=[];
+  for(const f of fams){ const b=famDues(f,y); if(b&&b.n>0) list.push([f,b]); else if(!(f.joined&&f.joined>y+"-12")) others.push(f); }
+  let Tt={subDue:0,fundDue:0,tithe:0,shortNet:0,given:0,paid:0};
+  for(const [,b] of list){ b.due=r2(b.subDue+b.fundDue); b.given=r2(b.subP+b.fundP+b.tithe); b.paid=r2(b.subP+(b.fundVol?0:b.fundP)); b.pc=b.due?Math.min(100,Math.round(b.paid/b.due*100)):100; for(const k in Tt) Tt[k]+=b[k]||0; }
+  const done=list.filter(([,b])=>b.shortNet<=0), going=list.filter(([,b])=>b.shortNet>0), due=r2(Tt.subDue+Tt.fundDue), pc=due?Math.round(Tt.paid/due*100):100;
+  const row=([f,b])=>{ const wv=b.waived>0?`<div class="dsub">${eur(b.waived)} waived${b.waiveNote?": "+esc(b.waiveNote):""}${canW()?` · <button class="link" data-unwaive="${esc(f.id)}">undo</button>`:""}</div>`:"";
+    const er=b.earlier?`<div class="dsub" style="color:#8a5a00">+ ${eur(b.earlier)} from earlier years</div>`:"";
+    const st=b.shortNet>0?`<span class="chip-due">${eur(b.shortNet)} to go</span><div class="dsub">${esc(thruLabel(b))}${canW()?` · <button class="link" data-waive="${esc(f.id)}" data-amt="${b.shortNet}">waive</button>`:""}</div>${wv}${er}`:`<span class="chip-ok">Up to date</span>${wv}${er}`;
+    return `<tr><td><b>${esc(f.name)}</b><div class="dsub">${esc(TYPES[f.type||"family"])}${f.type==="exmember"&&f.left_in?` · left ${esc(mLabel(f.left_in))}`:""} · ${workingNow(f)} working${f.joined&&f.joined.startsWith(String(y))?` · from ${esc(mLabel(f.joined))}`:""}</div>${f.special&&f.special.from?`<div class="dsub" style="color:var(--teal)">${esc(spText(f.special))}</div>`:""}</td>
+      <td><div class="dbar"><div class="track"><div class="fill ${b.pc<100?"part":""}" style="width:${b.pc}%"></div></div><small>${b.pc}%</small></div><div class="dsub">Subscription ${eur(b.subP)} of ${eur(b.subDue)}<br>Building fund ${b.fundVol?`${eur(b.fundP)} (voluntary this year)`:`${eur(b.fundP)} of ${eur(b.fundDue)}`}</div></td>
+      <td class="n">${b.tithe?eur(b.tithe):'<span class="muted">·</span>'}</td><td class="n"><b>${eur(b.given)}</b></td><td>${st}</td></tr>`; };
+  B().innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px"><p class="small muted" style="max-width:720px">€${c.sub} subscription${c.subSingle!=null?` (€${c.subSingle} here alone)`:""} plus €${c.fund} per working member${c.fundFrom&&c.fundFrom>c.from?` (required from ${mLabel(c.fundFrom)}, voluntary before)`:""}. Everything a family gives fills their subscription first, then the building fund, and the rest counts as tithe. Arrears for earlier years and donations are kept apart.</p>
+    <select id="td-y" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px">${yrs.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div class="dues"><div class="stat"><small>Families up to date</small><b>${done.length} of ${list.length}</b><span>${going.length} still catching up</span></div>
+    <div class="stat"><small>Dues collected</small><b>${pc}%</b><span>${eur(Tt.paid)} of ${eur(due)}</span></div>
+    <div class="stat ${Tt.shortNet>0?"bad":"good"}"><small>Still to come</small><b>${eur(Tt.shortNet)}</b><span>across ${going.length} famil${going.length===1?"y":"ies"}</span></div>
+    <div class="stat"><small>Tithe above dues</small><b>${eur(Tt.tithe)}</b><span>${eur(Tt.given)} given in all</span></div></div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Family</th><th>Dues paid</th><th class="n">Tithe</th><th class="n">Total given</th><th>Status</th></tr></thead><tbody>
+    ${going.length?`<tr class="grp"><td colspan="5">Catching up · ${going.length}</td></tr>`+going.map(row).join(""):""}
+    ${done.length?`<tr class="grp"><td colspan="5">Up to date · ${done.length}</td></tr>`+done.map(row).join(""):""}
+    <tr class="tot"><td>All member families</td><td>${pc}% · ${eur(Tt.paid)} of ${eur(due)}</td><td class="n">${eur(Tt.tithe)}</td><td class="n">${eur(Tt.given)}</td><td>${Tt.shortNet?eur(Tt.shortNet)+" to go":""}</td></tr></tbody></table></div>
+  ${others.length?`<h2 class="sh">Well-wishers, friends and former members</h2><div class="card"><table><tbody>${others.map(f=>`<tr><td>${esc(f.name)} <span class="small muted">${esc(TYPES[f.type||"family"])}</span></td><td class="n">${eur(famIn(f.id).filter(t=>t.d.startsWith(String(y))).reduce((a,t)=>a+t.amt,0))} given in ${y}</td></tr>`).join("")}</tbody></table></div>`:""}`; }
+B().addEventListener("change",e=>{ if(e.target.id==="td-y"){ T.y=+e.target.value; render(); } });
+B().addEventListener("click",async e=>{ const w=e.target.closest("[data-waive]"), u=e.target.closest("[data-unwaive]"); if(!w&&!u) return;
+  const y=String(T.y||YEAR), fam=(w||u).dataset.waive||(u&&u.dataset.unwaive), f=T.data.fams.find(x=>x.id===fam);
+  let amt=0, why=null;
+  if(w){ const a=prompt(`Waive how much of ${f.name}'s ${y} dues? (up to ${eur(+w.dataset.amt)})`,w.dataset.amt); if(a===null) return; amt=parseFloat(a); if(!(amt>0)) return;
+    why=prompt("A short reason, for the record (optional)","")||""; }
+  else if(!confirm(`Remove the waiver on ${f.name}'s ${y} dues?`)) return;
+  const { error } = await sb.rpc("set_waiver",{fam,yr:y,amt,why}); if(error) return fail(error,"save that waiver"); await changed(); });
+
+/* ===== bills ===== */
+function vBills(){
+  B().innerHTML=`<div class="card"><p class="small muted" style="margin-bottom:6px">Each box is one period. Green is paid, amber is due within two weeks, red is overdue. Hall rent is paid at the start of the month after.</p>
+  ${T.data.bills.map(b=>{ const ps=billShown(b), open=ps.filter(p=>billState(b,p)!=="paid");
+    const chips=ps.map(p=>{ const s=billState(b,p), lab=+b.every===12?p:MON[+p.slice(5,7)-1]+(p.slice(0,4)!==String(YEAR)?" "+p.slice(2,4):"");
+      return `<span class="per ${s==="paid"?"paid":s==="late"?"late":s==="due"?"due":"none"}" title="${s==="paid"?"Paid":"Due "+dS(billDue(b,p))}">${esc(lab)}${s==="paid"?" ✓":s==="late"?" overdue":""}</span>`; }).join("");
+    const pay=!canW()||!open.length?"":T.pay===b.id?`<form class="payform" data-payb="${esc(b.id)}"><label class="field">Period<select id="pb-per">${open.map(p=>`<option value="${p}">${esc(perLabel(b,p))}</option>`).join("")}</select></label>
+      <label class="field">Amount (€)<input id="pb-amt" type="number" step="0.01" min="0" inputmode="decimal" required value="${+b.amt||""}"></label><label class="field">Paid on<input id="pb-d" type="date" required value="${today}"></label>
+      <label class="field">Paid by<select id="pb-via"><option value="bank" ${b.via!=="cash"?"selected":""}>Bank</option><option value="cash" ${b.via==="cash"?"selected":""}>Cash</option></select></label>
+      <label class="field">Receipt<input id="pb-rc" type="file" accept="image/*,application/pdf" multiple></label>
+      <div style="display:flex;gap:8px"><button class="btn">Save payment</button><button type="button" class="btn line" data-paycancel>Cancel</button></div></form>`:`<div><button class="btn sm" data-pay="${esc(b.id)}">Mark a payment</button>${canW()?` <button class="link" data-bdel="${esc(b.id)}">remove this bill</button>`:""}</div>`;
+    return `<div class="bill"><div class="bhead"><h3>${esc(b.name)}</h3><span class="small muted">${+b.amt?eur(b.amt):"amount not set"} · ${+b.every===12?"yearly"+(b.month?", due "+MLONG[+b.month-1]:""):"monthly"}${b.lag?", paid the month after":""} · ${esc(b.cat||"")}</span></div>${b.note?`<div class="small muted">${esc(b.note)}</div>`:""}<div class="pers">${chips}</div>${pay}</div>`; }).join("")||'<p class="muted">No regular payments yet.</p>'}</div>
+  <div class="card tw" style="margin-top:18px"><h3>Add a regular payment</h3><form class="tform" id="t-billf">
+    <label class="field w2">Name<input id="bf-name" required placeholder="e.g. Insurance"></label><label class="field">Amount (€)<input id="bf-amt" type="number" step="0.01" min="0" inputmode="decimal"></label>
+    <label class="field">How often<select id="bf-every"><option value="1">Monthly</option><option value="12">Yearly</option></select></label>
+    <label class="field">Due month (yearly)<select id="bf-month">${MLONG.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("")}</select></label><label class="field">Due day<input id="bf-day" type="number" min="1" max="28" value="1"></label>
+    <label class="field">Category<select id="bf-cat">${catOpts("out")}</select></label><label class="field">Paid by<select id="bf-via"><option value="bank">Bank</option><option value="cash">Cash</option></select></label>
+    <label class="field">Track from<input id="bf-start" type="month" value="${curM}"></label><label class="field w2">Note<input id="bf-note" placeholder="Anything worth remembering"></label>
+    <div style="display:flex;align-items:end"><button class="btn">Add</button></div></form></div>`; }
+B().addEventListener("click",async e=>{ const p=e.target.closest("[data-pay]"); if(p){ T.pay=p.dataset.pay; render(); return; }
+  if(e.target.closest("[data-paycancel]")){ T.pay=null; render(); return; }
+  const d=e.target.closest("[data-bdel]"); if(d){ const b=T.data.bills.find(x=>x.id===d.dataset.bdel); if(!b||!confirm(`Remove "${b.name}" from the bills list? Payments already entered stay in the accounts.`)) return;
+    const { error } = await sb.from("bills").delete().eq("id",b.id); if(error) return fail(error,"remove that bill"); await changed(); } });
+B().addEventListener("submit",async e=>{ const f=e.target.closest("[data-payb]");
+  if(f){ e.preventDefault(); const b=T.data.bills.find(x=>x.id===f.dataset.payb), amt=parseFloat($("pb-amt").value), d=$("pb-d").value, per=$("pb-per").value; if(!(amt>0)||!d) return;
+    const btn=f.querySelector("button"); busy(btn,true);
+    try{ const id=newId(), files=[...$("pb-rc").files];
+      const { error } = await sb.from("tx").insert({id,kind:"out",amt:r2(amt),d,cat:b.cat,via:$("pb-via").value,note:`${b.name}, ${perLabel(b,per)}`,bill:b.id,for_months:[per],receipts:[]}); if(error) throw error;
+      if(files.length){ const rcs=await uploadRc(id,files); await sb.from("tx").update({receipts:rcs}).eq("id",id); }
+      T.pay=null; await changed(); }catch(err){ busy(btn,false); fail(err,"save that payment"); } return; }
+  if(e.target.id==="t-billf"){ e.preventDefault(); const name=$("bf-name").value.trim(); if(!name) return; const every=+$("bf-every").value;
+    const data={amt:parseFloat($("bf-amt").value)||0,every,day:+$("bf-day").value||1,cat:$("bf-cat").value,via:$("bf-via").value,note:$("bf-note").value.trim()||undefined,order:T.data.bills.length+1};
+    const st=$("bf-start").value; if(every===12){ data.month=+$("bf-month").value; if(st) data.start=String(+st.slice(0,4)+(data.month<+st.slice(5,7)?1:0)); } else if(st) data.start=st;
+    let id=slug(name); if(T.data.bills.some(b=>b.id===id)) id+="-"+newId().slice(-4);
+    const { error } = await sb.from("bills").insert({id,name,data}); if(error) return fail(error,"add that bill"); await changed(); } });
+
+/* ===== bank check ===== */
+function vBank(){ const bal=balances(), lb=T.data.cks[0], S=T.data.set;
+  B().innerHTML=`<div class="stats"><div class="stat"><small>AIB account, by the books</small><b>${eur(bal.bank)}</b><span>${lb?`At the last check (${dS(lb.d)}) the AIB app showed ${eur(lb.bank)}${Math.abs(lb.bank-lb.book_bank)<.01?", matching the books.":`, ${eur(Math.abs(lb.bank-lb.book_bank))} ${lb.bank>lb.book_bank?"more":"less"} than the books.`}`:`Starts from ${eur(+S.openBank||0)} on ${S.openDate?dS(S.openDate):"the opening date"}.`}</span></div>
+    <div class="stat"><small>Cash held, by the books</small><b>${eur(bal.cash)}</b><span>${lb?`Counted ${eur(lb.cash)} on ${dS(lb.d)}${lb.who?" by "+esc(lb.who):""}.`:"Not counted yet."}</span></div>
+    <div class="stat"><small>Total held</small><b>${eur(bal.bank+bal.cash)}</b></div></div>
+  <div class="card tw" style="margin-bottom:18px"><h3>Monthly check</h3><p class="small muted" style="margin-bottom:12px">Once a month, type what the AIB app shows and count the cash with a second person. Any difference shows straight away, so it can be sorted while it's small.</p>
+    <form class="tform" id="t-ck"><label class="field">AIB app balance (€)<input id="ck-bank" type="number" step="0.01" inputmode="decimal" required></label><label class="field">Cash counted (€)<input id="ck-cash" type="number" step="0.01" inputmode="decimal" required></label>
+      <label class="field">Counted by<input id="ck-who" placeholder="Two names"></label><label class="field">Date<input id="ck-d" type="date" required value="${today}"></label>
+      <div class="wall result" id="ck-prev">Type the two amounts to compare them with the books.</div><div><button class="btn">Save check</button></div></form></div>
+  <div class="card"><h3>Past checks</h3>${T.data.cks.map(c=>{ const db=r2(c.bank-c.book_bank), dc=r2(c.cash-c.book_cash), m=(v)=>Math.abs(v)<.01?'<span class="okc">matches</span>':`<span class="offc">${v>0?"+":"−"}${eur(Math.abs(v))}</span>`;
+    return `<div class="ln" style="flex-wrap:wrap"><span>${dS(c.d)}</span><span>Bank ${eur(c.bank)} ${m(db)}</span><span>Cash ${eur(c.cash)} ${m(dc)}</span><span class="muted">${esc(c.who||"")}</span></div>`; }).join("")||'<p class="muted">No checks yet. The first one sets the baseline.</p>'}</div>`; }
+function ckPreview(){ const d=$("ck-d").value||today, bk=parseFloat($("ck-bank").value), cs=parseFloat($("ck-cash").value); if(isNaN(bk)&&isNaN(cs)) return;
+  const b=balances(d), line=(n,act,book)=>isNaN(act)?"":`${n}: the books say ${eur(book)}, you have ${eur(act)}. `+(Math.abs(act-book)<.01?"✓ They match.":`${eur(Math.abs(act-book))} ${act>book?"more than the books: an entry may be missing.":"less than the books: look for an expense not entered."}`);
+  $("ck-prev").innerHTML=[line("Bank",bk,b.bank),line("Cash",cs,b.cash)].filter(Boolean).map(esc).join("<br>"); }
+B().addEventListener("input",e=>{ if(["ck-bank","ck-cash","ck-d"].includes(e.target.id)) ckPreview(); });
+B().addEventListener("submit",async e=>{ if(e.target.id!=="t-ck") return; e.preventDefault(); const d=$("ck-d").value, b=balances(d);
+  const row={d,bank:parseFloat($("ck-bank").value),cash:parseFloat($("ck-cash").value),book_bank:b.bank,book_cash:b.cash,who:$("ck-who").value.trim()||null};
+  const { error } = await sb.from("checks").insert(row); if(error) return fail(error,"save that check"); await changed(); });
+
+/* ===== questions ===== */
+const QL={open:"Open",asked:"Asked",resolved:"Resolved"};
+function vQuestions(){ const ord={open:0,asked:1,resolved:2};
+  B().innerHTML=`<div class="card"><p class="small muted" style="margin-bottom:6px">Things in the accounts that still need an answer. Open means nobody has asked yet, asked means it's with someone, resolved means it's settled.</p>
+  ${T.data.qs.slice().sort((a,b)=>ord[a.status]-ord[b.status]||(a.sort??99)-(b.sort??99)).map(q=>`<div class="row" style="display:block"><span class="qst ${esc(q.status)}">${QL[q.status]}</span>
+    <h3 style="font-size:18px;margin:8px 0 4px;${q.status==="resolved"?"color:var(--mute)":""}">${esc(q.title)}</h3>${q.detail?`<p class="small muted">${esc(q.detail)}</p>`:""}${q.answer?`<p class="small" style="margin-top:6px"><b>Answer:</b> ${esc(q.answer)}</p>`:""}
+    ${canW()?`<div class="acts">${["open","asked","resolved"].filter(s=>s!==q.status).map(s=>`<button class="btn line sm" data-qs="${esc(q.id)}" data-st="${s}">Mark ${QL[s].toLowerCase()}</button>`).join("")}<button class="btn line sm" data-qa="${esc(q.id)}">${q.answer?"Edit answer":"Add answer"}</button></div>`:""}</div>`).join("")||'<p class="muted">No questions.</p>'}</div>
+  <div class="card tw" style="margin-top:18px"><h3>Add a question</h3><form class="tform" id="t-qf"><label class="field wall">Question<input id="qf-t" required></label><label class="field wall">Details<textarea id="qf-d" rows="3"></textarea></label><div><button class="btn">Add</button></div></form></div>`; }
+B().addEventListener("click",async e=>{ const s=e.target.closest("[data-qs]"); if(s){ const { error } = await sb.from("acct_questions").update({status:s.dataset.st}).eq("id",s.dataset.qs); if(error) return fail(error,"update that question"); await changed(); return; }
+  const a=e.target.closest("[data-qa]"); if(a){ const q=T.data.qs.find(x=>String(x.id)===a.dataset.qa); const v=prompt("Answer",q.answer||""); if(v===null) return;
+    const { error } = await sb.from("acct_questions").update({answer:v.trim()||null}).eq("id",q.id); if(error) return fail(error,"save that answer"); await changed(); } });
+B().addEventListener("submit",async e=>{ if(e.target.id!=="t-qf") return; e.preventDefault();
+  const { error } = await sb.from("acct_questions").insert({title:$("qf-t").value.trim(),detail:$("qf-d").value.trim()||null,sort:100+T.data.qs.length}); if(error) return fail(error,"add that question"); await changed(); });
+
+/* ===== settings ===== */
+function vSettings(){ const c=cfg(), S=T.data.set, w=canW(), dis=w?"":"disabled", rel=S.release;
+  B().innerHTML=`<div class="card" style="margin-bottom:18px"><h3>Showing the accounts to members</h3>
+    <div class="result" style="margin-bottom:12px">${rel?`Members can see every entry and every family's giving up to <b>${dS(rel)}</b>. After that they see only their own family's giving.`:"Members see only their own family's giving and the totals. Nothing else is released yet."}</div>
+    <form class="tform tw" id="t-rel"><label class="field">Release everything up to<input id="rel-d" type="date" required value="${esc(rel||"")}"></label><div style="display:flex;gap:8px;align-items:end;grid-column:span 3"><button class="btn">Release to members</button>${rel?`<button type="button" class="btn line" id="rel-off">Withdraw release</button>`:""}</div></form></div>
+  <div class="card" style="margin-bottom:18px"><h3>Church dues</h3><p class="small muted" style="margin-bottom:12px">These amounts drive Family dues and each family's My giving page. Change them any time and everything recalculates.</p>
+    <form class="tform" id="t-dues"><label class="field w2">Subscription a month, per family (€)<input id="du-sub" type="number" min="0" step="1" required value="${c.sub}" ${dis}></label>
+      <label class="field w2">Subscription a month, members here alone (€)<input id="du-single" type="number" min="0" step="1" value="${c.subSingle??""}" placeholder="Not set" ${dis}></label>
+      <label class="field w2">Building fund a month, per working member (€)<input id="du-fund" type="number" min="0" step="1" required value="${c.fund}" ${dis}></label>
+      <label class="field">Applies from<input id="du-from" type="month" required value="${esc(c.from)}" ${dis}></label>
+      <label class="field">Building fund required from<input id="du-ffrom" type="month" value="${esc(c.fundFrom||"")}" ${dis}></label>
+      <p class="wall small muted">Before the "required from" month the building fund is voluntary: whatever families give to it is recorded, but nobody is counted as behind.</p>
+      <div class="tw"><button class="btn">Save amounts</button></div></form></div>
+  <div class="card" style="margin-bottom:18px"><h3>Opening balances</h3><p class="small muted" style="margin-bottom:12px">${esc(S.note||"Where the books start from.")}</p>
+    <form class="tform" id="t-open"><label class="field">Books start on<input id="op-d" type="date" required value="${esc(S.openDate||"")}" ${dis}></label><label class="field">Bank on that day (€)<input id="op-b" type="number" step="0.01" required value="${S.openBank??0}" ${dis}></label>
+      <label class="field">Cash on that day (€)<input id="op-c" type="number" step="0.01" required value="${S.openCash??0}" ${dis}></label><div class="tw" style="display:flex;align-items:end"><button class="btn">Save</button></div></form></div>
+  <div class="card" style="overflow-x:auto"><h3>Families and members</h3><p class="small muted" style="margin-bottom:12px">Member families pay the dues above. Well-wishers give freely, so they're left out of the dues. Joined: only for families who came after dues began; their dues start that month. For an ex-member, set the month they left. Working members come from each family's My family page once approved. Each change saves as soon as you make it.</p>
+    <table><thead><tr><th>Family or person</th><th>Type</th><th>Joined / left</th><th class="n">Working</th><th class="n">Due a month</th><th>Active</th></tr></thead><tbody>${T.data.fams.map(f=>{ const du=duesFor(mdOf(f));
+      return `<tr><td>${w?`<input class="mini" data-fn="${esc(f.id)}" value="${esc(f.name)}" style="width:100%;min-width:180px;border:1px solid var(--line);border-radius:8px">`:esc(f.name)}<div class="dsub">${f.special&&f.special.from?`<span style="color:var(--teal)">${esc(spText(f.special))}</span> `:""}${w?`<button class="link" data-sp="${esc(f.id)}">${f.special&&f.special.from?"change":"special arrangement"}</button>`:""}</div></td>
+        <td><select class="role" data-ft="${esc(f.id)}" ${dis}>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${(f.type||"family")===k?"selected":""}>${v}</option>`).join("")}</select></td>
+        <td>${f.type==="exmember"?`<input type="month" class="mini" data-fl="${esc(f.id)}" value="${esc(f.left_in||"")}" ${dis} title="Month they left" style="border:1px solid var(--line);border-radius:8px">`:`<input type="month" class="mini" data-fj="${esc(f.id)}" value="${esc(f.joined||"")}" ${dis} title="Leave empty if they were here before dues began" style="border:1px solid var(--line);border-radius:8px">`}</td>
+        <td class="n">${workingNow(f)}</td><td class="n">${f.type==="wellwisher"?'<span class="muted">gives freely</span>':!du?'<span class="muted">no dues</span>':eur(du.S+du.F)}</td>
+        <td><input type="checkbox" data-fa="${esc(f.id)}" ${f.active!==false?"checked":""} ${dis} style="width:18px;height:18px"></td></tr>`; }).join("")}</tbody></table>
+    <form class="tform tw" id="t-famadd" style="margin-top:14px"><label class="field w2">Add a family or person<input id="fa-name" required placeholder="e.g. Bro Tom & Sis Mary"></label><label class="field">Type<select id="fa-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><div style="display:flex;align-items:end"><button class="btn">Add</button></div></form></div>`; }
+async function saveSet(patch,what){ const data={...T.data.set,...patch}; Object.keys(patch).forEach(k=>{ if(patch[k]===undefined) delete data[k]; });
+  const { error } = await sb.from("settings").update({data}).eq("id","main"); if(error) return fail(error,what); await changed(); }
+async function famUpd(id,patch){ const { error } = await sb.from("families").update(patch).eq("id",id); if(error) return fail(error,"save that change"); await changed(); }
+B().addEventListener("submit",async e=>{ const id=e.target.id;
+  if(id==="t-rel"){ e.preventDefault(); const d=$("rel-d").value; if(d&&confirm(`Release every entry and every family's giving up to ${dS(d)} to all members?`)) saveSet({release:d},"release the accounts"); }
+  if(id==="t-dues"){ e.preventDefault(); const s=$("du-single").value; saveSet({dues:{...(T.data.set.dues||{}),sub:+$("du-sub").value,subSingle:s===""?null:+s,fund:+$("du-fund").value,from:$("du-from").value,fundFrom:$("du-ffrom").value||""}},"save the dues"); }
+  if(id==="t-open"){ e.preventDefault(); if(confirm("Change where the books start? Every balance will be worked out again from this.")) saveSet({openDate:$("op-d").value,openBank:+$("op-b").value,openCash:+$("op-c").value},"save the opening balances"); }
+  if(id==="t-famadd"){ e.preventDefault(); const name=$("fa-name").value.trim(); if(!name) return; let fid=slug(name); if(T.data.fams.some(f=>f.id===fid)) fid+="-"+newId().slice(-4);
+    const { error } = await sb.from("families").insert({id:fid,name,type:$("fa-type").value,active:true,joined:curM}); if(error) return fail(error,"add that family"); await changed(); } });
+B().addEventListener("click",e=>{ if(e.target.id==="rel-off"&&confirm("Withdraw the release? Members will see only their own family's giving again.")) saveSet({release:undefined},"withdraw the release");
+  const sp=e.target.closest("[data-sp]"); if(sp) openSpecial(sp.dataset.sp); });
+B().addEventListener("change",e=>{ const t=e.target, d=t.dataset;
+  if(d.fn){ const v=t.value.trim(); if(v) famUpd(d.fn,{name:v}); }
+  if(d.ft) famUpd(d.ft,{type:t.value}); if(d.fj!==undefined) famUpd(d.fj,{joined:t.value||null}); if(d.fl!==undefined) famUpd(d.fl,{left_in:t.value||null}); if(d.fa) famUpd(d.fa,{active:t.checked}); });
+function openSpecial(id){ const f=T.data.fams.find(x=>x.id===id), sp=f.special||{}; T.sp=id;
+  dlg(`<h3>Special arrangement</h3><p class="small muted" style="margin-bottom:12px">For ${esc(f.name)}. Leave an amount empty to use the normal rate. Use 0 for none.</p>
+    <form class="tform" id="t-spf"><label class="field w2">Subscription a month (€)<input id="sp-sub" type="number" min="0" step="1" value="${sp.sub??""}"></label><label class="field w2">From<input id="sp-from" type="month" required value="${esc(sp.from||curM)}"></label>
+      <label class="field w2">Building fund a month (€)<input id="sp-fund" type="number" min="0" step="1" value="${sp.fund??""}"></label><label class="field w2">Building fund from<input id="sp-ffrom" type="month" value="${esc(sp.fundFrom||"")}"></label>
+      <label class="field wall">Note<input id="sp-note" value="${esc(sp.note||"")}" placeholder="e.g. Agreed with the committee in March"></label>
+      <div class="wall" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Save</button><button type="button" class="btn line" data-x>Cancel</button>${f.special&&f.special.from?`<button type="button" class="btn line" id="sp-clear" style="margin-left:auto">Remove arrangement</button>`:""}</div></form>`); }
+$("t-dlgin").addEventListener("submit",async e=>{ if(e.target.id!=="t-spf") return; e.preventDefault(); const n=id=>{ const v=$(id).value; return v===""?null:+v; };
+  const sp={from:$("sp-from").value,sub:n("sp-sub"),fund:n("sp-fund"),fundFrom:$("sp-ffrom").value||null,note:$("sp-note").value.trim()||null};
+  if(sp.sub==null&&sp.fund==null) return alert("Set a subscription or building fund amount, or remove the arrangement.");
+  $("t-dlg").close(); famUpd(T.sp,{special:sp}); });
+$("t-dlgin").addEventListener("click",e=>{ if(e.target.id==="sp-clear"&&confirm("Remove this special arrangement?")){ $("t-dlg").close(); famUpd(T.sp,{special:null}); } });
+
+/* ===== Varghese uncle ===== */
+function vVarghese(){ const A=T.data.arc;
+  if(!A){ B().innerHTML='<div class="card"><p class="muted">These records haven\'t been loaded yet.</p></div>'; return; }
+  B().innerHTML=`<p class="small muted" style="margin-bottom:14px;max-width:760px">Varghese uncle's accounts to 31 August 2025, from his printed statements and checked against the AIB statements. Read only: nothing here changes the current accounts. Only the treasurer, secretary, pastor and committee see this page.</p>
+  <div class="yrs">${A.cards.map(c=>`<div class="card yc"><h3>${esc(c.title)}</h3>${c.rows.map(([k,v,b])=>`<div class="ln ${b?"tot":"mu"}"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}${c.close!=null?`<div class="ln cl"><span>Closing</span><span>${eur(c.close)}</span></div>`:""}${c.note?`<p class="small muted" style="margin-top:8px">${esc(c.note)}</p>`:""}</div>`).join("")}</div>
+  <h2 class="sh">The handover on 1 September 2025</h2><div class="card"><p class="small muted" style="margin-bottom:8px">What the records say should have been held when the accounts passed to Febin, and what he actually received.</p>
+    ${A.handover.map(([k,v])=>`<div class="ln"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}<div class="ln cl"><span>Not accounted for</span><span style="color:var(--red)">${eur(A.gap)}</span></div></div>
+  <h2 class="sh">Corrections to his statement</h2><div class="card"><ul style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px">${A.notes.map(([h,t])=>`<li><b>${esc(h)}:</b> ${esc(t)}</li>`).join("")}</ul></div>`; }
+
+loaders.treasurer=()=>loadTreasurer();
+})();
