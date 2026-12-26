@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#002F45">
+<title>Bible quiz · Shalom Prayer Fellowship</title>
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="/members/m.css">
+<style>
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#0B4A66 0%,#002F45 60%,#001F2E 100%);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:700}
+.top img{width:34px;height:34px}.top small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.top .sc{margin-left:auto;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;padding:8px 18px 28px;width:min(560px,100%);margin:0 auto}
+.panel{background:#fff;color:var(--ink);border-radius:22px;padding:26px 22px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.panel h1{font-size:28px}
+.c{text-align:center}
+.mute{color:var(--mute)}
+.lab{font-weight:700;font-size:14px;margin:16px 0 6px;display:block;text-align:left}
+input.big{width:100%;min-height:54px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:18px}
+input.code{text-align:center;font-size:30px;letter-spacing:.3em;font-weight:800}
+.ages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ages button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;font-size:15px;cursor:pointer;color:var(--db)}
+.ages button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.ages button[aria-pressed=true]{border-color:var(--db);background:var(--db);color:#fff}.ages button[aria-pressed=true] small{color:#cfe0e8}
+.go{width:100%;min-height:54px;border-radius:14px;margin-top:20px;font-size:17px}
+.err{margin-top:12px}
+.big-msg{flex:1;display:grid;place-items:center;text-align:center}
+.big-msg h2{color:#fff;font-size:30px;margin-bottom:8px}.big-msg p{opacity:.85;font-size:17px}
+.dots{display:inline-flex;gap:6px;margin-top:18px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--earth);animation:b 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;opacity:.85}
+.timer{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--earth);color:var(--db);font-weight:800;font-size:20px}
+.timer.low{background:#f28b7e;color:#fff}
+.prompt{background:#fff;color:var(--db);border-radius:18px;padding:20px;font-family:var(--serif);font-size:22px;line-height:1.35;font-weight:700;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;text-align:left;min-height:64px;transition:transform .08s,opacity .2s}
+.opt:active{transform:scale(.98)}
+.opt b{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.o0{background:#2F7A6B}.o1{background:#C2452D}.o2{background:#B9811F}.o3{background:#3F6FB5}
+.opt.dim{opacity:.35}.opt.pick{outline:4px solid #fff;outline-offset:2px}
+.opt.right{outline:4px solid #7fe0b8;outline-offset:2px}
+.opt[disabled]{cursor:default}
+.res{margin-top:16px;text-align:center;font-size:18px;font-weight:700}
+.res .tag{display:inline-block;border-radius:999px;padding:8px 18px;font-size:18px}
+.tag.ok{background:#e6f4ee;color:#1d6b4f}.tag.no{background:#fdeeea;color:#8a2c17}.tag.wait{background:rgba(255,255,255,.15);color:#fff}
+.ref{margin-top:8px;font-size:14px;opacity:.85;font-weight:600}
+.board{display:grid;gap:6px;margin-top:10px;text-align:left}
+.board div{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--ash-l);font-size:15px}
+.board div.me{background:#fbefd9;font-weight:700}
+.board span:first-child{width:26px;font-weight:800;color:var(--db)}.board span:last-child{margin-left:auto;font-weight:700}
+.grp{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--earth-d);margin-top:16px}
+.foot{text-align:center;padding:12px;font-size:13px;opacity:.7}.foot a{color:#fff}
+</style>
+</head>
+<body>
+<header class="top"><img src="/assets/emblem.png" alt=""><span>Bible quiz<small>Shalom Prayer Fellowship</small></span><span class="sc" id="sc" hidden></span></header>
+<main id="m"><div class="big-msg"><p>Loading…</p></div></main>
+<div class="foot" id="foot"><a href="/privacy.html">Privacy</a></div>
+<script src="/members/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const C=window.SPF_CONFIG||{}, sb=supabase.createClient(C.url,C.key);
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AGES=[["kids","Kids","under 13"],["youth","Youth","13 to 25"],["adults","Adults","26 and over"]], AGEN=Object.fromEntries(AGES.map(a=>[a[0],a[1]]));
+const L="ABCD", M=$("m");
+const st={code:new URLSearchParams(location.search).get("c")||"", me:null, s:null, off:0, timer:null, poll:null, sending:false, shown:"", board:null};
+const key=c=>"spfq:"+c;
+const load=c=>{ try{ return JSON.parse(localStorage.getItem(key(c))||"null"); }catch(e){ return null; } };
+const save=(c,v)=>{ try{ v?localStorage.setItem(key(c),JSON.stringify(v)):localStorage.removeItem(key(c)); localStorage.setItem("spfq:age",v&&v.age||localStorage.getItem("spfq:age")||""); }catch(e){} };
+const view=(html,force)=>{ if(force||st.shown!==html){ M.innerHTML=html; st.shown=html; } };
+const msg=(h,p,dots)=>view(`<div class="big-msg"><div><h2>${h}</h2><p>${p||""}</p>${dots?'<div class="dots"><i></i><i></i><i></i></div>':""}</div></div>`);
+
+async function start(){
+  const { data:{ session } } = await sb.auth.getSession(); st.session=session;
+  if(session){ const { data } = await sb.rpc("me"); st.member=data&&data[0]||null; }
+  if(!st.code) return askCode();
+  st.me=load(st.code); if(st.me) return play();
+  askJoin(); }
+
+function askCode(err){
+  view(`<div class="panel c"><h1>Join the quiz</h1><p class="mute" style="margin-top:6px">Type the code shown on the screen at church.</p>
+    <form id="cf"><input class="big code" id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" style="margin-top:18px" required>
+    <button class="btn go">Next</button>${err?`<div class="err">${esc(err)}</div>`:""}</form></div>`,1);
+  $("cf").addEventListener("submit",e=>{ e.preventDefault(); st.code=$("code").value.trim(); history.replaceState(null,"","?c="+encodeURIComponent(st.code)); st.me=load(st.code); st.me?play():askJoin(); }); $("code").focus(); }
+
+function askJoin(err){
+  const mem=st.member, age=localStorage.getItem("spfq:age")||"";
+  view(`<div class="panel c"><h1>${mem?`Hello, ${esc((mem.name||"").split(" ").filter(w=>!/^(bro|sis|pr|pastor)\.?$/i.test(w))[0]||"friend")}`:"Who's playing?"}</h1>
+    <p class="mute" style="margin-top:6px">Quiz code <b>${esc(st.code)}</b> · <a href="#" id="chg">change</a></p>
+    <form id="jf"><label class="lab" for="nm">${mem?"Your name on the leaderboard":"Your name"}</label><input class="big" id="nm" maxlength="40" autocomplete="name" value="${esc(mem&&mem.name||localStorage.getItem("spfq:name")||"")}" ${mem?"":"required"} placeholder="First name and surname">
+    <span class="lab">Age group</span><div class="ages" id="ages">${AGES.map(([k,l,s])=>`<button type="button" data-a="${k}" aria-pressed="${age===k}">${l}<small>${s}</small></button>`).join("")}</div>
+    <button class="btn gold go">Join the quiz</button>${err?`<div class="err">${esc(err)}</div>`:""}
+    ${mem?"":`<p class="mute small" style="margin-top:14px">Church members: <a href="/members/">sign in</a> first and your answers count towards the year's leaderboard under your own name.</p>`}</form></div>`,1);
+  $("chg").addEventListener("click",e=>{ e.preventDefault(); st.code=""; askCode(); });
+  $("ages").addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; $("ages").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  $("jf").addEventListener("submit",async e=>{ e.preventDefault(); const a=$("ages").querySelector('[aria-pressed=true]'); if(!a) return askJoinErr("Choose your age group.");
+    const btn=e.target.querySelector(".go"); btn.disabled=true; btn.textContent="Joining…";
+    const { data, error } = await sb.rpc("quiz_join",{p_code:st.code,p_name:$("nm").value.trim(),p_age:a.dataset.a});
+    if(error){ btn.disabled=false; btn.textContent="Join the quiz"; return /code/i.test(error.message)?askCode("No quiz is running with that code. Check the screen and try again."):askJoinErr(error.message); }
+    try{ localStorage.setItem("spfq:name",data.name); }catch(_){}
+    st.me={player:data.player,token:data.token,name:data.name,age:a.dataset.a}; save(st.code,st.me); play(); }); }
+function askJoinErr(t){ let e=M.querySelector(".err"); if(!e){ e=document.createElement("div"); e.className="err"; $("jf").appendChild(e); } e.textContent=t; }
+
+function play(){ clearInterval(st.poll); tick(); st.poll=setInterval(tick,1500); clearInterval(st.timer); st.timer=setInterval(draw,250); }
+async function tick(){
+  const { data, error } = await sb.rpc("quiz_state",{p_code:st.code,p_player:st.me.player,p_token:st.me.token});
+  if(error) return; if(!data){ clearInterval(st.poll); save(st.code,null); return askCode("That quiz has closed or the code is wrong."); }
+  if(!data.me && data.status==="live"){ save(st.code,null); st.me=null; clearInterval(st.poll); return askJoin("The quiz was restarted. Please join again."); }
+  st.off=Date.parse(data.now)-Date.now(); const prev=st.s; st.s=data;
+  if(data.status==="done" && (!prev||prev.status!=="done")) loadBoard();
+  draw(); }
+const left=()=>{ const s=st.s; if(!s||!s.q||!s.started) return 0; return Math.max(0,Math.ceil(s.q.seconds-(Date.now()+st.off-Date.parse(s.started))/1000)); };
+function draw(){ const s=st.s; if(!s) return;
+  const me=s.me||{}; $("sc").hidden=!s.me; $("sc").textContent=`${(me.name||"").split(" ")[0]} · ${me.score||0} right`;
+  if(s.status==="done") return drawDone();
+  if(!s.n) return msg(`You're in, ${esc((me.name||"").split(" ")[0])}!`,`${esc(s.title)}${s.passage?" · "+esc(s.passage):""}<br>${s.players} player${s.players===1?"":"s"} so far. The quiz starts soon.`,1);
+  const q=s.q, t=left(), mine=s.mine, rev=q.answer!=null, closed=rev||t<=0||!!mine;
+  const opts=q.options.map((o,i)=>{ const cls=["opt","o"+i]; if(mine&&mine.choice===i) cls.push("pick"); if(rev&&i===q.answer) cls.push("right"); if((rev&&i!==q.answer)||(mine&&!rev&&mine.choice!==i)) cls.push("dim");
+    return `<button class="${cls.join(" ")}" data-c="${i}" ${closed?"disabled":""}><b>${L[i]}</b><span>${esc(o)}</span></button>`; }).join("");
+  let res="";
+  if(rev) res=mine?(mine.correct?`<span class="tag ok">✓ Correct!</span>`:`<span class="tag no">Not this time</span>`):`<span class="tag no">No answer</span>`;
+  else if(mine) res=`<span class="tag wait">Answer locked in. Wait for the reveal…</span>`;
+  else if(t<=0) res=`<span class="tag wait">Time's up</span>`;
+  view(`<div class="qhead"><span>Question ${s.n} of ${s.total}</span>${rev?"":`<span class="timer" id="tm"></span>`}</div>
+    <div class="prompt">${esc(q.prompt)}</div><div class="opts" id="opts">${opts}</div>
+    <div class="res">${res}${rev&&q.ref?`<div class="ref">${esc(q.ref)}</div>`:""}</div>`);
+  const tm=$("tm"); if(tm){ tm.textContent=t; tm.classList.toggle("low",t<=5); } }
+M.addEventListener("click",async e=>{ const b=e.target.closest("[data-c]"); if(!b||b.disabled||st.sending) return; const c=+b.dataset.c;
+  st.sending=true; st.s.mine={choice:c}; draw();
+  const { data, error } = await sb.rpc("quiz_answer",{p_player:st.me.player,p_token:st.me.token,p_choice:c}); st.sending=false;
+  if(error||!data||!data.ok){ st.s.mine=null; draw(); const r=M.querySelector(".res"); if(r) r.innerHTML=`<span class="tag no">${data&&data.why==="late"?"Too late for that one":"Couldn't send that answer"}</span>`; }
+  tick(); });
+async function loadBoard(){ const { data } = await sb.rpc("quiz_board",{p_quiz:st.s.id}); st.board=data||[]; draw(); }
+function drawDone(){ const s=st.s, B=st.board; if(!B) return msg("That's the end!","Working out the results…",1);
+  clearInterval(st.timer);
+  const me=s.me, mine=me?B.findIndex(r=>r.name===me.name&&r.age_group===me.age):-1, grp=me?B.filter(r=>r.age_group===me.age):[], gi=me?grp.findIndex(r=>r.name===me.name):-1;
+  const row=(r,i)=>`<div class="${me&&r.name===me.name&&r.age_group===me.age?"me":""}"><span>${i+1}</span><span>${esc(r.name)}</span><span>${r.score}</span></div>`;
+  view(`<div class="panel c"><h1>That's the end!</h1><p class="mute" style="margin-top:4px">${esc(s.title)}</p>
+    ${me?`<p style="font-size:20px;font-weight:800;margin-top:14px;color:var(--db)">${me.score} of ${s.total} right</p><p class="mute">${mine>=0?`${ord(mine+1)} overall`:""}${gi>=0?` · ${ord(gi+1)} in ${AGEN[me.age]}`:""}</p>`:""}
+    ${AGES.map(([k,l])=>{ const g=B.filter(r=>r.age_group===k).slice(0,3); return g.length?`<div class="grp">${l}</div><div class="board">${g.map(row).join("")}</div>`:""; }).join("")}
+    <p class="mute small" style="margin-top:18px">Well done, everyone. Members can see the full results and practise past quizzes in the <a href="/members/">members area</a>.</p></div>`); }
+const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+start();
+</script>
+</body>
+</html>
