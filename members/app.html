@@ -18,9 +18,25 @@
 .me .av{width:34px;height:34px;border-radius:50%;background:var(--earth);color:var(--db);display:grid;place-items:center;font-weight:700;font-size:13px}
 .me button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:19}
-.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tabs button{border:0;background:none;padding:14px 13px 11px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--db);border-bottom-color:var(--earth)}
+.tabs .tw{display:flex;align-items:stretch;gap:8px}
+.tl{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.office{display:none;position:relative;align-items:center}
+body.is-staff .office{display:flex}
+.ob{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--db);cursor:pointer;margin:8px 0;white-space:nowrap}
+.ob .ic,.ob .ml{display:none}.ob .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+.ob.on{background:var(--db);color:#fff;border-color:var(--db)}
+.ob .pin{margin:0}
+.om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
+.om[hidden]{display:none}
+.om button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--db);cursor:pointer;white-space:nowrap}
+.om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
+.om .mob{display:none}
+.lm{display:none}
+.form>*,.work>*,.person,.list>*{min-width:0}
+.field input,.field select{min-width:0;max-width:100%}
+.tl button{border:0;background:none;padding:14px 13px 11px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tl button[aria-selected=true]{color:var(--db);border-bottom-color:var(--earth)}
 main{padding:26px 0 70px}
 .hello{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .hello h1{font-size:clamp(28px,4vw,38px)}
@@ -174,6 +190,23 @@ dialog{border:0;border-radius:16px;padding:0;max-width:min(92vw,720px);backgroun
 dialog::backdrop{background:rgba(0,20,30,.75)}
 dialog img{border-radius:12px;max-height:85vh}
 @media(max-width:900px){.person .form{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.form .w2{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}.ev{grid-template-columns:56px 1fr}.ev .dt{width:56px;height:56px}.ev>.acts{grid-column:2}.me .nm{display:none}}
+@media(max-width:700px){
+  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,47,69,.06)}
+  .tabs .tw{width:100%;gap:0}
+  .tl{display:contents}
+  .ld{display:none}.lm{display:inline}
+  .tl button span{white-space:nowrap}
+  .tl button,.ob{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:11px;font-weight:700;border:0;border-radius:0;margin:0;background:none;color:var(--mute);border-bottom:0}
+  .tl button[aria-selected=true],.ob.on{color:var(--db);border-bottom:0;background:none}
+  .tl button[aria-selected=true] .ic,.ob.on .ic{stroke:var(--earth-d)}
+  .tl .dk{display:none}
+  .ic,.ob .ic,.ob .ml{display:block}.ob .dl,.ob .chev{display:none}
+  .office{display:flex;flex:1}
+  .ob .pin{position:absolute;top:4px;left:calc(50% + 6px);font-size:10px;padding:1px 6px}
+  .om{top:auto;bottom:calc(100% + 8px);right:8px}
+  .om .mob{display:block}
+  main{padding-bottom:110px}
+}
 </style>
 </head>
 <body>
@@ -208,16 +241,19 @@ dialog img{border-radius:12px;max-height:85vh}
   <a class="logo" href="/"><img src="/assets/emblem.png" alt=""><span>SPF<small>Members</small></span></a>
   <div class="me"><span class="nm" id="nm"></span><span class="av" id="av"></span><button type="button" data-out>Sign out</button></div>
 </div></header>
-<nav class="tabs" aria-label="Members area"><div class="wrap" role="tablist">
-  <button role="tab" data-t="home" aria-selected="true">Home</button>
-  <button role="tab" data-t="events">Events</button>
-  <button role="tab" data-t="prayer">Prayer</button>
-  <button role="tab" data-t="directory">Directory</button>
-  <button role="tab" data-t="giving">My giving</button>
-  <button role="tab" data-t="family">My family</button>
-  <button role="tab" data-t="accounts">Accounts</button>
-  <button role="tab" data-t="quiz">Bible quiz</button>
-  <button role="tab" data-t="access" class="admin">Access</button>
+<nav class="tabs" aria-label="Members area"><div class="wrap tw"><div class="tl" role="tablist">
+  <button role="tab" data-t="home" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+  <button role="tab" data-t="prayer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2A5 5 0 0 1 12 6.4a5 5 0 0 1 9.3 4.9C19.5 15.9 12 20.5 12 20.5z"/></svg><span>Prayer</span></button>
+  <button role="tab" data-t="directory"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Directory</span></button>
+  <button role="tab" data-t="quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a3 3 0 0 1 3-3h13v15H7a3 3 0 0 0-3 3 3 3 0 0 0 3 3h13"/><path d="M12 6v6M9 9h6"/></svg><span class="ld">Bible quiz</span><span class="lm">Quiz</span></button>
+  <button role="tab" data-t="family"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M12 17.5s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.1-3.2 4-3.2 4z"/></svg><span class="ld">My family</span><span class="lm">Family</span></button>
+  <button role="tab" data-t="accounts" class="dk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Accounts</span></button>
+</div>
+<div class="office" id="office"><button type="button" class="ob" id="ob" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="dl">Church office</span><span class="ml">More</span><span class="pin" id="ob-n" hidden></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="om" id="om" hidden>
+    <button role="tab" data-t="accounts" class="mob">Accounts</button>
+    <button role="tab" data-t="access" class="admin">Access</button>
+  </div></div>
 </div></nav>
 
 <main class="wrap">
@@ -233,21 +269,8 @@ dialog img{border-radius:12px;max-height:85vh}
           <div style="display:flex;gap:10px;align-items:center"><label class="small"><input type="checkbox" id="n-p"> Pin to top</label><button class="btn sm" style="margin-left:auto">Post</button></div>
         </form>
       </div>
-      <div class="card"><h3>Coming up</h3><div id="home-ev"></div></div>
-    </div>
-    <div class="stack">
-      <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref" id="v-ref"></div></div>
-      <a class="card promise" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener"><span class="pk">A promise for you</span><b>Open your promise card</b><span class="small">Slide to reveal a promise from the Bible, just for you today.</span><span class="pgo">Open →</span></a>
-      <div class="card"><h3>Birthdays and anniversaries</h3><p class="small muted" style="margin:-6px 0 4px">Next 14 days</p><div id="bdays"></div></div>
-    </div>
-  </div>
-</section>
-
-<section data-p="events" hidden>
-  <div class="hello"><div><h1>Events</h1><p>Everything is at the church on Well Road unless it says otherwise.</p></div></div>
-  <div class="card staff" style="margin-bottom:18px">
-    <h3>Add an event</h3>
-    <form class="form" id="ef">
+      <div class="card" id="events"><h3 style="margin-bottom:2px">Events</h3><p class="small muted" style="margin-bottom:10px">At the church on Well Road unless it says otherwise.</p><div class="list" id="evlist"></div>
+        <details class="staff" style="margin-top:14px"><summary class="btn line sm" style="list-style:none;display:inline-flex">+ Add an event</summary><div style="margin-top:12px"><form class="form" id="ef">
       <label class="field w2">Title<input id="e-t" required maxlength="120" placeholder="e.g. Youth fellowship"></label>
       <label class="field">Date<input id="e-d" type="date" required></label>
       <label class="field">Starts at<input id="e-st" type="time" value="10:00"></label>
@@ -258,9 +281,14 @@ dialog img{border-radius:12px;max-height:85vh}
       <label class="field w2">Poster (optional)<input id="e-img" type="file" accept="image/*"></label>
       <label class="field wall">Details<textarea id="e-b" placeholder="What to expect, what to bring"></textarea></label>
       <div class="wall" style="display:flex;gap:10px;align-items:center"><button class="btn" id="e-go">Add event</button><span class="small muted" id="e-msg"></span></div>
-    </form>
+    </form></div></details></div>
+    </div>
+    <div class="stack">
+      <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref" id="v-ref"></div></div>
+      <a class="card promise" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener"><span class="pk">A promise for you</span><b>Open your promise card</b><span class="small">Slide to reveal a promise from the Bible, just for you today.</span><span class="pgo">Open →</span></a>
+      <div class="card"><h3>Birthdays and anniversaries</h3><p class="small muted" style="margin:-6px 0 4px">Next 14 days</p><div id="bdays"></div></div>
+    </div>
   </div>
-  <div class="list" id="evlist"></div>
 </section>
 
 <section data-p="prayer" hidden>
@@ -284,18 +312,8 @@ dialog img{border-radius:12px;max-height:85vh}
   <div class="dir" id="dir"></div>
 </section>
 
-<section data-p="giving" hidden>
-  <div class="hello"><div><h1>My giving</h1><p id="g-sub"></p></div>
-    <select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div>
-  <div id="g-dwrap" hidden><h2 class="sh" style="margin-top:6px" id="g-dh"></h2><p class="small muted" id="g-dnote" style="margin:-4px 0 10px"></p><div class="dues" id="g-dues"></div></div>
-  <h2 class="sh" style="margin-top:6px">Everything you gave</h2>
-  <div class="stats" id="g-stats"></div>
-  <div class="card"><table><thead><tr><th>Date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody id="g-rows"></tbody></table></div>
-  <p class="small muted" style="margin-top:12px">Something look wrong? Have a word with the treasurer.</p>
-</section>
-
 <section data-p="family" hidden>
-  <div class="hello"><div><h1>My family</h1><p>Keep your details up to date. Changes save for your whole family.</p></div></div>
+  <div class="hello"><div><h1>My family</h1><p>Your details and your giving. Changes to your details save for your whole family.</p></div></div>
   <div id="fam-none" class="card" hidden><p class="muted">Your email isn't linked to a family yet. Ask the treasurer or secretary to link it.</p></div>
   <form id="ff" hidden>
     <div class="card" style="margin-bottom:16px"><h3 id="ff-name"></h3>
@@ -315,6 +333,15 @@ dialog img{border-radius:12px;max-height:85vh}
     </div>
     <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="f-save">Save changes</button><span class="small muted" id="f-msg"></span></div>
   </form>
+  <div id="giving">
+  <div class="hello" style="margin:34px 0 8px"><div><h2 style="font-size:28px">Our giving</h2><p id="g-sub"></p></div>
+    <select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div>
+  <div id="g-dwrap" hidden><h2 class="sh" style="margin-top:6px" id="g-dh"></h2><p class="small muted" id="g-dnote" style="margin:-4px 0 10px"></p><div class="dues" id="g-dues"></div></div>
+  <h2 class="sh" style="margin-top:6px">Everything you gave</h2>
+  <div class="stats" id="g-stats"></div>
+  <div class="card"><table><thead><tr><th>Date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody id="g-rows"></tbody></table></div>
+  <p class="small muted" style="margin-top:12px">Something look wrong? Have a word with the treasurer.</p>
+</div>
 </section>
 
 <section data-p="accounts" hidden>
@@ -388,7 +415,7 @@ async function start(){
   document.body.classList.toggle("is-admin",["treasurer","secretary"].includes(ME.role));
   if(["treasurer","secretary"].includes(ME.role)){ const { count } = await sb.from("access_requests").select("email",{count:"exact",head:true}).eq("status","pending");
     const { count:c2 } = await sb.from("profile_changes").select("id",{count:"exact",head:true}).eq("status","pending");
-    const n=(count||0)+(c2||0); if(n){ const t=document.querySelector('.tabs [data-t="access"]'); t.innerHTML=`Access <span class="pin" style="margin-left:4px">${n}</span>`; } }
+    const n=(count||0)+(c2||0); if(n){ const t=document.querySelector('.tabs [data-t="access"]'); t.innerHTML=`Access <span class="pin" style="margin-left:4px">${n}</span>`; $("ob-n").textContent=n; $("ob-n").hidden=false; } }
   const first=(ME.name||ME.email).split(" ").filter(w=>!/^(bro|sis|pr|pastor)\.?$/i.test(w))[0]||"";
   $("nm").textContent=ME.name||ME.email; $("av").textContent=(first[0]||"?").toUpperCase();
   const now=new Date(), h=now.getHours();
@@ -432,7 +459,7 @@ async function loadEvents(){
   const { data } = await sb.from("events").select("*").gte("starts",since.toISOString()).order("starts");
   D.events=data||[]; const staff=document.body.classList.contains("is-staff");
   const dt=e=>{ const d=new Date(e.starts); return e.poster?`<img class="dt" src="${esc(posterUrl(e.poster))}" alt="Poster" data-full="${esc(posterUrl(e.poster))}">`:`<div class="dt">${d.getDate()}<small>${MON[d.getMonth()].toUpperCase()}</small></div>`; };
-  $("home-ev").innerHTML=D.events.slice(0,3).map(e=>`<div class="row">${dt(e)}<div class="grow"><b>${esc(e.title)}</b><small>${fdate(e.starts)}${e.time_text?" · "+esc(e.time_text):""}</small></div></div>`).join("")||empty("Nothing planned yet.");
+  if($("home-ev")) $("home-ev").innerHTML=D.events.slice(0,3).map(e=>`<div class="row">${dt(e)}<div class="grow"><b>${esc(e.title)}</b><small>${fdate(e.starts)}${e.time_text?" · "+esc(e.time_text):""}</small></div></div>`).join("")||empty("Nothing planned yet.");
   $("evlist").innerHTML=D.events.map(e=>`<div class="item ev">${dt(e)}<div><b style="font-size:17px">${esc(e.title)}</b><div class="small muted">${fdate(e.starts)}${e.time_text?" · "+esc(e.time_text):""}${e.venue?" · "+esc(e.venue):""}</div>${e.body?`<p style="margin-top:6px">${esc(e.body)}</p>`:""}<div>${e.public?'<span class="chip pub">On the website</span>':'<span class="chip">Members only</span>'}${e.featured?'<span class="chip gold">Featured</span>':""}</div></div>${staff?`<div class="acts"><button class="btn line sm" data-de="${e.id}">Remove</button></div>`:""}</div>`).join("")||empty("Nothing planned yet.");
 }
 $("ef").addEventListener("submit",async e=>{ e.preventDefault(); const go=$("e-go"); go.disabled=true; $("e-msg").textContent="Saving…";
@@ -720,13 +747,20 @@ $("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-sa
   b.disabled=false; $("f-msg").textContent=error?"Couldn't save. Please try again.":"Saved. Any change to working details is now waiting for approval."; if(!error){ D.dir=null; loadFamily(); checkNudge(); } });
 
 /* ---------- tabs ---------- */
-const loaders={directory:loadDir,giving:loadGiving,family:loadFamily,accounts:loadAccounts,access:loadAccess};
-function show(t){ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t)); document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.t)));
+const loaders={directory:loadDir,family:()=>{ loadFamily(); loadGiving(); },accounts:loadAccounts,access:loadAccess};
+function show(t){ if(t==="events"||t==="giving") t=t==="events"?"home":"family";
+  document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  $("ob").classList.toggle("on",!!document.querySelector(`#om [data-t="${t}"]`)&&(t!=="accounts"||innerWidth<=700)); closeOffice();
+  document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
+function closeOffice(){ $("om").hidden=true; $("ob").setAttribute("aria-expanded","false"); }
+document.querySelector(".tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(b) return show(b.dataset.t);
+  if(e.target.closest("#ob")){ const o=$("om").hidden; $("om").hidden=!o; $("ob").setAttribute("aria-expanded",String(o)); } });
+document.addEventListener("click",e=>{ if(!e.target.closest("#office")) closeOffice(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="treasurer.js?v=1"></script>
-<script src="quiz.js?v=2"></script>
+<script src="treasurer.js?v=2"></script>
+<script src="quiz.js?v=3"></script>
 </body>
 </html>

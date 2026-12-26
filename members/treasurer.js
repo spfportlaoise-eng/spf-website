@@ -67,8 +67,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--db)}
 <dialog class="tdlg" id="t-dlg"><div class="tdin" id="t-dlgin"></div></dialog>`;
 document.querySelector("main").appendChild(sec);
 const tab=document.createElement("button"); tab.setAttribute("role","tab"); tab.dataset.t="treasurer"; tab.className="staff"; tab.textContent="Treasurer";
-const accTab=document.querySelector('.tabs [data-t="accounts"]'); accTab.after(tab);
-tab.addEventListener("click",()=>show("treasurer"));
+document.querySelector('#om [data-t="access"]').before(tab);
 const B=()=>$("t-body");
 
 /* ---------- data ---------- */
