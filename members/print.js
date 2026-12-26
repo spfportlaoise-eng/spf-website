@@ -167,7 +167,7 @@ function catBars(cur,prev,scaleCur,scalePrev){ const m={}; (cur||[]).forEach(c=>
     g+=`<rect x="${lw}" y="${y+1}" width="${Math.max(wa,r.a?2:0)}" height="11" rx="2" fill="${COL.cur}"/><text x="${lw+wa+6}" y="${y+10}" font-size="10.5" fill="#1b1b1b">${r.a?eu(r.a).replace(/\.\d\d$/,""):"–"}</text>`;
     if(prev) g+=`<rect x="${lw}" y="${y+15}" width="${Math.max(wb,r.b?2:0)}" height="6" rx="2" fill="${COL.prev}"/><text x="${lw+wb+6}" y="${y+21.5}" font-size="9.5" fill="#777">${r.b?eu(r.b).replace(/\.\d\d$/,""):"–"}</text>`; });
   return `<svg viewBox="0 0 ${W} ${rows.length*rh+8}" class="chart" role="img" aria-label="By category">${g}</svg>`; }
-function yearMonths(r,year){ const start=r.from.slice(0,7), now=nowM(), by={}; (r.months||[]).forEach(m=>by[m.m]=m);
+function yearMonths(r,year){ const start=r&&r.from?r.from.slice(0,7):year+"-01", now=nowM(), by={}; (r.months||[]).forEach(m=>by[m.m]=m);
   return Array.from({length:12},(_,i)=>{ const m=year+"-"+pad2(i+1); return {m,in:by[m]?+by[m].in:0,out:by[m]?+by[m].out:0,dim:m<start||m>now}; }); }
 
 /* The church's year: cur and prev are acct_report results; extra adds the treasurer's own tiles */
@@ -206,17 +206,22 @@ function glance(cur,prev,year,extra){
   return h; }
 
 /* One family's year. o: {year, rows, prevRows, cur, prev} */
-function famGlance(o){ const y=o.year, cur=o.cur, prev=o.prev, nc=monthsIn(cur), np=prev?monthsIn(prev):0, py=String(+y-1);
-  const mine=o.rows.reduce((a,r)=>a+(+r.amt||0),0), last=(o.prevRows||[]).reduce((a,r)=>a+(+r.amt||0),0), ci=tot(cur.inc), co=tot(cur.outc);
+function famGlance(o){ const y=o.year, cur=o.cur||{inc:[],outc:[]}, prev=o.prev, nc=monthsIn(cur), np=prev?monthsIn(prev):0, py=String(+y-1);
+  const mine=o.rows.reduce((a,r)=>a+(+r.amt||0),0), last=!o.cur?0:(o.prevRows||[]).reduce((a,r)=>a+(+r.amt||0),0), ci=tot(cur.inc), co=tot(cur.outc);
   const rent=(cur.outc||[]).find(c=>/^rent$/i.test(c.cat)), rentMo=rent&&rent.n?(+rent.total)/rent.n:0;
   const ms=yearMonths(cur,y), byM={}; o.rows.forEach(r=>{ const m=r.d.slice(0,7); byM[m]=(byM[m]||0)+(+r.amt||0); });
-  const live=ms.filter(m=>!m.dim), gave=live.filter(m=>byM[m.m]).length;
+  const live=ms.filter(m=>!m.dim), gave=live.filter(m=>byM[m.m]).length, du=o.due;
+  /* with dues: a month is filled once its dues are covered, empty while still to pay; without: filled when they gave */
+  const st=m=>du?(du.months.includes(m.m)?(du.thru&&m.m<=du.thru?"on":""):"off"):(m.dim?"off":byM[m.m]?"on":"");
+  const covered=du?du.months.filter(m=>du.thru&&m<=du.thru).length:0;
   let h=`<h2>Your ${e(y)} at a glance</h2><div class="sum">`+
     tile("You gave",eu(mine),`${o.rows.length} payment${o.rows.length===1?"":"s"}`)+
     (ci?tile("Your share",(mine/ci*100).toFixed(1)+"%",`of the ${eu(ci)} the church received`):"")+
     (rentMo?tile("That covers",`${(mine/rentMo).toFixed(1)} months`,`of hall rent (about ${eu(rentMo)} a month)`):co?tile("That covers",(mine/co*100).toFixed(0)+"%","of the year's spending"):"")+
-    tile("Months you gave",`${gave} of ${live.length}`,live.length<12?`months so far`:"")+`</div>`;
-  h+=`<div class="dots">${ms.map(m=>`<span class="${m.dim?"off":byM[m.m]?"on":""}"><i></i>${MONS[+m.m.slice(5,7)-1]}</span>`).join("")}</div>`;
+    (du?tile("Dues paid for",`${covered} of ${du.months.length} months`,covered===du.months.length?"all up to date":`${du.months.length-covered} still to pay`)
+       :tile("Months you gave",`${gave} of ${live.length}`,live.length<12?`months so far`:""))+`</div>`;
+  h+=`<div class="dots">${ms.map(m=>`<span class="${st(m)}"><i></i>${MONS[+m.m.slice(5,7)-1]}</span>`).join("")}</div>`+
+    `<p class="note" style="margin-top:2px;text-align:center">${du?"Filled: dues paid for that month · Empty: still to pay":"Filled: months you gave"}${ms.some(m=>st(m)==="off")?" · Dashed: not due":""}</p>`;
   h+=`<h2>Your giving month by month</h2>`+monthBars(ms.map(m=>({...m,v:byM[m.m]||0})),[{k:"v",c:COL.cur}],{label:"Your giving each month"});
   if(last&&np){ const avg=np!==nc, a=avg?mine/(nc||1):mine, b=avg?last/(np||1):last, c=change(a,b);
     h+=`<h2>Compared with ${py}</h2>${avg?`<p class="note" style="margin:0 0 4px">The church's books for ${py} only cover ${np} month${np===1?"":"s"}, so this compares a month on average.</p>`:""}`+legend([[COL.cur,y],[COL.prev,py]])+

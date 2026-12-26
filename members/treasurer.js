@@ -409,7 +409,7 @@ B().addEventListener("submit",async e=>{ if(e.target.id!=="t-qf") return; e.prev
 /* ===== settings ===== */
 function vSettings(){ const c=cfg(), S=T.data.set, w=canW(), dis=w?"":"disabled", rel=S.release;
   B().innerHTML=`<div class="card" style="margin-bottom:18px"><h3>Showing the accounts to members</h3>
-    <div class="result" style="margin-bottom:12px">${rel?`Members can see every entry and every family's giving up to <b>${dS(rel)}</b>. After that they see only their own family's giving.`:"Members see only their own family's giving and the totals. Nothing else is released yet."}</div>
+    <div class="result" style="margin-bottom:12px">${rel?`Members can see every entry and every family's giving up to <b>${dS(rel)}</b>. After that they see totals by category, without names.`:"Nothing is released. Members can't see the Accounts tab or print church reports, only their own family's giving."}</div>
     <form class="tform tw" id="t-rel"><label class="field">Release everything up to<input id="rel-d" type="date" required value="${esc(rel||"")}"></label><div style="display:flex;gap:8px;align-items:end;grid-column:span 3"><button class="btn">Release to members</button>${rel?`<button type="button" class="btn line" id="rel-off">Withdraw release</button>`:""}</div></form></div>
   <div class="card" style="margin-bottom:18px"><h3>Church dues</h3><p class="small muted" style="margin-bottom:12px">These amounts drive Family dues and each family's My giving page. Change them any time and everything recalculates.</p>
     <form class="tform" id="t-dues"><label class="field w2">Subscription a month, per family (€)<input id="du-sub" type="number" min="0" step="1" required value="${c.sub}" ${dis}></label>
@@ -439,7 +439,7 @@ B().addEventListener("submit",async e=>{ const id=e.target.id;
   if(id==="t-open"){ e.preventDefault(); if(confirm("Change where the books start? Every balance will be worked out again from this.")) saveSet({openDate:$("op-d").value,openBank:+$("op-b").value,openCash:+$("op-c").value},"save the opening balances"); }
   if(id==="t-famadd"){ e.preventDefault(); const name=$("fa-name").value.trim(); if(!name) return; let fid=slug(name); if(T.data.fams.some(f=>f.id===fid)) fid+="-"+newId().slice(-4);
     const { error } = await sb.from("families").insert({id:fid,name,type:$("fa-type").value,active:true,joined:curM}); if(error) return fail(error,"add that family"); await changed(); } });
-B().addEventListener("click",e=>{ if(e.target.id==="rel-off"&&confirm("Withdraw the release? Members will see only their own family's giving again.")) saveSet({release:undefined},"withdraw the release");
+B().addEventListener("click",e=>{ if(e.target.id==="rel-off"&&confirm("Withdraw the release? Members will lose the Accounts tab and church reports, and see only their own family's giving.")) saveSet({release:undefined},"withdraw the release");
   const sp=e.target.closest("[data-sp]"); if(sp) openSpecial(sp.dataset.sp); });
 B().addEventListener("change",e=>{ const t=e.target, d=t.dataset;
   if(d.fn){ const v=t.value.trim(); if(v) famUpd(d.fn,{name:v}); }

@@ -23,6 +23,7 @@
 .ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .office{display:none;position:relative;align-items:center}
 body.is-staff .office{display:flex}
+body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:none!important}
 .ob{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--db);cursor:pointer;margin:8px 0;white-space:nowrap}
 .ob .ic,.ob .ml{display:none}.ob .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
 .ob.on{background:var(--db);color:#fff;border-color:var(--db)}
@@ -359,6 +360,7 @@ dialog img{border-radius:12px;max-height:85vh}
     <div class="card" style="margin-bottom:16px">
       <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="f-consent" style="width:20px;height:20px;margin-top:3px;flex:none">
       <span><b>List our family in the church directory</b><br><span class="small muted">Other members will see names, roles, phone numbers and Eircode. Birth years are never shown, children under 18 show their age only, and children under 12 never show a phone number.</span></span></label>
+      <p class="small" id="f-cminor" hidden style="margin:8px 0 0 32px;color:#8a5a00">Only a parent, or anyone in the family who is 16 or over, can choose whether the family is listed. You can still update the details.</p>
     </div>
     <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="f-save">Save changes</button><span class="small muted" id="f-msg"></span></div>
   </form>
@@ -455,6 +457,9 @@ async function start(){
   ME=data[0]; if(ME.role==="media") return location.replace("/quiz/host.html"); $("app").hidden=false;
   const staff=["treasurer","secretary","pastor","committee"].includes(ME.role);
   document.body.classList.toggle("is-staff",staff);
+  /* members only see the accounts while the treasurer has them released */
+  document.body.classList.toggle("no-acc",!staff);
+  if(!staff){ const { data:st } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); document.body.classList.toggle("no-acc",!(st&&st.data&&st.data.release)); }
   document.body.classList.toggle("is-admin",["treasurer","secretary"].includes(ME.role));
   if(["treasurer","secretary"].includes(ME.role)){ const { count } = await sb.from("access_requests").select("email",{count:"exact",head:true}).eq("status","pending");
     const { count:c2 } = await sb.from("profile_changes").select("id",{count:"exact",head:true}).eq("status","pending");
@@ -639,7 +644,7 @@ const spText=sp=>{ if(!sp||!sp.from) return ""; const h=v=>v!=null&&v!==""; cons
   return L.length?"Special arrangement: "+L.join(", ")+".":""; };
 function renderDues(y){
   D.gb=null; const md=D.md, du=md&&duesFor(md); if(!du){ $("g-dwrap").hidden=true; return; }
-  const b=splitDues(D.mine,du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg); D.gb=b;
+  const b=splitDues(D.mine,du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg); D.gb=b; D.gdm=dueMonths(y,du.from,du.until);
   if(b.n===0&&!b.subP&&!b.tithe){ $("g-dwrap").hidden=true; return; }
   $("g-dwrap").hidden=false; $("g-dh").textContent=`Your dues for ${y}`;
   $("g-dnote").textContent=`${eur(du.S)} subscription and ${eur(du.F)} building fund a month, for ${b.n} month${b.n===1?"":"s"} so far. Payments fill the subscription first, then the building fund, and anything above that counts as tithe. ${spText(du.sp)}`;
@@ -707,7 +712,7 @@ $("g-print").addEventListener("click",async()=>{ const y=$("g-yr").value, b=D.gb
   const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
   const cur=await R(y), prev=await R(+y-1); btn.disabled=false; btn.textContent="Print";
   const rows=D.mine.filter(t=>t.d.startsWith(y));
-  SPFPrint.giving({glance:cur?SPFPrint.famGlance({year:y,rows,prevRows:D.mine.filter(t=>t.d.startsWith(String(+y-1))),cur,prev}):"",family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
+  SPFPrint.giving({glance:SPFPrint.famGlance({year:y,rows,due:b&&D.gdm&&D.gdm.length?{months:D.gdm,thru:b.thru}:null,prevRows:D.mine.filter(t=>t.d.startsWith(String(+y-1))),cur,prev}),family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
     dues:b&&(b.n||b.subP||b.tithe)?{subP:b.subP,subDue:b.subDue,fundP:b.fundP,fundDue:b.fundDue,fundVol:b.fundVol,tithe:b.tithe,short:b.short,thru:thruLabel(b)}:null,
     rows:D.mine.filter(t=>t.d.startsWith(y)).slice().sort((a,c)=>a.d.localeCompare(c.d))}); });
 $("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate||"2025-09-01").slice(0,4), cy=new Date().getFullYear(), ys=[];
@@ -830,6 +835,9 @@ async function loadFamily(){
   const P=p||{}; $("ff").hidden=false; D.myPhoto=P.photo||null; await photoUrls([D.myPhoto]); drawMyPhoto(); $("ff-name").textContent=ME.family_name||"Your family";
   $("f-phone").value=P.phone||""; $("f-email").value=P.email||""; $("f-eir").value=P.eircode||""; $("f-addr").value=P.address||""; $("f-anniv").value=P.anniv||"";
   $("f-consent").checked=!!(P.consent&&P.consent.given);
+  /* someone under 16 can update the details but can't give or withdraw consent */
+  const me=(P.people||[]).find(x=>(x.email||"").toLowerCase()===(ME.email||"").toLowerCase()&&x.dob), age=me?Math.floor((Date.now()-new Date(me.dob+"T00:00:00"))/(365.2425*864e5)):99;
+  $("f-consent").disabled=age<16; $("f-cminor").hidden=!(age<16);
   $("f-people").innerHTML=(P.people&&P.people.length?P.people:[{}]).map(personHtml).join("");
 }
 function drawMyPhoto(){ $("fphc").hidden=false; const u=D.myPhoto&&PH[D.myPhoto];
@@ -882,7 +890,7 @@ $("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-sa
 const loaders={directory:loadDir,family:()=>{ loadFamily(); loadGiving(); },accounts:loadAccounts,access:loadAccess};
 function famSwitch(w){ document.querySelectorAll("#fsw [data-fs]").forEach(b=>b.setAttribute("aria-selected",b.dataset.fs===w)); $("fam-det").hidden=w!=="det"; $("giving").hidden=w!=="giv"; }
 $("fsw").addEventListener("click",e=>{ const b=e.target.closest("[data-fs]"); if(b) famSwitch(b.dataset.fs); });
-function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home";
+function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home"; if(t==="accounts"&&document.body.classList.contains("no-acc")) t="home";
   document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   $("ob").classList.toggle("on",!!document.querySelector(`#om [data-t="${t}"]`)&&(t!=="accounts"||innerWidth<=700)); closeOffice();
   document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
@@ -894,7 +902,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="print.js?v=2"></script><script src="treasurer.js?v=5"></script>
+<script src="print.js?v=4"></script><script src="treasurer.js?v=6"></script>
 <script src="quiz.js?v=3"></script>
 </body>
 </html>
