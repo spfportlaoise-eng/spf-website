@@ -80,6 +80,19 @@ img.dt{object-fit:cover;padding:0;cursor:zoom-in}
 .dbody .p small{display:block;color:var(--mute);font-size:12.5px}
 .dbody .p a,.dbody .fp a{white-space:nowrap;font-weight:600;font-size:13.5px;text-decoration:none}
 .drow .chip{margin:0}
+.dleg{display:flex;align-items:center;gap:6px;margin:-4px 0 12px}.dleg .vtick{width:16px;height:16px}
+.dl2{padding:4px 0;display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+.dr{display:flex;align-items:center;gap:10px;padding:15px 22px;border:0;border-bottom:1px solid var(--ash-m);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.dr:hover:not(.off){background:var(--ash-l)}
+.dr.off{cursor:default}
+.dnm{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--db);font-size:15.5px}
+.dr.off .dnm{color:#8aa0a8;font-weight:600}
+.vtick{width:18px;height:18px;flex:none}
+.ptag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a4e0c;background:#fbefd9;border-radius:999px;padding:3px 8px}
+.dgo{margin-left:auto;font-size:22px;color:var(--mute);line-height:1}
+.dns{margin-left:auto;font-size:12.5px;color:#8aa0a8}
+.fdin h3{display:flex;align-items:center;gap:8px}.fdin h3 .vtick{width:22px;height:22px}
+@media(max-width:700px){.dl2{grid-template-columns:1fr}}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .dt-tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 14px 16px;cursor:pointer;box-shadow:var(--sh);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
 .dt-tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,47,69,.14)}
@@ -141,12 +154,19 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stat.bad{border-color:#f0c2b6;background:#fdf3f0}.stat.good{border-color:#b9e0d1;background:#f2fbf7}
 .stat span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 @media(max-width:700px){.cc{grid-template-columns:1fr;gap:4px}.dues{grid-template-columns:1fr 1fr}}
+.promise{display:grid;gap:4px;text-decoration:none;background:linear-gradient(135deg,#fbefd9,#f6e2bd);border-color:#efd39a;color:#5c3a08}
+.promise .pk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#A86A12}
+.promise b{font-family:var(--serif);font-size:21px;color:var(--db)}
+.promise .pgo{font-weight:700;color:var(--db);margin-top:6px}
+.promise:hover{transform:translateY(-1px)}
 .soon{text-align:center;padding:50px 20px}
 .soon p{color:var(--mute);max-width:520px;margin:10px auto 0}
 .gate{min-height:70vh;display:grid;place-items:center;text-align:center;padding:20px}
 .gate .card{max-width:460px}
 .staff{display:none}
 body.is-staff .staff{display:revert}
+.nf{margin-top:14px;gap:8px}
+body.is-staff .nf{display:grid}
 .admin{display:none}
 body.is-admin .admin{display:revert}
 .role{min-height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 6px}
@@ -208,7 +228,7 @@ dialog img{border-radius:12px;max-height:85vh}
   <div class="g2">
     <div class="stack">
       <div class="card"><h3>Notices</h3><div id="notices"></div>
-        <form class="staff" id="nf" style="margin-top:14px;display:grid;gap:8px">
+        <form class="staff nf" id="nf">
           <label class="field">New notice<input id="n-t" maxlength="200" placeholder="e.g. Sunday School resumes on 3 January"></label>
           <div style="display:flex;gap:10px;align-items:center"><label class="small"><input type="checkbox" id="n-p"> Pin to top</label><button class="btn sm" style="margin-left:auto">Post</button></div>
         </form>
@@ -217,6 +237,7 @@ dialog img{border-radius:12px;max-height:85vh}
     </div>
     <div class="stack">
       <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref" id="v-ref"></div></div>
+      <a class="card promise" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener"><span class="pk">A promise for you</span><b>Open your promise card</b><span class="small">Slide to reveal a promise from the Bible, just for you today.</span><span class="pgo">Open →</span></a>
       <div class="card"><h3>Birthdays and anniversaries</h3><p class="small muted" style="margin:-6px 0 4px">Next 14 days</p><div id="bdays"></div></div>
     </div>
   </div>
@@ -477,17 +498,16 @@ async function loadDir(){
     return `${famPhone}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
       return `<div class="p"><div><b>${esc(p.name)}</b><small>${esc(p.role||"")}${p.months!=null&&p.months<12?` · ${p.months} month${p.months===1?"":"s"}`:p.age!=null&&p.age<18?` · ${p.age}`:""}${away}</small></div>${p.phone?tel(p.phone):""}</div>`; }).join("")}</div>`; };
   D.dirBody=Object.fromEntries(all.filter(f=>f.listed).map(f=>[f.id,{f,html:body(f)}]));
-  const ini=n=>strip(n).split(/\s*&\s*|\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");
-  $("dir").innerHTML=all.length?`<div class="dgrid">${all.map(f=>`<button type="button" class="dt-tile${f.listed?"":" off"}${isP(f)?" pas":""}" data-fid="${esc(f.id)}"${f.listed?"":" disabled"}>
-      <span class="av2">${esc(ini(f.name))}</span>
-      <span class="tn">${esc(f.name)}</span>
-      <span class="tb">${isP(f)?'<span class="chip gold">Pastor</span>':""}${f.confirmed_at?'<span class="vbadge">✓ Confirmed</span>':f.listed?'<span class="sbadge">Shared</span>':'<span class="nbadge">Not shared yet</span>'}</span>
-    </button>`).join("")}</div>`:empty(q?"No one matches that search.":"No families yet.");
-
+  const tick=`<svg class="vtick" viewBox="0 0 24 24" aria-label="Confirmed by family"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.09-1.34.25C14.79 2.4 13.49 1.5 12 1.5s-2.79.9-3.39 2.2c-.42-.16-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.79 2.8 1.98 3.55-.1.38-.15.78-.15 1.2 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.6 1.3 1.9 2.2 3.39 2.2s2.79-.9 3.39-2.2c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.42-.05-.82-.15-1.2 1.19-.75 1.98-2.05 1.98-3.55z"/><path fill="#fff" d="M10.6 16.2 7 12.6l1.4-1.4 2.2 2.2 5-5 1.4 1.4z"/></svg>`;
+  D.tick=tick;
+  $("dir").innerHTML=all.length?`<p class="small muted dleg">${tick} means the family has checked and confirmed their details. Tap a name to see what they've shared.</p><div class="card dl2">${all.map(f=>f.listed
+    ?`<button type="button" class="dr" data-fid="${esc(f.id)}"><span class="dnm">${esc(f.name)}${f.confirmed_at?tick:""}</span>${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="dgo" aria-hidden="true">›</span></button>`
+    :`<div class="dr off"><span class="dnm">${esc(f.name)}</span>${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="dns">Not shared</span></div>`).join("")}</div>`
+    :empty(q?"No one matches that search.":"No families yet.");
 }
 $("dq").addEventListener("input",loadDir);
 $("dir").addEventListener("click",e=>{ const t=e.target.closest("[data-fid]"); if(!t||t.disabled) return; const x=D.dirBody[t.dataset.fid]; if(!x) return;
-  $("fd-name").textContent=x.f.name; $("fd-badge").innerHTML=x.f.confirmed_at?`<span class="vbadge">✓ Confirmed by family on ${new Date(x.f.confirmed_at).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"numeric"})}</span>`:"";
+  $("fd-name").innerHTML=esc(x.f.name)+(x.f.confirmed_at?D.tick:""); $("fd-badge").innerHTML=x.f.confirmed_at?`<span class="small muted">Confirmed by the family on ${new Date(x.f.confirmed_at).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}</span>`:"";
   $("fd-body").innerHTML=x.html; $("fdlg").showModal(); });
 $("fdlg").addEventListener("click",e=>{ if(e.target.id==="fdlg"||e.target.closest(".fdx")) $("fdlg").close(); });
 
@@ -566,7 +586,7 @@ async function loadAccounts(){
   const m=$("a-m").value, k=$("a-k").value, c=$("a-c").value, rows=D.tx.filter(t=>(!m||t.d.startsWith(m))&&(!k||t.kind===k)&&(!c||t.cat===c));
   const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
   $("a-stats").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entries</small><b>${eur(tin-tout)}</b></div>`;
-  $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${esc(t.fam?(D.fname[t.fam]||t.fam):"")}</b></td><td>${esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
+  $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${t.fam?esc(D.fname[t.fam]||t.fam):t.kind==="out"?'<span class="muted" style="font-weight:400">Expense</span>':'<span class="muted" style="font-weight:400">General</span>'}</b></td><td>${esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
 }
 function renderAccTop(){
   const S=D.set, staff=document.body.classList.contains("is-staff"), rel=S.release, last=D.tx.reduce((mx,t)=>t.d>mx?t.d:mx,"");
