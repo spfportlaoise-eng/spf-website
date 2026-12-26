@@ -349,7 +349,7 @@ dialog img{border-radius:12px;max-height:85vh}
   </div>
   <details class="card" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:700;color:var(--db)">Approval history</summary><div id="hist" style="margin-top:10px"></div></details>
   <input class="search" id="mq" type="search" placeholder="Search people">
-  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Family</th><th>Role</th><th title="Can write quizzes and run them on the projector">Quiz team</th><th></th></tr></thead><tbody id="m-rows"></tbody></table></div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Family</th><th>Role</th><th></th></tr></thead><tbody id="m-rows"></tbody></table></div>
 </section>
 
 <section data-p="quiz" hidden class="soon"><h1>Bible quiz</h1><p>The quiz platform is being rebuilt here, with teams, rounds and the leaderboard tied to everyone's sign-in.</p></section>
@@ -620,7 +620,7 @@ async function loadAccess(){
   if(!D.fams){ const { data } = await sb.from("families").select("id,name").eq("active",true).order("name"); D.fams=data||[];
     $("m-f").innerHTML=`<option value="">Not linked yet</option>`+D.fams.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
     $("m-r").innerHTML=opts.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join(""); }
-  const { data } = await sb.from("members").select("email,name,role,family_id,quiz_team").order("name"); D.people=data||[];
+  const { data } = await sb.from("members").select("email,name,role,family_id").order("name"); D.people=data||[];
   const { data:pc } = await sb.from("profile_changes").select("*").order("requested_at",{ascending:false}).limit(80);
   const fnm=Object.fromEntries(D.fams.map(f=>[f.id,f.name])), pcs=pc||[], open=pcs.filter(c=>c.status==="pending");
   $("chg-card").hidden=!open.length;
@@ -639,8 +639,7 @@ async function loadAccess(){
     const locked=m.email===ME.email||(m.role==="treasurer"&&!canT);
     return `<tr><td><b style="font-weight:600">${esc(m.name||"")}</b></td><td class="small">${esc(m.email)}</td><td><select class="role" data-mf="${esc(m.email)}"><option value="">Not linked</option>${D.fams.map(f=>`<option value="${esc(f.id)}"${f.id===m.family_id?" selected":""}>${esc(f.name)}</option>`).join("")}</select></td>
       <td>${locked?esc((ROLES.find(r=>r[0]===m.role)||[,m.role])[1]):`<select class="role" data-mr="${esc(m.email)}">${opts.map(r=>`<option value="${r[0]}"${r[0]===m.role?" selected":""}>${r[1]}</option>`).join("")}</select>`}</td>
-      <td>${["treasurer","secretary","pastor","committee"].includes(m.role)?'<span class="small muted">yes, as staff</span>':`<input type="checkbox" data-mq="${esc(m.email)}" ${m.quiz_team?"checked":""} style="width:18px;height:18px" aria-label="Quiz team">`}</td>
-      <td>${locked?"":`<button class="link" data-mx="${esc(m.email)}">Remove</button>`}</td></tr>`; }).join("")||`<tr><td colspan="6" class="muted">No one yet.</td></tr>`;
+      <td>${locked?"":`<button class="link" data-mx="${esc(m.email)}">Remove</button>`}</td></tr>`; }).join("")||`<tr><td colspan="5" class="muted">No one yet.</td></tr>`;
 }
 $("mf").addEventListener("submit",async e=>{ e.preventDefault();
   const email=$("m-e").value.trim().toLowerCase();
@@ -650,7 +649,6 @@ $("mf").addEventListener("submit",async e=>{ e.preventDefault();
   if(!error){ e.target.reset(); loadAccess(); } });
 $("m-rows").addEventListener("change",async e=>{
   const f=e.target.closest("[data-mf]"); if(f){ const { error } = await sb.from("members").update({family_id:f.value||null}).eq("email",f.dataset.mf); if(error) alert("Couldn't link that family."); else { D.mine=null; } return loadAccess(); }
-  const qt=e.target.closest("[data-mq]"); if(qt){ const { error } = await sb.from("members").update({quiz_team:qt.checked}).eq("email",qt.dataset.mq); if(error) alert("Couldn't change that."); return loadAccess(); }
   const s=e.target.closest("[data-mr]"); if(!s) return;
   const { error } = await sb.from("members").update({role:s.value}).eq("email",s.dataset.mr); if(error) alert("Couldn't change that role."); loadAccess(); });
 $("m-rows").addEventListener("click",async e=>{ const b=e.target.closest("[data-mx]"); if(!b||!confirm(`Remove access for ${b.dataset.mx}? They won't be able to sign in any more.`)) return;
@@ -727,6 +725,5 @@ sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.ht
 start();
 </script>
 <script src="treasurer.js?v=1"></script>
-<script src="quiz.js?v=1"></script>
 </body>
 </html>
