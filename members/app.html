@@ -22,7 +22,9 @@
 .tl{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .office{display:none;position:relative;align-items:center}
-body.is-staff .office{display:flex}
+body.has-office .office{display:flex}
+body.is-tr .tr{display:revert}
+body.no-acc:not(.has-office) .office{display:none!important}
 body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:none!important}
 .ob{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--db);cursor:pointer;margin:8px 0;white-space:nowrap}
 .ob .ic,.ob .ml{display:none}.ob .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
@@ -204,6 +206,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gate{min-height:70vh;display:grid;place-items:center;text-align:center;padding:20px}
 .gate .card{max-width:460px}
 .staff{display:none}
+.tr{display:none}
 body.is-staff .staff{display:revert}
 .nf{margin-top:14px;gap:8px}
 body.is-staff .nf{display:grid}
@@ -404,7 +407,7 @@ dialog img{border-radius:12px;max-height:85vh}
       <p class="wall small muted" id="m-msg"></p>
     </form>
     <details class="small muted"><summary style="cursor:pointer">What each role can do</summary>
-      <p style="margin-top:8px"><b>Member:</b> notices, events, prayer, directory, their own family's giving, and the accounts once released.<br><b>Committee:</b> everything members see, plus all the accounts. Can post notices and events.<br><b>Pastor:</b> as committee, plus prayer requests sent to Pastor only.<br><b>Secretary:</b> as committee, plus giving people access.<br><b>Treasurer:</b> everything, including the accounts and making someone treasurer.<br><b>Media (projector only):</b> for the media team laptop. It can only put the Bible quiz on the projector and sees nothing else.<br><b>Writes quizzes:</b> Pastor writes the Bible quiz. Tick this for anyone else who should help write it.</p></details>
+      <p style="margin-top:8px"><b>Member:</b> notices, events, prayer, directory, their own family's giving, and the accounts once released.<br><b>Committee:</b> everything members see. Can post notices and events.<br><b>Pastor:</b> as committee, plus prayer requests sent to Pastor only.<br><b>Secretary:</b> as committee, plus giving people access.<br><b>Treasurer:</b> everything, including the accounts and making someone treasurer.<br><b>Media (projector only):</b> for the media team laptop. It can only put the Bible quiz on the projector and sees nothing else.<br><b>Writes quizzes:</b> Pastor writes the Bible quiz. Tick this for anyone else who should help write it.</p></details>
   </div>
   <details class="card" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:700;color:var(--db)">Approval history</summary><div id="hist" style="margin-top:10px"></div></details>
   <input class="search" id="mq" type="search" placeholder="Search people">
@@ -457,10 +460,12 @@ async function start(){
   ME=data[0]; if(ME.role==="media") return location.replace("/quiz/host.html"); $("app").hidden=false;
   const staff=["treasurer","secretary","pastor","committee"].includes(ME.role);
   document.body.classList.toggle("is-staff",staff);
-  /* members only see the accounts while the treasurer has them released */
-  document.body.classList.toggle("no-acc",!staff);
-  if(!staff){ const { data:st } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); document.body.classList.toggle("no-acc",!(st&&st.data&&st.data.release)); }
+  /* only the treasurer sees the accounts before they're released */
+  const tr=ME.role==="treasurer"; document.body.classList.toggle("no-acc",!tr);
+  if(!tr){ const { data:st } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); document.body.classList.toggle("no-acc",!(st&&st.data&&st.data.release)); }
   document.body.classList.toggle("is-admin",["treasurer","secretary"].includes(ME.role));
+  document.body.classList.toggle("is-tr",ME.role==="treasurer");
+  document.body.classList.toggle("has-office",["treasurer","secretary"].includes(ME.role));
   if(["treasurer","secretary"].includes(ME.role)){ const { count } = await sb.from("access_requests").select("email",{count:"exact",head:true}).eq("status","pending");
     const { count:c2 } = await sb.from("profile_changes").select("id",{count:"exact",head:true}).eq("status","pending");
     const n=(count||0)+(c2||0); if(n){ const t=document.querySelector('.tabs [data-t="access"]'); t.innerHTML=`Access <span class="pin" style="margin-left:4px">${n}</span>`; $("ob-n").textContent=n; $("ob-n").hidden=false; } }
@@ -661,10 +666,10 @@ async function loadGiving(){
   if(D.md===undefined){ const { data } = await sb.rpc("my_dues"); D.md=data||null; }
   $("g-sub").textContent=ME.family_name?`${ME.family_name}`:"Your email isn't linked to a family yet. Ask the treasurer.";
   const y=$("g-yr").value, rows=D.mine.filter(t=>t.d.startsWith(y)); renderDues(y);
-  const by={}; rows.forEach(t=>by[t.cat||"Other"]=(by[t.cat||"Other"]||0)+Number(t.amt));
-  const total=rows.reduce((s,t)=>s+Number(t.amt),0);
+  const by={}; rows.filter(t=>t.cat!=="Passed on").forEach(t=>by[t.cat||"Other"]=(by[t.cat||"Other"]||0)+Number(t.amt));
+  const total=rows.filter(t=>t.cat!=="Passed on").reduce((s,t)=>s+Number(t.amt),0);
   $("g-stats").innerHTML=`<div class="stat"><small>Given in ${y}</small><b>${eur(total)}</b></div>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><b>${eur(v)}</b></div>`).join("");
-  $("g-rows").innerHTML=rows.map(t=>`<tr><td>${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short"})}</td><td>${t.via==="cash"?"Cash":t.via==="bank"?"Bank":esc(t.via||"")}</td><td class="n in">${eur(t.amt)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">Nothing recorded for ${y} yet.</td></tr>`;
+  $("g-rows").innerHTML=rows.map(t=>`<tr><td>${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short"})}</td><td>${t.via==="cash"?"Cash":t.via==="bank"?"Bank":esc(t.via||"")}</td><td class="n ${t.cat==="Passed on"?"muted":"in"}">${eur(t.amt)}${t.cat==="Passed on"?`<div class="small muted" style="font-weight:400">${esc(t.note||"Passed on")}. Not counted as your giving.</div>`:""}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">Nothing recorded for ${y} yet.</td></tr>`;
 }
 $("g-yr").addEventListener("change",loadGiving);
 
@@ -683,7 +688,7 @@ async function loadAccounts(){
   $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${t.fam?esc(D.fname[t.fam]||t.fam):t.kind==="move"?'<span class="muted" style="font-weight:400">Transfer</span>':t.kind==="out"?'<span class="muted" style="font-weight:400">Expense</span>':'<span class="muted" style="font-weight:400">General</span>'}</b></td><td>${t.kind==="move"?"Cash to bank":esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.kind==="move"?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
 }
 function renderAccTop(){
-  const S=D.set, staff=document.body.classList.contains("is-staff"), rel=S.release, last=D.tx.reduce((mx,t)=>t.d>mx?t.d:mx,"");
+  const S=D.set, staff=document.body.classList.contains("is-tr"), rel=S.release, last=D.tx.reduce((mx,t)=>t.d>mx?t.d:mx,"");
   const ld=d=>d?new Date(d).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"}):"";
   $("a-sub").textContent=(staff?"Everything the treasurer has recorded":"The church accounts as released by the treasurer")+(last?`, up to ${ld(last)}.`:".")+(S.openDate?` Figures start on ${ld(S.openDate)}, when Febin took over as treasurer.`:"");
   let bank=+S.openBank||0, cash=+S.openCash||0;
@@ -718,7 +723,7 @@ $("g-print").addEventListener("click",async()=>{ const y=$("g-yr").value, b=D.gb
 $("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate||"2025-09-01").slice(0,4), cy=new Date().getFullYear(), ys=[];
   for(let y=cy;y>=+start;y--) ys.push(String(y));
   $("pr-y").innerHTML=ys.map(y=>`<option>${y}</option>`).join(""); prMonths();
-  const rel=S.release; $("pr-note").textContent=document.body.classList.contains("is-staff")?"Shows names, since you're on the church office team.":rel?`Money out is listed item by item. Money in shows names up to ${new Date(rel).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}, when the treasurer released the accounts; after that only totals by category.`:"Money out is listed item by item. Money in shows totals by category, without names.";
+  const rel=S.release; $("pr-note").textContent=document.body.classList.contains("is-tr")?"Shows names, since you're the treasurer.":rel?`Money out is listed item by item. Money in shows names up to ${new Date(rel).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}, when the treasurer released the accounts; after that only totals by category.`:"Money out is listed item by item. Money in shows totals by category, without names.";
   $("pr-msg").textContent=""; $("prdlg").showModal(); });
 function prMonths(){ const y=$("pr-y").value; $("pr-m").innerHTML=`<option value="">Whole year</option>`+MON.map((m,i)=>`<option value="${y}-${String(i+1).padStart(2,"0")}">${m}</option>`).join(""); prGl(); }
 const prK=()=>($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"";
@@ -890,7 +895,7 @@ $("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-sa
 const loaders={directory:loadDir,family:()=>{ loadFamily(); loadGiving(); },accounts:loadAccounts,access:loadAccess};
 function famSwitch(w){ document.querySelectorAll("#fsw [data-fs]").forEach(b=>b.setAttribute("aria-selected",b.dataset.fs===w)); $("fam-det").hidden=w!=="det"; $("giving").hidden=w!=="giv"; }
 $("fsw").addEventListener("click",e=>{ const b=e.target.closest("[data-fs]"); if(b) famSwitch(b.dataset.fs); });
-function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home"; if(t==="accounts"&&document.body.classList.contains("no-acc")) t="home";
+function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home"; if(t==="accounts"&&document.body.classList.contains("no-acc")) t="home"; if(t==="treasurer"&&!document.body.classList.contains("is-tr")) t="home";
   document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   $("ob").classList.toggle("on",!!document.querySelector(`#om [data-t="${t}"]`)&&(t!=="accounts"||innerWidth<=700)); closeOffice();
   document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
@@ -902,7 +907,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="print.js?v=4"></script><script src="treasurer.js?v=6"></script>
+<script src="print.js?v=5"></script><script src="treasurer.js?v=8"></script>
 <script src="quiz.js?v=3"></script>
 </body>
 </html>

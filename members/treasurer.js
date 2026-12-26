@@ -3,8 +3,8 @@
    The database enforces the same rules, so hiding a button here is only for tidiness. */
 (()=>{
 const T = { view:"entries", kind:"in", edit:null, pay:null, y:null };
-const IN_CATS=["Sunday offering","Family contribution","Subscription","Building fund","Tithe","Arrears","Donation","Other income"];
-const OUT_CATS=["Rent","Guest ministers & pastors","Sunday School & VBS","Events & farewells","Equipment & maintenance","Printing & stationery","Website","Contributions to other bodies","Supplies & consumables","Bank charges","Fines & penalties","Cash expenses (not itemised)"];
+const IN_CATS=["Sunday offering","Family contribution","Subscription","Building fund","Tithe","Arrears","Donation","Passed on","Other income"];
+const OUT_CATS=["Rent","Guest ministers & pastors","Sunday School & VBS","Events & farewells","Equipment & maintenance","Printing & stationery","Website","Contributions to other bodies","Supplies & consumables","Insurance","Bank charges","Fines & penalties","Cash expenses (not itemised)"];
 const TYPES={family:"Member family",single:"Here alone",exmember:"Ex-member",wellwisher:"Well-wisher"};
 const VIEWS=[["entries","Entries"],["dues","Family dues"],["bills","Bills"],["bank","Bank check"],["questions","Questions"],["settings","Settings"],["varghese","Varghese uncle"]];
 const canW=()=>ME&&ME.role==="treasurer";
@@ -67,7 +67,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--db)}
 <div id="t-body"><p class="muted">Loading the accounts…</p></div>
 <dialog class="tdlg" id="t-dlg"><div class="tdin" id="t-dlgin"></div></dialog>`;
 document.querySelector("main").appendChild(sec);
-const tab=document.createElement("button"); tab.setAttribute("role","tab"); tab.dataset.t="treasurer"; tab.className="staff"; tab.textContent="Treasurer";
+const tab=document.createElement("button"); tab.setAttribute("role","tab"); tab.dataset.t="treasurer"; tab.className="tr"; tab.textContent="Treasurer";
 document.querySelector('#om [data-t="access"]').before(tab);
 const B=()=>$("t-body");
 

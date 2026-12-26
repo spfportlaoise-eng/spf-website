@@ -21,6 +21,7 @@ const css=`
 #prt .pbar button{min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;padding:0 18px;cursor:pointer}
 #prt .pbar button.go{background:#E3A750;border-color:#E3A750;color:#002F45}
 #prt .pbar small{font-weight:400;opacity:.8}
+#prt .sheet,#prt .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #prt .sheet{background:#fff;color:#1b1b1b;width:min(210mm,100%);margin:22px auto 60px;padding:16mm 15mm;box-shadow:0 6px 30px rgba(0,0,0,.18);font:12.5px/1.45 Inter,system-ui,sans-serif;box-sizing:border-box}
 .sheet .ph{display:flex;gap:14px;align-items:center;border-bottom:2px solid #002F45;padding-bottom:12px;margin-bottom:14px}
 .sheet .ph img{width:52px;height:52px;flex:none}
@@ -113,14 +114,15 @@ function report(o){
   show(h+foot(o.by),o.file); }
 
 /* One family's giving for a year. o: {family, year, by, dues:{subP,subDue,fundP,fundDue,fundVol,tithe,short,thru}|null, rows:[{d,via,amt,cat}]} */
-function giving(o){ const tot=o.rows.reduce((a,r)=>a+(+r.amt||0),0), du=o.dues;
+const PASS=r=>r.cat==="Passed on";
+function giving(o){ const tot=o.rows.filter(r=>!PASS(r)).reduce((a,r)=>a+(+r.amt||0),0), du=o.dues, np=o.rows.filter(r=>!PASS(r)).length;
   let h=head(`Giving record ${o.year}`,o.family);
-  h+=`<div class="sum"><div><small>Given in ${e(o.year)}</small><b>${eu(tot)}</b><span>${o.rows.length} payment${o.rows.length===1?"":"s"}</span></div>`;
+  h+=`<div class="sum"><div><small>Given in ${e(o.year)}</small><b>${eu(tot)}</b><span>${np} payment${np===1?"":"s"}</span></div>`;
   if(du) h+=`<div><small>Subscription</small><b>${eu(du.subP)}</b><span>of ${eu(du.subDue)} due</span></div><div><small>Building fund</small><b>${eu(du.fundP)}</b><span>${du.fundVol?"voluntary this year":"of "+eu(du.fundDue)+" due"}</span></div><div><small>Tithe</small><b>${eu(du.tithe)}</b><span>above dues</span></div>`;
   h+=`</div>`;
   if(du) h+=`<p class="note">Dues: ${du.short>0?eu(du.short)+" still to pay"+(du.thru?" · "+e(du.thru):""):e(du.thru||"paid")}.</p>`;
   if(o.glance) h+=o.glance+`<div class="detail"></div>`;
-  h+=`<h2>Payments</h2><table><thead><tr><th>Date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody>${o.rows.map(r=>`<tr><td class="nw">${dd(r.d)}</td><td>${r.via==="bank"?"Bank":"Cash"}</td><td class="n">${eu(r.amt)}</td></tr>`).join("")||`<tr><td colspan="3">Nothing recorded for ${e(o.year)}.</td></tr>`}<tr class="tot"><td colspan="2">Total</td><td class="n">${eu(tot)}</td></tr></tbody></table>`;
+  h+=`<h2>Payments</h2><table><thead><tr><th>Date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody>${o.rows.map(r=>`<tr><td class="nw">${dd(r.d)}</td><td>${r.via==="bank"?"Bank":"Cash"}${PASS(r)?`<br><small style="color:#666">${e(r.note||"Passed on")}. Not counted as your giving.</small>`:""}</td><td class="n"${PASS(r)?' style="color:#888"':""}>${eu(r.amt)}</td></tr>`).join("")||`<tr><td colspan="3">Nothing recorded for ${e(o.year)}.</td></tr>`}<tr class="tot"><td colspan="2">Total</td><td class="n">${eu(tot)}</td></tr></tbody></table>`;
   h+=`<p class="note">Payments are counted toward the subscription first, then the building fund, and anything above that counts as tithe. Questions? Please speak to the treasurer.</p>`;
   show(h+foot(o.by),`SPF giving ${o.year} - ${o.family}`); }
 
@@ -207,15 +209,15 @@ function glance(cur,prev,year,extra){
 
 /* One family's year. o: {year, rows, prevRows, cur, prev} */
 function famGlance(o){ const y=o.year, cur=o.cur||{inc:[],outc:[]}, prev=o.prev, nc=monthsIn(cur), np=prev?monthsIn(prev):0, py=String(+y-1);
-  const mine=o.rows.reduce((a,r)=>a+(+r.amt||0),0), last=!o.cur?0:(o.prevRows||[]).reduce((a,r)=>a+(+r.amt||0),0), ci=tot(cur.inc), co=tot(cur.outc);
+  const own=o.rows.filter(r=>!PASS(r)), mine=own.reduce((a,r)=>a+(+r.amt||0),0), last=!o.cur?0:(o.prevRows||[]).filter(r=>!PASS(r)).reduce((a,r)=>a+(+r.amt||0),0), ci=tot(cur.inc), co=tot(cur.outc);
   const rent=(cur.outc||[]).find(c=>/^rent$/i.test(c.cat)), rentMo=rent&&rent.n?(+rent.total)/rent.n:0;
-  const ms=yearMonths(cur,y), byM={}; o.rows.forEach(r=>{ const m=r.d.slice(0,7); byM[m]=(byM[m]||0)+(+r.amt||0); });
+  const ms=yearMonths(cur,y), byM={}; own.forEach(r=>{ const m=r.d.slice(0,7); byM[m]=(byM[m]||0)+(+r.amt||0); });
   const live=ms.filter(m=>!m.dim), gave=live.filter(m=>byM[m.m]).length, du=o.due;
   /* with dues: a month is filled once its dues are covered, empty while still to pay; without: filled when they gave */
   const st=m=>du?(du.months.includes(m.m)?(du.thru&&m.m<=du.thru?"on":""):"off"):(m.dim?"off":byM[m.m]?"on":"");
   const covered=du?du.months.filter(m=>du.thru&&m<=du.thru).length:0;
   let h=`<h2>Your ${e(y)} at a glance</h2><div class="sum">`+
-    tile("You gave",eu(mine),`${o.rows.length} payment${o.rows.length===1?"":"s"}`)+
+    tile("You gave",eu(mine),`${own.length} payment${own.length===1?"":"s"}`)+
     (ci?tile("Your share",(mine/ci*100).toFixed(1)+"%",`of the ${eu(ci)} the church received`):"")+
     (rentMo?tile("That covers",`${(mine/rentMo).toFixed(1)} months`,`of hall rent (about ${eu(rentMo)} a month)`):co?tile("That covers",(mine/co*100).toFixed(0)+"%","of the year's spending"):"")+
     (du?tile("Dues paid for",`${covered} of ${du.months.length} months`,covered===du.months.length?"all up to date":`${du.months.length-covered} still to pay`)
