@@ -33,6 +33,26 @@ body.is-staff .office{display:flex}
 .om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
 .om .mob{display:none}
 .lm{display:none}
+.pbl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;min-width:0}
+.pb.off{background:transparent;border-style:dashed}.pb.off .dnm{color:#8aa0a8;font-weight:600}.pb.off .pbp{opacity:.5}
+.pbm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pbp{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:var(--ash-l)}
+.noph{display:grid;place-items:center}.noph img{width:30px;height:30px;opacity:.55}
+.pbt{min-width:0;display:grid;gap:2px}
+.pbx{display:flex;gap:8px;align-items:center;margin-top:3px}
+.pbt .dnm{display:block}.pbt .dnm .vtick{display:inline-block;vertical-align:-3px;margin-left:5px}
+.vf{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--teal)}.vf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.pb:not(.off){transition:border-color .15s,box-shadow .15s}.pb:not(.off):hover{border-color:var(--ash);box-shadow:var(--sh)}.pb:hover .vf svg{transform:translateX(3px)}.pbt small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbt .ptag{justify-self:start}
+.pba{display:flex;gap:6px;flex:none}
+.cb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--db);text-decoration:none;background:#fff}
+.cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cb.wa{color:#128C4A;border-color:#bfe5cf}.cb:hover{background:var(--ash-l)}
+.fdph img{width:100%;max-height:320px;object-fit:cover;object-position:center 30%;border-radius:20px 20px 0 0;display:block}
+.fph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.fph .pv{width:150px;height:110px;border-radius:14px;object-fit:cover;background:var(--ash-l);flex:none}
+.fph .noph img{width:44px;height:44px}
+@media(max-width:800px){.pbl{grid-template-columns:1fr}}
+@media(max-width:420px){.cb span{display:none}.cb{padding:9px}.pbp{width:50px;height:50px}}
 .form>*,.work>*,.person,.list>*{min-width:0}
 .field input,.field select{min-width:0;max-width:100%}
 .tl button{border:0;background:none;padding:14px 13px 11px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
@@ -315,6 +335,10 @@ dialog img{border-radius:12px;max-height:85vh}
 <section data-p="family" hidden>
   <div class="hello"><div><h1>My family</h1><p>Your details and your giving. Changes to your details save for your whole family.</p></div></div>
   <div id="fam-none" class="card" hidden><p class="muted">Your email isn't linked to a family yet. Ask the treasurer or secretary to link it.</p></div>
+  <div class="card" id="fphc" hidden style="margin-bottom:16px"><h3>Family photo</h3>
+    <div class="fph"><span id="fph-pv"></span><div style="display:grid;gap:8px;flex:1;min-width:200px">
+      <p class="small muted" style="margin:0">A photo helps everyone put faces to names. It shows in the church directory, only to signed-in members, and only while your family is listed there.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer"><span id="fph-lbl">Add a family photo</span><input type="file" id="fph-in" accept="image/*" hidden></label><button type="button" class="link" id="fph-rm" hidden>Remove photo</button><span class="small muted" id="fph-msg"></span></div></div></div></div>
   <form id="ff" hidden>
     <div class="card" style="margin-bottom:16px"><h3 id="ff-name"></h3>
       <div class="form">
@@ -385,7 +409,7 @@ dialog img{border-radius:12px;max-height:85vh}
 </div>
 
 <dialog id="lb"><img alt=""></dialog>
-<dialog id="fdlg" class="fdlg"><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button><h3 id="fd-name"></h3><div id="fd-badge"></div><div class="dbody" id="fd-body"></div></div></dialog>
+<dialog id="fdlg" class="fdlg"><div class="fdph" id="fd-photo"></div><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button><h3 id="fd-name"></h3><div id="fd-badge"></div><div class="dbody" id="fd-body"></div></div></dialog>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -510,33 +534,49 @@ async function loadDays(){
 }
 
 /* ---------- directory ---------- */
+const PH={}; // signed photo links, kept for the visit
+async function photoUrls(paths){ const need=[...new Set(paths.filter(p=>p&&!PH[p]))]; if(!need.length) return;
+  const { data } = await sb.storage.from("family-photos").createSignedUrls(need,3600); (data||[]).forEach(x=>{ if(x.signedUrl) PH[x.path]=x.signedUrl; }); }
+const waNum=n=>{ let d=String(n||"").replace(/[^0-9+]/g,""); if(!d) return ""; if(d.startsWith("+")) d=d.slice(1); else if(d.startsWith("00")) d=d.slice(2); else if(d.startsWith("0")) d="353"+d.slice(1); else if(d.length===9&&d.startsWith("8")) d="353"+d; return d; };
+const IC={call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2.3 2.2 4.6 5 5.2l1-1.3-1.8-1-1 .7c-.9-.4-1.7-1.2-2.1-2.1l.7-1-1-1.8z"/></svg>'};
+const famPhone=f=>{ const ppl=f.people||[]; return f.phone||(ppl.find(p=>/^(husband|wife|single|self)$/i.test(p.role||"")&&p.phone)||ppl.find(p=>p.phone)||{}).phone||""; };
+const photoBox=(f,cls)=>f.photo&&PH[f.photo]?`<img class="${cls}" src="${esc(PH[f.photo])}" alt="${esc(f.name)}" loading="lazy">`:`<span class="${cls} noph"><img src="/assets/emblem.png" alt=""></span>`;
 async function loadDir(){
-  if(!D.dir){ const { data } = await sb.rpc("directory_list"); D.dir=data||[]; }
+  if(!D.dir){ const { data } = await sb.rpc("directory_list"); D.dir=data||[]; await photoUrls(D.dir.map(f=>f.photo)); }
   const q=$("dq").value.trim().toLowerCase();
   const tel=n=>n?`<a href="tel:${esc(String(n).replace(/[^0-9+]/g,""))}">${esc(n)}</a>`:"";
   const strip=n=>(n||"").replace(/^(bro|sis|pr|pastor)\.?\s+/i,"").toLowerCase();
   const match=f=>!q||f.name.toLowerCase().includes(q)||(f.people||[]).some(p=>(p.name||"").toLowerCase().includes(q));
-  const all=D.dir.filter(match).sort((x,y)=>(x.sort_order??100)-(y.sort_order??100)||strip(x.name).localeCompare(strip(y.name)));
   const isP=f=>/pastor/i.test(f.id)||/^(pr|pastor)\b/i.test(f.name);
-  all.sort((x,y)=>(isP(y)-isP(x))||strip(x.name).localeCompare(strip(y.name)));
+  const all=D.dir.filter(match).sort((x,y)=>(isP(y)-isP(x))||strip(x.name).localeCompare(strip(y.name)));
   const body=f=>{ const ppl=f.people||[], phones=new Set(ppl.map(p=>p.phone).filter(Boolean));
-    const famPhone=f.phone&&!phones.has(f.phone)?`<div class="fp">Family phone: ${tel(f.phone)}</div>`:"";
+    const fp=f.phone&&!phones.has(f.phone)?`<div class="fp">Family phone: ${tel(f.phone)}</div>`:"";
     const where=f.eircode?`<a class="small muted" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.eircode+" Ireland")}" target="_blank" rel="noopener">${esc(f.eircode)} · Map</a>`:"";
-    return `${famPhone}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
+    return `${fp}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
       return `<div class="p"><div><b>${esc(p.name)}</b><small>${esc(p.role||"")}${p.months!=null&&p.months<12?` · ${p.months} month${p.months===1?"":"s"}`:p.age!=null&&p.age<18?` · ${p.age}`:""}${away}</small></div>${p.phone?tel(p.phone):""}</div>`; }).join("")}</div>`; };
   D.dirBody=Object.fromEntries(all.filter(f=>f.listed).map(f=>[f.id,{f,html:body(f)}]));
-  const tick=`<svg class="vtick" viewBox="0 0 24 24" aria-label="Confirmed by family"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.09-1.34.25C14.79 2.4 13.49 1.5 12 1.5s-2.79.9-3.39 2.2c-.42-.16-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.79 2.8 1.98 3.55-.1.38-.15.78-.15 1.2 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.6 1.3 1.9 2.2 3.39 2.2s2.79-.9 3.39-2.2c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.42-.05-.82-.15-1.2 1.19-.75 1.98-2.05 1.98-3.55z"/><path fill="#fff" d="M10.6 16.2 7 12.6l1.4-1.4 2.2 2.2 5-5 1.4 1.4z"/></svg>`;
+  const tick=`<svg class="vtick" viewBox="0 0 24 24" aria-label="Confirmed by family"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.09-1.34.25C14.79 2.4 13.49 1.5 12 1.5s-2.79.9-3.39 2.2c-.42-.16-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.79 2.8 1.98 3.55-.1.38-.15.78-.15 1.2 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.6 1.3 1.9 2.2 3.39 2.2s2.79-.9 3.39-2.2c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.42-.05-.82-.15-1.2 1.19-.75 1.98-2.05 1.98-3.55z"/><path fill="#fff" d="M10.5 16.6 6.9 13l1.4-1.4 2.2 2.2 5.2-5.2 1.4 1.4z"/></svg>`;
   D.tick=tick;
-  $("dir").innerHTML=all.length?`<p class="small muted dleg">${tick} means the family has checked and confirmed their details. Tap a name to see what they've shared.</p><div class="card dl2">${all.map(f=>f.listed
-    ?`<button type="button" class="dr" data-fid="${esc(f.id)}"><span class="dnm">${esc(f.name)}${f.confirmed_at?tick:""}</span>${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="dgo" aria-hidden="true">›</span></button>`
-    :`<div class="dr off"><span class="dnm">${esc(f.name)}</span>${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="dns">Not shared</span></div>`).join("")}</div>`
-    :empty(q?"No one matches that search.":"No families yet.");
+  const who=f=>{ const n=(f.people||[]).map(p=>(p.name||"").split(" ")[0]).filter(Boolean); return n.length?esc(n.slice(0,4).join(", "))+(n.length>4?` +${n.length-4}`:""):""; };
+  const row=f=>{ if(!f.listed) return `<div class="pb off">${photoBox({name:f.name},"pbp")}<div class="pbt"><span class="dnm">${esc(f.name)}</span><small>Not shared yet</small></div>${isP(f)?'<span class="ptag">Pastor</span>':""}</div>`;
+    const ph=famPhone(f), wa=waNum(ph);
+    return `<div class="pb"><button type="button" class="pbm" data-fid="${esc(f.id)}">${photoBox(f,"pbp")}<span class="pbt"><span class="dnm">${esc(f.name)}${f.confirmed_at?tick:""}</span><small>${who(f)}</small><span class="pbx">${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="vf">View family<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></span></button>
+      <span class="pba">${ph?`<a class="cb" href="tel:${esc(String(ph).replace(/[^0-9+]/g,""))}" aria-label="Call ${esc(f.name)}">${IC.call}<span>Call</span></a>`:""}${wa?`<a class="cb wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(f.name)}">${IC.wa}<span>WhatsApp</span></a>`:""}</span></div>`; };
+  const on=all.filter(f=>f.listed), off=all.filter(f=>!f.listed);
+  $("dir").innerHTML=all.length?`${on.length?`<p class="small muted dleg">${tick} means the family has checked and confirmed their details.</p><div class="pbl">${on.map(row).join("")}</div>`:""}
+    ${off.length?`<h2 class="sh" style="font-size:19px;margin-top:28px">Not shared yet</h2><p class="small muted" style="margin:-6px 0 10px">These families haven't added their details to the directory yet.${ME.family_id&&off.some(f=>f.id===ME.family_id)?` <a href="#" id="dir-me">Add yours</a>`:""}</p><div class="chips">${off.map(f=>`<span class="chipn" style="font-weight:600;color:var(--mute)">${esc(f.name)}</span>`).join("")}</div>`:""}`:empty(q?"No one matches that search.":"No families yet.");
 }
 $("dq").addEventListener("input",loadDir);
-$("dir").addEventListener("click",e=>{ const t=e.target.closest("[data-fid]"); if(!t||t.disabled) return; const x=D.dirBody[t.dataset.fid]; if(!x) return;
+$("dir").addEventListener("click",e=>{ if(e.target.id==="dir-me"){ e.preventDefault(); show("family"); } });
+$("dir").addEventListener("click",e=>{ const t=e.target.closest("[data-fid]"); if(!t) return; const x=D.dirBody[t.dataset.fid]; if(!x) return;
+  $("fd-photo").innerHTML=x.f.photo&&PH[x.f.photo]?`<img src="${esc(PH[x.f.photo])}" alt="${esc(x.f.name)}">`:"";
   $("fd-name").innerHTML=esc(x.f.name)+(x.f.confirmed_at?D.tick:""); $("fd-badge").innerHTML=x.f.confirmed_at?`<span class="small muted">Confirmed by the family on ${new Date(x.f.confirmed_at).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}</span>`:"";
-  $("fd-body").innerHTML=x.html; $("fdlg").showModal(); });
-$("fdlg").addEventListener("click",e=>{ if(e.target.id==="fdlg"||e.target.closest(".fdx")) $("fdlg").close(); });
+  $("fd-body").innerHTML=x.html+(x.f.photo&&document.body.classList.contains("is-admin")?`<p style="margin-top:14px"><button class="link" data-rmph="${esc(x.f.id)}">Remove this family's photo</button></p>`:""); $("fdlg").showModal(); });
+$("fdlg").addEventListener("click",async e=>{ if(e.target.id==="fdlg"||e.target.closest(".fdx")) return $("fdlg").close();
+  const r=e.target.closest("[data-rmph]"); if(!r) return; const f=D.dir.find(x=>x.id===r.dataset.rmph); if(!f||!confirm(`Remove the photo of ${f.name} from the directory?`)) return;
+  const { error } = await sb.rpc("set_family_photo",{path:null,fam:f.id}); if(error) return alert("Couldn't remove it. "+error.message);
+  await sb.storage.from("family-photos").remove([f.photo]); $("fdlg").close(); D.dir=null; loadDir(); });
 
 /* ---------- dues (same rules as the treasurer's accounts app) ---------- */
 const DUE={ CONTRIB:"Family contribution" };
@@ -733,11 +773,27 @@ async function loadFamily(){
   if(!ME.family_id){ $("fam-none").hidden=false; return; }
   const { data:p } = await sb.from("profiles").select("*").eq("family_id",ME.family_id).maybeSingle();
   const { data:pc } = await sb.from("profile_changes").select("*").eq("family_id",ME.family_id).eq("status","pending"); D.pend=pc||[];
-  const P=p||{}; $("ff").hidden=false; $("ff-name").textContent=ME.family_name||"Your family";
+  const P=p||{}; $("ff").hidden=false; D.myPhoto=P.photo||null; await photoUrls([D.myPhoto]); drawMyPhoto(); $("ff-name").textContent=ME.family_name||"Your family";
   $("f-phone").value=P.phone||""; $("f-email").value=P.email||""; $("f-eir").value=P.eircode||""; $("f-addr").value=P.address||""; $("f-anniv").value=P.anniv||"";
   $("f-consent").checked=!!(P.consent&&P.consent.given);
   $("f-people").innerHTML=(P.people&&P.people.length?P.people:[{}]).map(personHtml).join("");
 }
+function drawMyPhoto(){ $("fphc").hidden=false; const u=D.myPhoto&&PH[D.myPhoto];
+  $("fph-pv").innerHTML=u?`<img class="pv" src="${esc(u)}" alt="Our family photo">`:`<span class="pv noph"><img src="/assets/emblem.png" alt=""></span>`;
+  $("fph-lbl").textContent=u?"Change photo":"Add a family photo"; $("fph-rm").hidden=!u; }
+async function shrinkPhoto(f){ const bmp=await createImageBitmap(f), s=Math.min(1,1400/Math.max(bmp.width,bmp.height)), c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",.85)); }
+$("fph-in").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; $("fph-msg").textContent="Uploading…";
+  try{ const blob=await shrinkPhoto(f), path=`${ME.family_id}/${Date.now()}.jpg`, old=D.myPhoto;
+    const up=await sb.storage.from("family-photos").upload(path,blob,{contentType:"image/jpeg"}); if(up.error) throw up.error;
+    const { error } = await sb.rpc("set_family_photo",{path}); if(error) throw error;
+    if(old) await sb.storage.from("family-photos").remove([old]);
+    D.myPhoto=path; D.dir=null; await photoUrls([path]); drawMyPhoto(); $("fph-msg").textContent="Saved.";
+  }catch(err){ $("fph-msg").textContent="Couldn't upload that photo. Please try a different one."; } });
+$("fph-rm").addEventListener("click",async()=>{ if(!confirm("Remove your family photo from the directory?")) return;
+  const old=D.myPhoto; const { error } = await sb.rpc("set_family_photo",{path:null}); if(error) return alert("Couldn't remove it. Please try again.");
+  if(old) await sb.storage.from("family-photos").remove([old]); D.myPhoto=null; D.dir=null; drawMyPhoto(); $("fph-msg").textContent="Removed."; });
 $("f-add").addEventListener("click",()=>$("f-people").insertAdjacentHTML("beforeend",personHtml()));
 $("f-people").addEventListener("click",e=>{ const r=e.target.closest(".rm"); if(r&&confirm("Remove this person from your family?")) r.closest(".person").remove(); });
 $("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-save"); b.disabled=true; $("f-msg").textContent="Saving…";
