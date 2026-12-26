@@ -186,7 +186,8 @@ function vEntries(){
     <div class="seg" id="t-kind">${[["in","Money in"],["out","Money out"],["move","Cash to bank"]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${T.kind===k}">${l}</button>`).join("")}</div>
     <form class="tform" id="t-add">${entryFields("ta-")}<div class="wall" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn">Save entry</button><span class="small muted" id="t-amsg"></span></div></form>
     <datalist id="t-notes">${[...new Set(tx.map(t=>t.note).filter(Boolean))].slice(0,200).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
-  <div class="seg" id="tf-y">${[...yrs,""].map(y=>`<button type="button" data-y="${y}" aria-pressed="${F.y===y}">${y||"All years"}</button>`).join("")}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg" id="tf-y" style="margin:0">${[...yrs,""].map(y=>`<button type="button" data-y="${y}" aria-pressed="${F.y===y}">${y||"All years"}</button>`).join("")}</div>
+    <button type="button" class="btn line sm" id="tf-print">Print these entries</button></div>
   <div class="filters"><select id="tf-m"><option value="">${F.y?"All of "+F.y:"All months"}</option>${months.filter(m=>!F.y||m.startsWith(F.y)).map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
     <select id="tf-k">${[["","In and out"],["in","Money in"],["out","Money out"],["move","Cash to bank"],["norc","Out, no receipt"]].map(([v,l])=>`<option value="${v}" ${F.k===v?"selected":""}>${l}</option>`).join("")}</select>
     <select id="tf-c"><option value="">All categories</option>${cats.map(c=>`<option ${F.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
@@ -195,10 +196,11 @@ function vEntries(){
   <div class="stats" id="tf-sum"></div>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>From / to</th><th>Category</th><th>Details</th><th>Paid by</th><th class="n">In</th><th class="n">Out</th><th></th></tr></thead><tbody id="tf-rows"></tbody></table></div>`;
   ledger(); }
-function ledger(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
-  const rows=T.data.tx.filter(t=>(!F.y||t.d.startsWith(F.y))&&(!F.m||t.d.startsWith(F.m))&&(!F.c||t.cat===F.c)&&(!F.fam||t.fam===F.fam)
+function fRows(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
+  return T.data.tx.filter(t=>(!F.y||t.d.startsWith(F.y))&&(!F.m||t.d.startsWith(F.m))&&(!F.c||t.cat===F.c)&&(!F.fam||t.fam===F.fam)
     &&(!F.k||(F.k==="norc"?t.kind==="out"&&!hasRc(t)&&!/^Bank charges/.test(t.cat||""):t.kind===F.k))
-    &&(!q||[t.note,t.cat,fn[t.fam],String(t.amt)].some(x=>x&&String(x).toLowerCase().includes(q))));
+    &&(!q||[t.note,t.cat,fn[t.fam],String(t.amt)].some(x=>x&&String(x).toLowerCase().includes(q)))); }
+function ledger(){ const F=T.f, fn=T.data.fname, rows=fRows();
   const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
   $("tf-sum").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entr${rows.length===1?"y":"ies"}</small><b>${eur(tin-tout)}</b></div>`+yearBal(F);
   const lim=T.all?rows.length:100;
@@ -209,6 +211,29 @@ function ledger(){ const F=T.f, q=F.q.trim().toLowerCase(), fn=T.data.fname;
       <td>${mv?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="bank"?"Bank":"Cash"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):mv?`<span class="muted">${eur(t.amt)}</span>`:""}</td>
       <td><div class="tact">${rc}${canW()?`<button data-ed="${esc(t.id)}">Edit</button>`:""}</div></td></tr>`; }).join("")||`<tr><td colspan="8" class="muted">Nothing matches.</td></tr>`;
   if(rows.length>lim) $("tf-rows").insertAdjacentHTML("beforeend",`<tr><td colspan="8"><button class="btn line sm" id="tf-all">Show all ${rows.length} entries</button></td></tr>`); }
+/* ---------- printing: whatever the filters show ---------- */
+const KINDS={"":"Income and spending",in:"Income",out:"Spending",move:"Cash moved to the bank",norc:"Spending without a receipt"};
+function printAsk(){ const F=T.f, n=fRows().length;
+  dlg(`<h3>Print a report</h3><p class="small muted" style="margin:-4px 0 12px">${esc(KINDS[F.k])}, ${esc(SPFPrint.period(F.y,F.m,T.data.set.openDate).label)}${prFilters()?" · "+esc(prFilters()):""}. ${n} entr${n===1?"y":"ies"}. Change the filters on the Entries page to print something else.</p>
+    <div class="seg" id="pr-lay" style="margin-bottom:12px">${[["both","Totals and every entry"],["cats","Totals by category"],["rows","Every entry"]].map(([v,l],i)=>`<button type="button" data-lay="${v}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
+    <label style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="pr-sig" style="width:20px;height:20px"> Add lines to sign (treasurer and checked by)</label>
+    <button class="btn" id="pr-go">Show the report</button>`); }
+function prFilters(){ const F=T.f, out=[]; if(F.c) out.push("Category: "+F.c); if(F.fam) out.push("Family: "+(T.data.fname[F.fam]||F.fam)); if(F.q.trim()) out.push(`Search: "${F.q.trim()}"`); return out.join(" · "); }
+function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector("#pr-lay [aria-pressed=true]")||{}).dataset.lay||"both";
+  const rows=fRows().slice().sort((a,b)=>a.d.localeCompare(b.d)), fn=T.data.fname, P=SPFPrint.period(F.y,F.m,S.openDate);
+  const R=t=>({d:t.d,who:t.fam?fn[t.fam]||t.fam:"",cat:t.cat,note:t.note,via:t.via,amt:+t.amt});
+  const k=F.k==="norc"?"out":F.k, inc=(!k||k==="in")?rows.filter(t=>t.kind==="in").map(R):null, out=(!k||k==="out")?rows.filter(t=>t.kind==="out").map(R):null;
+  const moves=(!k||k==="move")?rows.filter(t=>t.kind==="move").map(t=>({d:t.d,from:t.move_from,note:t.note,amt:+t.amt})):[];
+  let open=null, close=null;
+  if(!k&&!prFilters()){ const start=S.openDate&&S.openDate>P.from?S.openDate:P.from, end=P.to<today?P.to:today;
+    const prev=new Date(start+"T12:00:00"); prev.setDate(prev.getDate()-1); open=balances(ymd(prev)); close=balances(end); }
+  const title=KINDS[F.k]+(F.y||F.m?"":" report");
+  $("t-dlg").close();
+  SPFPrint.report({title, period:P.label, filters:prFilters(), open, close, inc, out:F.k==="move"?null:out, moves, layout:lay, sign:$("pr-sig")&&$("pr-sig").checked,
+    by:ME&&(ME.name||ME.email), file:`SPF ${title} ${F.m||F.y||"all years"}`.replace(/\s+/g," ")}); }
+B().addEventListener("click",e=>{ if(e.target.closest("#tf-print")) printAsk(); });
+document.addEventListener("click",e=>{ const l=e.target.closest("#pr-lay [data-lay]"); if(l){ l.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===l)); }
+  if(e.target.closest("#pr-go")) printGo(); });
 /* year view: what came in from last year and what goes on to the next (bank + cash) */
 function yearBal(F){ if(!F.y||F.m||F.k||F.c||F.fam||F.q.trim()) return ""; const y=+F.y, S=T.data.set;
   const a=balances(`${y-1}-12-31`), started=S.openDate&&S.openDate.startsWith(F.y);

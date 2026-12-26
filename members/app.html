@@ -365,7 +365,7 @@ dialog img{border-radius:12px;max-height:85vh}
   </div>
   <div id="giving" hidden>
   <div class="hello" style="margin:0 0 8px"><div><p id="g-sub"></p></div>
-    <select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn line sm" id="g-print">Print</button><select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div></div>
   <div id="g-dwrap" hidden><h2 class="sh" style="margin-top:6px" id="g-dh"></h2><p class="small muted" id="g-dnote" style="margin:-4px 0 10px"></p><div class="dues" id="g-dues"></div></div>
   <h2 class="sh" style="margin-top:6px">Everything you gave</h2>
   <div class="stats" id="g-stats"></div>
@@ -375,7 +375,7 @@ dialog img{border-radius:12px;max-height:85vh}
 </section>
 
 <section data-p="accounts" hidden>
-  <div class="hello"><div><h1>Church accounts</h1><p id="a-sub"></p></div></div>
+  <div class="hello"><div><h1>Church accounts</h1><p id="a-sub"></p></div><button type="button" class="btn line sm" id="a-print" style="flex:none">Print a report</button></div>
   <div class="stats" id="a-bal"></div>
   <h2 class="sh">Year by year</h2>
   <div class="yrs" id="a-yrs"></div>
@@ -415,6 +415,12 @@ dialog img{border-radius:12px;max-height:85vh}
 </div>
 
 <dialog id="lb"><img alt=""></dialog>
+<dialog id="prdlg" class="fdlg" style="width:min(480px,94vw)"><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button>
+  <h3>Print a report</h3><p class="small muted" style="margin:-4px 0 14px" id="pr-note"></p>
+  <div class="form" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><label class="field">Year<select id="pr-y"></select></label><label class="field">Month<select id="pr-m"></select></label></div>
+  <div class="seg" id="pr-k" style="margin-bottom:16px"><button type="button" data-k="" aria-pressed="true">In and out</button><button type="button" data-k="in" aria-pressed="false">Money in</button><button type="button" data-k="out" aria-pressed="false">Money out</button></div>
+  <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pr-show">Show the report</button><span class="small muted" id="pr-msg"></span></div>
+</div></dialog>
 <dialog id="cropdlg" class="fdlg" style="width:min(560px,94vw)"><div class="fdin">
   <h3>Frame your photo</h3><p class="small muted" style="margin:-2px 0 12px">Drag the photo to move it, and use the slider to zoom. Everyone will see what's inside the frame.</p>
   <canvas id="crop-cv" style="width:100%;border-radius:14px;touch-action:none;cursor:grab;display:block;background:#0d2b3a"></canvas>
@@ -631,8 +637,8 @@ const spText=sp=>{ if(!sp||!sp.from) return ""; const h=v=>v!=null&&v!==""; cons
   if(h(sp.fund)) L.push((+sp.fund?`${eur(+sp.fund)} building fund a month`:"no building fund")+` from ${mLabel(sp.fundFrom||sp.from)}`);
   return L.length?"Special arrangement: "+L.join(", ")+".":""; };
 function renderDues(y){
-  const md=D.md, du=md&&duesFor(md); if(!du){ $("g-dwrap").hidden=true; return; }
-  const b=splitDues(D.mine,du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg);
+  D.gb=null; const md=D.md, du=md&&duesFor(md); if(!du){ $("g-dwrap").hidden=true; return; }
+  const b=splitDues(D.mine,du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg); D.gb=b;
   if(b.n===0&&!b.subP&&!b.tithe){ $("g-dwrap").hidden=true; return; }
   $("g-dwrap").hidden=false; $("g-dh").textContent=`Your dues for ${y}`;
   $("g-dnote").textContent=`${eur(du.S)} subscription and ${eur(du.F)} building fund a month, for ${b.n} month${b.n===1?"":"s"} so far. Payments fill the subscription first, then the building fund, and anything above that counts as tithe. ${spText(du.sp)}`;
@@ -694,6 +700,32 @@ function renderAccTop(){
   $("a-cats").innerHTML=cats.map(c=>`<div class="cc"><span>${esc(c)}</span><div>${P.map((p,i)=>{ const v=p.out[c]||0; return `<div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col(i)}"></i><small>${v?eur(v):"–"}</small></div>`; }).join("")}</div></div>`).join("")||empty("No spending recorded.");
 }
 $("a-m").addEventListener("change",loadAccounts); $("a-k").addEventListener("change",loadAccounts); $("a-c").addEventListener("change",loadAccounts);
+
+/* ---------- printing ---------- */
+$("g-print").addEventListener("click",()=>{ const y=$("g-yr").value, b=D.gb;
+  SPFPrint.giving({family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
+    dues:b&&(b.n||b.subP||b.tithe)?{subP:b.subP,subDue:b.subDue,fundP:b.fundP,fundDue:b.fundDue,fundVol:b.fundVol,tithe:b.tithe,short:b.short,thru:thruLabel(b)}:null,
+    rows:D.mine.filter(t=>t.d.startsWith(y)).slice().sort((a,c)=>a.d.localeCompare(c.d))}); });
+$("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate||"2025-09-01").slice(0,4), cy=new Date().getFullYear(), ys=[];
+  for(let y=cy;y>=+start;y--) ys.push(String(y));
+  $("pr-y").innerHTML=ys.map(y=>`<option>${y}</option>`).join(""); prMonths();
+  const rel=S.release; $("pr-note").textContent=document.body.classList.contains("is-staff")?"Shows names, since you're on the church office team.":rel?`Money out is listed item by item. Money in shows names up to ${new Date(rel).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}, when the treasurer released the accounts; after that only totals by category.`:"Money out is listed item by item. Money in shows totals by category, without names.";
+  $("pr-msg").textContent=""; $("prdlg").showModal(); });
+function prMonths(){ const y=$("pr-y").value; $("pr-m").innerHTML=`<option value="">Whole year</option>`+MON.map((m,i)=>`<option value="${y}-${String(i+1).padStart(2,"0")}">${m}</option>`).join(""); }
+$("pr-y").addEventListener("change",prMonths);
+$("prdlg").addEventListener("click",e=>{ if(e.target.id==="prdlg"||e.target.closest(".fdx")) $("prdlg").close(); });
+$("pr-k").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; $("pr-k").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+$("pr-show").addEventListener("click",async()=>{ const y=$("pr-y").value, m=$("pr-m").value, k=($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"", S=D.set||{};
+  const P=SPFPrint.period(y,m,S.openDate); $("pr-msg").textContent="Getting the figures…"; $("pr-show").disabled=true;
+  const { data:r, error } = await sb.rpc("acct_report",{p_from:P.from,p_to:P.to}); $("pr-show").disabled=false;
+  if(error||!r){ $("pr-msg").textContent="Couldn't get the figures. Please try again."; return; }
+  $("prdlg").close(); const word={"":"Income and spending",in:"Income",out:"Spending"}[k], num=a=>(a||[]).map(x=>({...x,total:+x.total,amt:+x.amt}));
+  const bal=b=>({bank:+b.bank,cash:+b.cash});
+  SPFPrint.report({title:word, period:SPFPrint.period(y,m,r.start).label, by:ME.name||ME.email, layout:"both",
+    open:bal(r.open), close:bal(r.close), incCats:num(r.inc), outCats:num(r.outc),
+    inc:k==="out"?null:(r.named?num(r.gifts):[]), names:!!r.named, out:k==="in"?null:num(r.out),
+    incNote:k==="out"?"":r.named?"":"Money in is shown as totals by category. Names are only shown once the treasurer releases the accounts for this period.",
+    file:`SPF ${word} ${m||y}`}); });
 
 /* ---------- access ---------- */
 const ROLES=[["member","Member"],["committee","Committee"],["pastor","Pastor"],["secretary","Secretary"],["treasurer","Treasurer"],["media","Media (projector only)"]];
@@ -855,7 +887,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="treasurer.js?v=3"></script>
+<script src="print.js?v=1"></script><script src="treasurer.js?v=4"></script>
 <script src="quiz.js?v=3"></script>
 </body>
 </html>
