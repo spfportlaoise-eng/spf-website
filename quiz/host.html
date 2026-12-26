@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quiz projector · Shalom Prayer Fellowship</title>
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="/members/m.css">
+<style>
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#0B4A66,#002F45 55%,#001F2E);color:#fff;display:flex;flex-direction:column;font-size:clamp(16px,1.55vw,26px);overflow:hidden}
+.hb{display:flex;align-items:center;gap:14px;padding:16px 32px;flex:none}.hb img{width:46px;height:46px}.hb .t{font-family:var(--serif);font-weight:700;font-size:1.15em}
+.hb .r{margin-left:auto;display:flex;gap:14px;align-items:center}
+.hb .x{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 5vw 2vh;min-height:0}
+.ctl{flex:none;display:flex;gap:14px;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.25);min-height:76px}
+.ctl .btn{min-height:54px;font-size:18px;padding:0 30px}
+.ctl .hint{opacity:.75;font-size:15px}
+h1,h2{color:#fff}h1{font-size:2.2em}
+.pick{display:grid;gap:16px;max-width:900px;margin:0 auto;width:100%}
+.qc{display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:20px 24px}
+.qc b{display:block;font-size:1.15em}.qc small{opacity:.75}.qc .btn{margin-left:auto;font-size:17px;min-height:52px}
+.live{display:inline-block;background:#C2452D;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-left:8px;vertical-align:middle}
+.lobby{display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center}
+.qrbox{background:#fff;border-radius:20px;padding:18px;width:min(32vw,360px)}.qrbox svg{width:100%;height:auto;display:block}
+.code{font-size:4.2em;font-weight:800;letter-spacing:.12em;color:var(--earth);line-height:1}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;max-height:26vh;overflow:hidden}.names span{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.8em}
+.hq{font-family:var(--serif);font-size:2.1em;font-weight:700;line-height:1.3;margin:0 0 4vh;text-align:center}
+.hopts{display:grid;grid-template-columns:1fr 1fr;gap:2vh 2vw}
+.hopt{display:flex;align-items:center;gap:18px;border-radius:18px;padding:2.2vh 24px;font-size:1.3em;font-weight:700;position:relative;overflow:hidden}
+.hopt b{width:1.8em;height:1.8em;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.hopt .bar{position:absolute;left:0;bottom:0;height:6px;background:rgba(255,255,255,.75)}.hopt .cnt{margin-left:auto;font-size:.85em}
+.h0{background:#2F7A6B}.h1{background:#C2452D}.h2{background:#B9811F}.h3{background:#3F6FB5}
+.hopt.dim{opacity:.3}.hopt.win{box-shadow:0 0 0 5px #fff}
+.hmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:3vh;font-weight:700;opacity:.9}
+.htimer{width:2.8em;height:2.8em;border-radius:50%;background:var(--earth);color:var(--db);display:grid;place-items:center;font-size:1.6em;font-weight:800}.htimer.low{background:#f28b7e;color:#fff}
+.href{text-align:center;margin-top:3vh;font-size:1.15em;opacity:.95}
+.hlb{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.hlb .col{background:rgba(255,255,255,.08);border-radius:18px;padding:2vh 1.5vw}.hlb h3{color:var(--earth);font-size:1em;letter-spacing:.12em;text-transform:uppercase;margin:0 0 1.5vh}
+.pl{display:flex;gap:10px;align-items:center;padding:.5em 0;border-bottom:1px solid rgba(255,255,255,.12)}.pl:last-child{border:0}
+.pl .rk{width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;font-size:.8em;font-weight:800;background:rgba(255,255,255,.15);flex:none}
+.pl .rk.m1{background:#E3A750;color:var(--db)}.pl .rk.m2{background:#cfd8dc;color:var(--db)}.pl .rk.m3{background:#e6c4a3;color:var(--db)}
+.pl .sc{margin-left:auto;font-weight:800}
+.soon{font-size:1.1em;opacity:.85;text-align:center;margin-top:3vh}
+.center{text-align:center}
+.small2{font-size:15px;opacity:.75}
+a{color:#fff}
+</style>
+</head>
+<body>
+<header class="hb"><img src="/assets/emblem.png" alt=""><span class="t" id="t">Bible quiz</span><span class="r" id="r"></span></header>
+<div class="body" id="b"><p class="center">Opening…</p></div>
+<div class="ctl" id="c"></div>
+<script src="/members/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/members/qrcode.js"></script>
+<script>
+const C=window.SPF_CONFIG||{}, sb=supabase.createClient(C.url,C.key);
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AGES=[["kids","Kids"],["youth","Youth"],["adults","Adults"]], L="ABCD", PLAY="https://www.shalomprayerfellowship.ie/quiz/";
+const LB_SECONDS=6;
+const H={id:null,s:null,off:0,view:"pick",board:null,html:"",busy:false,auto:false,lbEnd:0};
+const plRow=(r,i)=>`<div class="pl"><span class="rk ${i<3?"m"+(i+1):""}">${i+1}</span><span>${esc(r.name)}</span><span class="sc">${r.score}</span></div>`;
+const dS=d=>d?new Date(d+"T12:00").toLocaleDateString("en-IE",{weekday:"short",day:"numeric",month:"short"}):"";
+function screen(body,ctl,title,right){ const key=body+"|"+ctl+"|"+title+"|"+right; if(H.html===key) return false;
+  $("b").innerHTML=body; $("c").innerHTML=ctl; $("t").textContent=title||"Bible quiz"; $("r").innerHTML=right||""; H.html=key; return true; }
+async function fullscreen(){ try{ if(!document.fullscreenElement&&document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); }catch(_){} }
+
+async function start(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) return screen(`<div class="center"><h1>Quiz projector</h1><p class="soon">This laptop needs to sign in first.</p><p style="margin-top:3vh"><a class="btn gold" href="/members/">Sign in</a></p></div>`,"");
+  const { data:me } = await sb.rpc("quiz_me");
+  if(!me||!me.run) return screen(`<div class="center"><h1>Not set up for the quiz</h1><p class="soon">This sign-in can't run the quiz. Ask the church office to set it as "Media (projector only)".</p><p style="margin-top:3vh"><button class="btn line" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button></p></div>`,"");
+  H.me=me; pick(); }
+async function pick(){ H.view="pick"; H.id=null; clearInterval(H.poll);
+  const { data } = await sb.rpc("quiz_ready"); const L2=data||[];
+  screen(`<div class="pick"><h1 class="center" style="margin-bottom:2vh">Which quiz?</h1>${L2.map(q=>`<div class="qc"><div><b>${esc(q.title)}${q.status==="live"?'<span class="live">RUNNING</span>':""}</b><small>${esc(q.passage||"")}${q.passage?" · ":""}${dS(q.quiz_date)} · ${q.questions} questions${q.players?` · ${q.players} joined`:""}</small></div><button class="btn gold" data-open="${q.id}">${q.status==="live"?"Carry on":"Put on screen"}</button></div>`).join("")||`<p class="soon">No quiz is ready yet. Pastor uncle writes it in the members area, and it appears here once it has questions.</p>`}</div>`,
+    `<button class="btn line" data-a="refresh">Refresh the list</button>`,"Bible quiz",`<button class="x" data-a="out">Sign out</button>`); }
+async function openQuiz(id){ await fullscreen();
+  let { data, error } = await sb.rpc("quiz_host",{p_quiz:id}); if(error) return alert(error.message);
+  if(data.status==="draft"){ ({ data, error } = await sb.rpc("quiz_go",{p_quiz:id,p_action:"open"})); if(error) return alert(error.message); }
+  H.id=id; H.view="q"; H.html=""; set(data); clearInterval(H.poll); H.poll=setInterval(tick,1000); }
+function set(d){ const changed=!H.s||H.s.n!==d.n||H.s.status!==d.status||H.s.reveal!==d.reveal; H.off=Date.parse(d.now)-Date.now(); H.s=d; if(changed&&H.view!=="board") H.html=""; draw(); }
+async function tick(){ if(!H.id) return; const { data } = await sb.rpc("quiz_host",{p_quiz:H.id}); if(data&&H.id) set(data); }
+async function go(a){ if(H.busy) return; H.busy=true; const { data, error } = await sb.rpc("quiz_go",{p_quiz:H.id,p_action:a}); H.busy=false; if(error){ alert(error.message); return; } H.view="q"; H.html=""; set(data); }
+async function board(){ const { data } = await sb.rpc("quiz_board",{p_quiz:H.id}); H.board=data||[]; }
+const left=()=>{ const s=H.s; if(!s.q||!s.started) return 0; return Math.max(0,Math.ceil(s.q.seconds-(Date.now()+H.off-Date.parse(s.started))/1000)); };
+const cols=B=>`<div class="hlb">${AGES.map(([k,l])=>`<div class="col"><h3>${l}</h3>${B.filter(r=>r.age_group===k).slice(0,5).map(plRow).join("")||'<p style="opacity:.6">No players</p>'}</div>`).join("")}</div>`;
+
+/* the one button: what "Next" does depends on the screen */
+async function next(){ if(H.view==="pick") return; const s=H.s; if(!s) return; await fullscreen();
+  if(s.status==="done") return pick();
+  if(!s.n) return go("next");
+  if(!s.reveal) return go("reveal");
+  if(H.view==="board"){ H.lbEnd=0; return afterBoard(); }
+  await board(); H.view="board"; H.lbEnd=Date.now()+LB_SECONDS*1000; H.html=""; draw(); }
+function afterBoard(){ const s=H.s; H.view="q"; if(s.n>=s.total){ H.board=null; return go("finish"); } return go("next"); }
+
+function draw(){ const s=H.s; if(!s||H.view==="pick") return; const last=s.n>=s.total;
+  const right=s.status==="live"?`<span style="opacity:.8">shalomprayerfellowship.ie/quiz · code</span> <b style="color:var(--earth);font-size:1.3em;letter-spacing:.08em">${esc(s.code)}</b> <button class="x" data-a="close">Close</button>`:`<button class="x" data-a="close">Close</button>`;
+  if(s.status==="done"){ if(!H.board){ board().then(()=>{ H.html=""; draw(); }); return; }
+    return screen(`<h1 class="center" style="margin-bottom:4vh">Well done, everyone!</h1>${cols(H.board)}`,`<button class="btn line" data-a="close">Back to the quiz list</button>`,s.title,""); }
+  if(!s.n){ const fresh=screen(`<div class="lobby"><div class="qrbox" id="qr"></div><div><p style="font-size:1.2em;opacity:.85">Scan the code with your phone camera, or go to<br><b>shalomprayerfellowship.ie/quiz</b> and type</p><div class="code">${esc(s.code)}</div>
+      <p style="margin-top:3vh;font-size:1.2em"><b>${s.players}</b> player${s.players===1?"":"s"} joined${s.passage?` · ${esc(s.passage)}`:""}</p><div class="names">${(s.names||[]).slice(-40).map(n=>`<span>${esc(n)}</span>`).join("")}</div></div></div>`,
+      `<button class="btn gold" data-a="next">Start the quiz</button><span class="hint">or press the clicker</span><button class="x" data-a="restart" style="margin-left:auto">Start over</button>`,s.title,right);
+    if(fresh){ const g=qrcode(0,"M"); g.addData(PLAY+"?c="+s.code); g.make(); $("qr").innerHTML=g.createSvgTag({cellSize:8,margin:0,scalable:true}); } return; }
+  if(H.view==="board"&&H.board){ const n=Math.max(0,Math.ceil((H.lbEnd-Date.now())/1000));
+    if(H.lbEnd&&n<=0){ H.lbEnd=0; afterBoard(); return; }
+    screen(`<h2 class="center" style="font-size:1.8em;margin:0 0 4vh">After question ${s.n} of ${s.total}</h2>${cols(H.board)}<p class="soon" id="lbn"></p>`,
+      `<button class="btn gold" data-a="next">${last?"Show the winners":"Next question"}</button><button class="btn line" data-a="hold">${H.lbEnd?"Wait":"Waiting"}</button>`,s.title,right);
+    $("lbn").textContent=H.lbEnd?`${last?"Winners":"Next question"} in ${n}…`:"Press Next when you're ready."; return; }
+  const q=s.q, t=left(), rev=s.reveal, tot=Math.max(1,s.answered), cnt=s.counts||[0,0,0,0];
+  if(!rev&&s.status==="live"&&(t<=0||(s.players&&s.answered>=s.players))&&!H.auto){ H.auto=true; setTimeout(()=>{ H.auto=false; if(H.s&&!H.s.reveal&&H.id) go("reveal"); },t<=0?1000:700); }
+  screen(`<div class="hmeta"><span>Question ${s.n} of ${s.total}</span><span>${s.answered} of ${s.players} answered</span>${rev?"<span></span>":`<span class="htimer" id="tm"></span>`}</div>
+    <div class="hq">${esc(q.prompt)}</div><div class="hopts">${q.options.map((o,i)=>`<div class="hopt h${i} ${rev?(i===q.answer?"win":"dim"):""}"><b>${L[i]}</b><span>${esc(o)}</span>${rev?`<span class="cnt">${cnt[i]}</span><span class="bar" style="width:${(cnt[i]/tot*100).toFixed(0)}%"></span>`:""}</div>`).join("")}</div>
+    ${rev&&q.ref?`<div class="href">${esc(q.ref)}</div>`:""}`,
+    rev?`<button class="btn gold" data-a="next">Next</button><span class="hint">Talk about the answer, then press Next</span>`:`<span class="hint">Answers close when the time runs out</span><button class="btn line" data-a="next">Show the answer now</button>`,s.title,right);
+  const tm=$("tm"); if(tm){ tm.textContent=t; tm.classList.toggle("low",t<=5); } }
+setInterval(()=>{ if(H.id) draw(); },250);
+
+document.addEventListener("click",async e=>{ const o=e.target.closest("[data-open]"); if(o) return openQuiz(+o.dataset.open);
+  const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
+  if(a==="next") return next();
+  if(a==="hold"){ H.lbEnd=0; H.html=""; return draw(); }
+  if(a==="refresh") return pick();
+  if(a==="close"){ clearInterval(H.poll); H.board=null; try{ document.fullscreenElement&&document.exitFullscreen(); }catch(_){} return pick(); }
+  if(a==="restart"&&confirm("Start over? Everyone who has joined will need to join again.")){ await go("reset"); return openQuiz(H.id); }
+  if(a==="out"){ await sb.auth.signOut(); location.reload(); } });
+// space, enter, arrow keys and presentation clickers all mean "Next"
+document.addEventListener("keydown",e=>{ if(!H.id) return; if([" ","Enter","ArrowRight","ArrowDown","PageDown","."].includes(e.key)||e.code==="Space"){ e.preventDefault(); next(); } });
+start();
+</script>
+</body>
+</html>
