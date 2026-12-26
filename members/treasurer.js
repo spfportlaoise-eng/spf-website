@@ -216,10 +216,15 @@ const KINDS={"":"Income and spending",in:"Income",out:"Spending",move:"Cash move
 function printAsk(){ const F=T.f, n=fRows().length;
   dlg(`<h3>Print a report</h3><p class="small muted" style="margin:-4px 0 12px">${esc(KINDS[F.k])}, ${esc(SPFPrint.period(F.y,F.m,T.data.set.openDate).label)}${prFilters()?" · "+esc(prFilters()):""}. ${n} entr${n===1?"y":"ies"}. Change the filters on the Entries page to print something else.</p>
     <div class="seg" id="pr-lay" style="margin-bottom:12px">${[["both","Totals and every entry"],["cats","Totals by category"],["rows","Every entry"]].map(([v,l],i)=>`<button type="button" data-lay="${v}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
+${F.y&&!F.m&&!F.k&&!prFilters()?`<label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" id="pr-gl" checked style="width:20px;height:20px"> Start with "${esc(F.y)} at a glance" (charts, comparisons with ${+F.y-1})</label>`:""}
     <label style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="pr-sig" style="width:20px;height:20px"> Add lines to sign (treasurer and checked by)</label>
     <button class="btn" id="pr-go">Show the report</button>`); }
 function prFilters(){ const F=T.f, out=[]; if(F.c) out.push("Category: "+F.c); if(F.fam) out.push("Family: "+(T.data.fname[F.fam]||F.fam)); if(F.q.trim()) out.push(`Search: "${F.q.trim()}"`); return out.join(" · "); }
-function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector("#pr-lay [aria-pressed=true]")||{}).dataset.lay||"both";
+/* the dues headline for the year, same sums as the Family dues page */
+function duesSum(y){ const fams=T.data.fams.filter(f=>f.active!==false||famIn(f.id).some(t=>t.d.startsWith(String(y)))); let due=0, paid=0, n=0, ok=0;
+  for(const f of fams){ const b=famDues(f,y); if(!b||!(b.n>0)) continue; n++; if(b.shortNet<=0) ok++; due+=b.subDue+b.fundDue; paid+=b.subP+(b.fundVol?0:b.fundP); }
+  return {n,ok,pc:due?Math.round(paid/due*100):100,paid,due}; }
+async function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector("#pr-lay [aria-pressed=true]")||{}).dataset.lay||"both";
   const rows=fRows().slice().sort((a,b)=>a.d.localeCompare(b.d)), fn=T.data.fname, P=SPFPrint.period(F.y,F.m,S.openDate);
   const R=t=>({d:t.d,who:t.fam?fn[t.fam]||t.fam:"",cat:t.cat,note:t.note,via:t.via,amt:+t.amt});
   const k=F.k==="norc"?"out":F.k, inc=(!k||k==="in")?rows.filter(t=>t.kind==="in").map(R):null, out=(!k||k==="out")?rows.filter(t=>t.kind==="out").map(R):null;
@@ -228,9 +233,13 @@ function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector("#pr-
   if(!k&&!prFilters()){ const start=S.openDate&&S.openDate>P.from?S.openDate:P.from, end=P.to<today?P.to:today;
     const prev=new Date(start+"T12:00:00"); prev.setDate(prev.getDate()-1); open=balances(ymd(prev)); close=balances(end); }
   const title=KINDS[F.k]+(F.y||F.m?"":" report");
+  let gl=""; if($("pr-gl")&&$("pr-gl").checked){ const go=$("pr-go"); go.disabled=true; go.textContent="Getting the figures…";
+    const R=async y=>{ const { data } = await sb.rpc("acct_report",{p_from:y+"-01-01",p_to:y+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
+    const cur=await R(F.y), prev=await R(+F.y-1), d=duesSum(+F.y);
+    if(cur) gl=SPFPrint.glance(cur,prev,F.y,d.n?[["Dues collected",d.pc+"%",`${eur(d.paid)} of ${eur(d.due)}`],["Families up to date",`${d.ok} of ${d.n}`,d.n-d.ok?`${d.n-d.ok} still catching up`:"everyone"]]:[]); }
   $("t-dlg").close();
   SPFPrint.report({title, period:P.label, filters:prFilters(), open, close, inc, out:F.k==="move"?null:out, moves, layout:lay, sign:$("pr-sig")&&$("pr-sig").checked,
-    by:ME&&(ME.name||ME.email), file:`SPF ${title} ${F.m||F.y||"all years"}`.replace(/\s+/g," ")}); }
+    glance:gl, by:ME&&(ME.name||ME.email), file:`SPF ${title} ${F.m||F.y||"all years"}`.replace(/\s+/g," ")}); }
 B().addEventListener("click",e=>{ if(e.target.closest("#tf-print")) printAsk(); });
 document.addEventListener("click",e=>{ const l=e.target.closest("#pr-lay [data-lay]"); if(l){ l.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===l)); }
   if(e.target.closest("#pr-go")) printGo(); });

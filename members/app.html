@@ -419,6 +419,7 @@ dialog img{border-radius:12px;max-height:85vh}
   <h3>Print a report</h3><p class="small muted" style="margin:-4px 0 14px" id="pr-note"></p>
   <div class="form" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><label class="field">Year<select id="pr-y"></select></label><label class="field">Month<select id="pr-m"></select></label></div>
   <div class="seg" id="pr-k" style="margin-bottom:16px"><button type="button" data-k="" aria-pressed="true">In and out</button><button type="button" data-k="in" aria-pressed="false">Money in</button><button type="button" data-k="out" aria-pressed="false">Money out</button></div>
+  <label id="pr-glw" style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="pr-gl" checked style="width:20px;height:20px"> Start with "the year at a glance" (charts)</label>
   <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pr-show">Show the report</button><span class="small muted" id="pr-msg"></span></div>
 </div></dialog>
 <dialog id="cropdlg" class="fdlg" style="width:min(560px,94vw)"><div class="fdin">
@@ -702,8 +703,11 @@ function renderAccTop(){
 $("a-m").addEventListener("change",loadAccounts); $("a-k").addEventListener("change",loadAccounts); $("a-c").addEventListener("change",loadAccounts);
 
 /* ---------- printing ---------- */
-$("g-print").addEventListener("click",()=>{ const y=$("g-yr").value, b=D.gb;
-  SPFPrint.giving({family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
+$("g-print").addEventListener("click",async()=>{ const y=$("g-yr").value, b=D.gb, btn=$("g-print"); btn.disabled=true; btn.textContent="One moment…";
+  const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
+  const cur=await R(y), prev=await R(+y-1); btn.disabled=false; btn.textContent="Print";
+  const rows=D.mine.filter(t=>t.d.startsWith(y));
+  SPFPrint.giving({glance:cur?SPFPrint.famGlance({year:y,rows,prevRows:D.mine.filter(t=>t.d.startsWith(String(+y-1))),cur,prev}):"",family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
     dues:b&&(b.n||b.subP||b.tithe)?{subP:b.subP,subDue:b.subDue,fundP:b.fundP,fundDue:b.fundDue,fundVol:b.fundVol,tithe:b.tithe,short:b.short,thru:thruLabel(b)}:null,
     rows:D.mine.filter(t=>t.d.startsWith(y)).slice().sort((a,c)=>a.d.localeCompare(c.d))}); });
 $("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate||"2025-09-01").slice(0,4), cy=new Date().getFullYear(), ys=[];
@@ -711,17 +715,20 @@ $("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate
   $("pr-y").innerHTML=ys.map(y=>`<option>${y}</option>`).join(""); prMonths();
   const rel=S.release; $("pr-note").textContent=document.body.classList.contains("is-staff")?"Shows names, since you're on the church office team.":rel?`Money out is listed item by item. Money in shows names up to ${new Date(rel).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}, when the treasurer released the accounts; after that only totals by category.`:"Money out is listed item by item. Money in shows totals by category, without names.";
   $("pr-msg").textContent=""; $("prdlg").showModal(); });
-function prMonths(){ const y=$("pr-y").value; $("pr-m").innerHTML=`<option value="">Whole year</option>`+MON.map((m,i)=>`<option value="${y}-${String(i+1).padStart(2,"0")}">${m}</option>`).join(""); }
-$("pr-y").addEventListener("change",prMonths);
+function prMonths(){ const y=$("pr-y").value; $("pr-m").innerHTML=`<option value="">Whole year</option>`+MON.map((m,i)=>`<option value="${y}-${String(i+1).padStart(2,"0")}">${m}</option>`).join(""); prGl(); }
+const prK=()=>($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"";
+function prGl(){ $("pr-glw").hidden=!!($("pr-m").value||prK()); }
+$("pr-y").addEventListener("change",prMonths); $("pr-m").addEventListener("change",prGl);
 $("prdlg").addEventListener("click",e=>{ if(e.target.id==="prdlg"||e.target.closest(".fdx")) $("prdlg").close(); });
-$("pr-k").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; $("pr-k").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+$("pr-k").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; $("pr-k").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); prGl(); });
 $("pr-show").addEventListener("click",async()=>{ const y=$("pr-y").value, m=$("pr-m").value, k=($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"", S=D.set||{};
   const P=SPFPrint.period(y,m,S.openDate); $("pr-msg").textContent="Getting the figures…"; $("pr-show").disabled=true;
   const { data:r, error } = await sb.rpc("acct_report",{p_from:P.from,p_to:P.to}); $("pr-show").disabled=false;
   if(error||!r){ $("pr-msg").textContent="Couldn't get the figures. Please try again."; return; }
+  let gl=""; if(!m&&!k&&$("pr-gl").checked){ const py=+y-1, { data:pv } = await sb.rpc("acct_report",{p_from:py+"-01-01",p_to:py+"-12-31"}); gl=SPFPrint.glance(r,pv&&SPFPrint.monthsIn(pv)?pv:null,y); }
   $("prdlg").close(); const word={"":"Income and spending",in:"Income",out:"Spending"}[k], num=a=>(a||[]).map(x=>({...x,total:+x.total,amt:+x.amt}));
   const bal=b=>({bank:+b.bank,cash:+b.cash});
-  SPFPrint.report({title:word, period:SPFPrint.period(y,m,r.start).label, by:ME.name||ME.email, layout:"both",
+  SPFPrint.report({title:word, period:SPFPrint.period(y,m,r.start).label, by:ME.name||ME.email, layout:"both", glance:gl,
     open:bal(r.open), close:bal(r.close), incCats:num(r.inc), outCats:num(r.outc),
     inc:k==="out"?null:(r.named?num(r.gifts):[]), names:!!r.named, out:k==="in"?null:num(r.out),
     incNote:k==="out"?"":r.named?"":"Money in is shown as totals by category. Names are only shown once the treasurer releases the accounts for this period.",
@@ -887,7 +894,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="print.js?v=1"></script><script src="treasurer.js?v=4"></script>
+<script src="print.js?v=2"></script><script src="treasurer.js?v=5"></script>
 <script src="quiz.js?v=3"></script>
 </body>
 </html>
