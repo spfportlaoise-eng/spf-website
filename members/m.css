@@ -1,0 +1,26 @@
+:root{color-scheme:only light;--db:#002F45;--db2:#0B4A66;--db3:#001F2E;--earth:#E3A750;--earth-d:#A86A12;--ash:#BCD4CC;--ash-l:#EEF4F1;--ash-m:#DCE9E4;--paper:#F7F9F8;--ink:#0D2533;--mute:#4F6670;--line:#D0DED8;--teal:#2F7A6B;--red:#C2452D;
+  --serif:"Lora",Georgia,serif;--sans:"Nunito Sans",system-ui,sans-serif;--r:14px;--sh:0 1px 2px rgba(0,47,69,.06),0 10px 30px rgba(0,47,69,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ash-l);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--db)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;margin:0;color:var(--db)}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{width:min(1100px,92vw);margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;background:var(--db);color:#fff}
+.btn.gold{background:var(--earth);color:var(--db)}
+.btn.line{background:#fff;border-color:var(--line);color:var(--db)}
+.btn.sm{min-height:34px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--sh)}
+.card h3{font-size:21px;margin-bottom:12px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.err{background:#fdeeea;border:1px solid #f0c2b6;color:#8a2c17;border-radius:12px;padding:10px 14px;font-size:14px}
+.ok{background:#e9f6f1;border:1px solid #b9e0d1;color:#165c45;border-radius:12px;padding:10px 14px;font-size:14px}
+.field{display:grid;gap:5px;font-size:14px;font-weight:600}
+.field input,.field textarea,.field select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-weight:400;background:#fff;color:var(--ink);width:100%}
+.field textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--earth);outline-offset:1px}
+[hidden]{display:none!important}
