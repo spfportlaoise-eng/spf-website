@@ -79,6 +79,23 @@ const css=`
 #pres .rows td.c{color:#5c6b68;font-size:20px;width:300px}
 #pres .rows tr.ri td.n{color:#008574}
 #pres .rows tr.tot td{font-weight:700;border-top:2px solid #002F45;border-bottom:0}
+#pres .bf{display:grid;grid-template-columns:1fr 1.15fr;gap:44px;flex:1;align-items:start}
+#pres .bfy{display:grid;gap:12px;margin-top:18px}
+#pres .bfy .r{display:grid;grid-template-columns:230px 1fr;align-items:center;gap:16px;font-size:22px;color:#3c4a47}
+#pres .bfy .bar{height:34px;border-radius:8px;background:#00679A;transform-origin:0 50%;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font-weight:700;font-size:20px;min-width:90px;box-sizing:border-box}
+#pres .bfy .bar.pot{background:repeating-linear-gradient(135deg,#C67000 0 14px,#d98a1f 14px 28px)}
+#pres .bfy .bar.was{background:#A9B4B1;color:#1b1b1b}
+#pres .on .bfy .bar{animation:growx 1s cubic-bezier(.2,.8,.2,1) both}
+#pres .on .bfy .r:nth-child(2) .bar{animation-delay:.2s}#pres .on .bfy .r:nth-child(3) .bar{animation-delay:.4s}#pres .on .bfy .r:nth-child(4) .bar{animation-delay:.6s}
+#pres .bfy small{display:block;font-size:18px;color:#5c6b68}
+#pres .fams{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+#pres .fams i{width:34px;height:34px;border-radius:50%;border:3px solid #008574;box-sizing:border-box;opacity:0}
+#pres .fams i.y{background:#008574}
+#pres .on .fams i{animation:pin .3s ease forwards}
+#pres .ask{background:#002F45;color:#fff;border-radius:22px;padding:20px 30px}
+#pres .ask b{display:block;font:700 56px/1.05 Lora,Georgia,serif;color:#E3A750;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+#pres .ask p{font-size:23px;line-height:1.45;margin:0;color:#dbe8e5}
+#pres .ask small{font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:#9cc0b8}
 @keyframes grow{from{transform:scale(1,0)}to{transform:none}}
 #pres .on .chart rect{animation-name:growx}@keyframes growx{from{transform:scale(0,1)}to{transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -160,6 +177,20 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
     add(`<p class="kick">Comparing fairly with ${py}</p><h2>How we compare</h2><div class="cmp"><div><small>Money in, a month</small><b>${n0(ti/(nc||1))}</b>${w(ci)}</div><div><small>Families who gave</small><b>${n0(fc,"n")}</b><span>${fp} in ${py}</span></div><div><small>Per family, a month</small><b>${n0(pfc)}</b>${w(cf)}</div></div>
       <p class="note">${np<nc?`The books for ${py} only cover ${np} months, so we compare monthly averages. `:""}${more>0&&ci>0?`${more} more families gave this year, so part of the rise comes from having more families, not from each family giving more.`:more?`${Math.abs(more)} ${more>0?"more":"fewer"} families gave this year than in ${py}.`:`The same number of families gave both years.`} Per family, giving was ${whole(pfc)} a month.</p>`); }
   add(`<p class="kick">Where we stand</p><h2>Held at the end of the year: <span style="color:#008574">${n0(held)}</span></h2>${pts.length>1?heldLine(pts):""}<p class="lead" style="font-size:24px">Bank ${whole(cur.close.bank)} and cash ${whole(cur.close.cash)}.${rentMo?` Enough to pay the hall rent for about ${Math.floor(held/rentMo)} months.`:""}</p>`);
+  const bf=extra.bf; if(bf&&bf.total>0){ const Y=bf.years, last=Y[Y.length-1], yr=bf.rate*bf.workers*12, mx=Math.max(yr,...Y.map(v=>v.amt),1);
+    const lbl=v=>v.months<12?`${v.y} <small>(${MONL[+v.from.slice(5,7)-1].slice(0,3)} to ${v.y<+year?"Dec":MONL[new Date().getMonth()].slice(0,3)}, ${v.months} months)</small>`:`${v.y}`;
+    const mo=v=>whole(v.amt/v.months), fy=bf.from?bf.from.slice(0,4):String(+year+1);
+    const per=Y.length>1?`A month on average: ${Y.map(v=>`${mo(v)} in ${v.y}`).join(", ")}.`:"";
+    const famDots=Array.from({length:bf.families},(_,i)=>`<i class="${i<last.fams?"y":""}" style="animation-delay:${(.6+i*.05).toFixed(2)}s"></i>`).join("");
+    addK="in"; add(`<p class="kick">Building our future</p><h2>The church building fund</h2><div class="bf">
+      <div><div class="card" style="opacity:1;transform:none;animation:none;cursor:pointer" data-k="${e(JSON.stringify({kind:"in",cats:["Building fund"],title:"Building fund, "+year}))}">${badge("home")}<div><b>${n0(bf.total)}</b><span>raised since the fund began in ${Y[0].y}<br><small style="font-size:17px;color:#7b8a87">Tap to see every entry</small></span></div></div>
+        <div class="bfy">${Y.map(v=>`<div class="r"><div>${lbl(v)}</div><div><div class="bar" style="width:${Math.max(12,v.amt/Math.max(...Y.map(x=>x.amt))*100).toFixed(1)}%">${whole(v.amt)}</div><small>${v.fams} famil${v.fams===1?"y":"ies"} gave</small></div></div>`).join("")}</div>
+        ${per?`<p class="lead" style="font-size:21px;margin-top:14px">${e(per)}${Y.some(v=>v.ledger)?` <span style="color:#7b8a87">${Y.filter(v=>v.ledger).map(v=>v.y).join(", ")} from the contributions ledger.</span>`:""}</p>`:""}
+        <p class="lead" style="font-size:22px;margin-top:22px"><b style="color:#002F45">${last.fams} of ${bf.families} families</b> gave to it in ${last.y}.</p><div class="fams">${famDots}</div></div>
+      <div><div class="ask"><small>From January ${e(fy)}</small><b>${whole(bf.rate)} a month</b><p>for each working member. With ${bf.workers} working members today, that's</p><b style="font-size:70px">${n0(yr)}</b><p>a year for the building fund, ${yr&&last.amt?`about ${(yr/(last.amt/last.months*12)).toFixed(1)} times what we're giving now`:""}.</p></div>
+        <div class="bfy" style="margin-top:22px">${Y.map(v=>`<div class="r"><div>${v.y}</div><div><div class="bar was" style="width:${Math.max(8,v.amt/mx*100).toFixed(1)}%">${whole(v.amt)}</div></div></div>`).join("")}
+          <div class="r"><div>${e(fy)}, if every working member gives</div><div><div class="bar pot" style="width:${(yr/mx*100).toFixed(1)}%">${whole(yr)}</div></div></div></div>
+        <p class="lead" style="font-size:22px;margin-top:18px">Let's build it together, every family, every month.</p></div></div>`); }
   add(`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="pv">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p><p class="ref">2 Corinthians 9:7 (KJV)</p><p class="lead" style="margin-top:40px">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p></div>`,1);
   D=cur; NAMES=false;
   n=slides.length; stage.innerHTML=slides.join("").replace(/<span class="dots">(<i><\/i>)+<\/span>/g,`<span class="dots">${"<i></i>".repeat(n)}</span>`);

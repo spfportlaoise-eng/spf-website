@@ -241,11 +241,21 @@ async function printGo(){ const F=T.f, S=T.data.set, lay=(document.querySelector
   SPFPrint.report({title, period:P.label, filters:prFilters(), open, close, inc, out:F.k==="move"?null:out, moves, layout:lay, sign:$("pr-sig")&&$("pr-sig").checked,
     glance:gl, by:ME&&(ME.name||ME.email), file:`SPF ${title} ${F.m||F.y||"all years"}`.replace(/\s+/g," ")}); }
 B().addEventListener("click",e=>{ if(e.target.closest("#tf-print")) printAsk(); });
+/* building fund by year, who gave to it, and what next year's rule would raise */
+function buildingFund(y){ const c=cfg(), tx=T.data.tx.filter(t=>t.kind==="in"&&t.cat==="Building fund"&&+t.d.slice(0,4)<=y), S=T.data.set;
+  const man=S.bfYears||{}; /* whole-year figures from the ledger, for years before the books were complete */
+  const years=[...new Set([...tx.map(t=>+t.d.slice(0,4)),...Object.keys(man).map(Number).filter(v=>v<=y)])].sort().map(yr=>{
+    if(man[yr]) return {y:yr,amt:+man[yr].amt||0,fams:+man[yr].fams||0,months:12,from:yr+"-01-01",ledger:true};
+    const L=tx.filter(t=>+t.d.slice(0,4)===yr), first=L.reduce((m,t)=>t.d<m?t.d:m,"9");
+    const start=S.openDate&&S.openDate.startsWith(String(yr))?S.openDate:first, m0=+start.slice(5,7), m1=yr<YEAR?12:+curM.slice(5,7);
+    return {y:yr,amt:r2(L.reduce((a,t)=>a+ +t.amt,0)),fams:new Set(L.filter(t=>t.fam).map(t=>t.fam)).size,months:Math.max(1,m1-m0+1),from:start}; });
+  const fams=T.data.fams.filter(f=>f.active!==false&&["family","single",undefined,null,""].includes(f.type)), workers=fams.reduce((a,f)=>a+workingNow(f),0);
+  return {years,total:r2(years.reduce((a,v)=>a+v.amt,0)),rate:+c.fund||50,from:c.fundFrom||"",workers,families:fams.length}; }
 /* the year as a full-screen slideshow for the projector */
 async function present(btn){ const y=T.f.y||String(YEAR); btn.disabled=true; const was=btn.textContent; btn.textContent="Getting the figures…";
   const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
   try{ const cur=await R(y), prev=await R(+y-1); if(!cur) return alert(`Nothing recorded for ${y} yet.`);
-    const d=duesSum(+y); SPFPresent.open(cur,prev,y,{dues:d.n?d:null}); }
+    const d=duesSum(+y); SPFPresent.open(cur,prev,y,{dues:d.n?d:null,bf:buildingFund(+y)}); }
   catch(err){ fail(err,"get the figures"); } finally{ btn.disabled=false; btn.textContent=was; } }
 B().addEventListener("click",e=>{ const b=e.target.closest("#tf-pres"); if(b) present(b); });
 document.addEventListener("click",e=>{ const l=e.target.closest("#pr-lay [data-lay]"); if(l){ l.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===l)); }
