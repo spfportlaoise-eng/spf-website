@@ -151,8 +151,9 @@ function monthBars(months,series,o={}){ const W=680,H=170,ml=44,mr=6,mt=10,mb=22
   let g=""; for(let v=0; v<=S.top+0.01; v+=S.step){ const y=mt+S.y(v); g+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${v?COL.grid:"#999"}" stroke-width="1"/><text x="${ml-6}" y="${y+3.5}" text-anchor="end" font-size="10" fill="${COL.ink}">${kEu(v)}</text>`; }
   const bw=Math.min(16,(sw-10)/series.length-2);
   months.forEach((m,i)=>{ const cx=ml+sw*i+sw/2, x0=cx-(series.length*bw+(series.length-1)*2)/2;
+    g+=`<g class="dr" data-m="${m.m}"><rect class="hit" x="${ml+sw*i}" y="${mt}" width="${sw}" height="${ih+20}" fill="transparent"/>`;
     series.forEach((s,j)=>{ const v=+m[s.k]||0, h=ih-S.y(v); g+=`<path d="${barTop(x0+j*(bw+2),mt+ih-h,bw,h,3)}" fill="${s.c}"/>`; });
-    g+=`<text x="${cx}" y="${H+mt+15}" text-anchor="middle" font-size="10" fill="${m.dim?"#aaa":COL.ink}">${MONS[+m.m.slice(5,7)-1]}</text>`; });
+    g+=`<text x="${cx}" y="${H+mt+15}" text-anchor="middle" font-size="10" fill="${m.dim?"#aaa":COL.ink}">${MONS[+m.m.slice(5,7)-1]}</text></g>`; });
   return `<svg viewBox="0 0 ${W} ${H+mt+mb}" class="chart" role="img" aria-label="${e(o.label||"")}">${g}</svg>`; }
 /* a single line: total held at the end of each month */
 function heldLine(points){ const W=680,H=130,ml=44,mr=60,mt=12,mb=22, iw=W-ml-mr, n=points.length; if(!n) return "";
@@ -165,12 +166,13 @@ function heldLine(points){ const W=680,H=130,ml=44,mr=60,mt=12,mb=22, iw=W-ml-mr
 /* categories, this year against last year (grey) */
 function catBars(cur,prev,scaleCur,scalePrev){ const m={}; (cur||[]).forEach(c=>{ (m[c.cat]||(m[c.cat]={cat:c.cat,a:0,b:0})).a=(+c.total||0)*scaleCur; });
   (prev||[]).forEach(c=>{ (m[c.cat]||(m[c.cat]={cat:c.cat,a:0,b:0})).b=(+c.total||0)*scalePrev; });
-  let rows=Object.values(m).sort((x,y)=>y.a-x.a||y.b-x.b); if(rows.length>8){ const rest=rows.slice(7); rows=rows.slice(0,7); rows.push({cat:"Everything else",a:rest.reduce((s,r)=>s+r.a,0),b:rest.reduce((s,r)=>s+r.b,0)}); }
+  let rows=Object.values(m).sort((x,y)=>y.a-x.a||y.b-x.b); if(rows.length>8){ const rest=rows.slice(7); rows=rows.slice(0,7); rows.push({cat:"Everything else",cats:rest.map(r=>r.cat),a:rest.reduce((s,r)=>s+r.a,0),b:rest.reduce((s,r)=>s+r.b,0)}); }
   const W=680,lw=190,vw=80,rh=prev?30:22, iw=W-lw-vw, max=Math.max(1,...rows.map(r=>Math.max(r.a,r.b))); let g="";
   rows.forEach((r,i)=>{ const y=i*rh+4, wa=r.a/max*iw, wb=r.b/max*iw;
+    g+=`<g class="dr" data-cat="${e((r.cats||[r.cat]).join("|"))}"><rect class="hit" x="0" y="${y-2}" width="${W}" height="${rh}" fill="transparent"/>`;
     g+=`<text x="${lw-10}" y="${y+10}" text-anchor="end" font-size="11" fill="#1b1b1b">${e(r.cat.length>30?r.cat.slice(0,29)+"…":r.cat)}</text>`;
     g+=`<rect x="${lw}" y="${y+1}" width="${Math.max(wa,r.a?2:0)}" height="11" rx="2" fill="${COL.cur}"/><text x="${lw+wa+6}" y="${y+10}" font-size="10.5" fill="#1b1b1b">${r.a?eu(r.a).replace(/\.\d\d$/,""):"–"}</text>`;
-    if(prev) g+=`<rect x="${lw}" y="${y+15}" width="${Math.max(wb,r.b?2:0)}" height="6" rx="2" fill="${COL.prev}"/><text x="${lw+wb+6}" y="${y+21.5}" font-size="9.5" fill="#777">${r.b?eu(r.b).replace(/\.\d\d$/,""):"–"}</text>`; });
+    if(prev) g+=`<rect x="${lw}" y="${y+15}" width="${Math.max(wb,r.b?2:0)}" height="6" rx="2" fill="${COL.prev}"/><text x="${lw+wb+6}" y="${y+21.5}" font-size="9.5" fill="#777">${r.b?eu(r.b).replace(/\.\d\d$/,""):"–"}</text>`; g+=`</g>`; });
   return `<svg viewBox="0 0 ${W} ${rows.length*rh+8}" class="chart" role="img" aria-label="By category">${g}</svg>`; }
 function yearMonths(r,year){ const start=r&&r.from?r.from.slice(0,7):year+"-01", now=nowM(), by={}; (r.months||[]).forEach(m=>by[m.m]=m);
   return Array.from({length:12},(_,i)=>{ const m=year+"-"+pad2(i+1); return {m,in:by[m]?+by[m].in:0,out:by[m]?+by[m].out:0,dim:m<start||m>now}; }); }

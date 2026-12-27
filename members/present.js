@@ -56,6 +56,29 @@ const css=`
 #pres .ctl{position:fixed;right:16px;top:14px;display:flex;gap:8px;z-index:2;opacity:.15;transition:opacity .2s}
 #pres .ctl:hover{opacity:1}
 #pres .ctl button{min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:600 14px Inter,sans-serif;padding:0 16px;cursor:pointer}
+#pres .on .chart rect.hit{animation:none}
+#pres .dr,#pres [data-k]{cursor:pointer}
+#pres .dr:hover .hit{fill:rgba(0,103,154,.07)}
+#pres [data-k]:hover{box-shadow:0 10px 32px rgba(0,47,69,.18)}
+#pres .tap{font-size:18px;color:#7b8a87;margin:6px 0 0}
+#pres .panel{position:absolute;inset:0;z-index:5;background:rgba(0,20,31,.55);display:none;align-items:flex-end}
+#pres .panel.on{display:flex}
+#pres .sheet{background:#fff;width:100%;height:84%;border-radius:28px 28px 0 0;padding:40px 70px 30px;box-sizing:border-box;display:flex;flex-direction:column;animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+#pres .sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
+#pres .sheet h3{font:700 46px/1.1 Lora,Georgia,serif;color:#002F45;margin:0}
+#pres .sheet header p{font-size:24px;color:#3c4a47;margin:8px 0 0}
+#pres .sheet header .acts{display:flex;gap:10px;flex:none}
+#pres .sheet header button{min-height:52px;border-radius:999px;border:2px solid #002F45;background:#fff;color:#002F45;font:700 20px Inter,sans-serif;padding:0 22px;cursor:pointer}
+#pres .sheet header button.x{background:#002F45;color:#fff}
+#pres .rows{overflow:auto;flex:1;border-top:2px solid #002F45}
+#pres .rows table{width:100%;border-collapse:collapse;font-size:24px;font-variant-numeric:tabular-nums}
+#pres .rows td{padding:12px 10px;border-bottom:1px solid #e2e7e5;vertical-align:top}
+#pres .rows td.n{text-align:right;white-space:nowrap;font-weight:700}
+#pres .rows td.d{white-space:nowrap;color:#5c6b68;width:170px}
+#pres .rows td.c{color:#5c6b68;font-size:20px;width:300px}
+#pres .rows tr.ri td.n{color:#008574}
+#pres .rows tr.tot td{font-weight:700;border-top:2px solid #002F45;border-bottom:0}
 @keyframes grow{from{transform:scale(1,0)}to{transform:none}}
 #pres .on .chart rect{animation-name:growx}@keyframes growx{from{transform:scale(0,1)}to{transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -74,9 +97,18 @@ function ensure(){ if(root) return;
   fit=()=>{ const s=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform=`scale(${s}) translate(-50%,-50%)`; stage.style.transformOrigin="0 0"; stage.style.left="50%"; stage.style.top="50%";
     stage.style.transform=`translate(-50%,-50%) scale(${s})`; stage.style.transformOrigin="50% 50%"; };
   addEventListener("resize",fit);
-  root.addEventListener("click",ev=>{ const b=ev.target.closest("[data-a]"); if(b){ if(b.dataset.a==="x") close(); else fs(); return; }
+  root.addEventListener("click",ev=>{ const b=ev.target.closest("[data-a]");
+    if(b){ const a=b.dataset.a; if(a==="x") close(); else if(a==="fs") fs(); else if(a==="back") undrill(); else if(a==="names"){ NAMES=!NAMES; drill(LAST); } return; }
+    if(drillOpen()){ if(!ev.target.closest(".sheet")) undrill(); return; }
+    const k=ev.target.closest("[data-k]"), dr=ev.target.closest(".dr");
+    if(k){ drill(JSON.parse(k.dataset.k)); return; }
+    if(dr){ const sl=dr.closest(".slide"), kind=sl.dataset.kind||"out";
+      if(dr.dataset.m) drill({m:dr.dataset.m,title:`${MONL2[+dr.dataset.m.slice(5,7)-1]} ${dr.dataset.m.slice(0,4)}`});
+      else { const cats=dr.dataset.cat.split("|"); drill({kind,cats,title:cats.length>1?"Everything else":cats[0]}); } return; }
     go(ev.clientX<innerWidth/3?-1:1); });
   document.addEventListener("keydown",ev=>{ if(!root.classList.contains("on")) return;
+    if(drillOpen()){ if(ev.key==="Escape"){ ev.preventDefault(); ev.stopPropagation(); undrill(); return; }
+      if(["ArrowRight","ArrowLeft","PageDown","PageUp"," ","Enter"].includes(ev.key)) undrill(); else return; }
     if(["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(ev.key)){ ev.preventDefault(); go(1); }
     else if(["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(ev.key)){ ev.preventDefault(); go(-1); }
     else if(ev.key==="Home"){ show(0); } else if(ev.key==="End"){ show(n-1); }
@@ -108,18 +140,19 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
   let run=opened; const pts=live.map(m=>{ run+=m.in-m.out; return {m:m.m,v:run}; });
   const slides=[];
   const foot=dark=>`<div class="foot"><span style="display:flex;gap:14px;align-items:center"><img src="${location.pathname.includes("/members/")?"../":"/"}assets/emblem.png" alt="">Shalom Prayer Fellowship · ${e(year)}</span><span class="dots">${"<i></i>".repeat(99)}</span></div>`;
-  const add=(html,dark)=>slides.push(`<section class="slide${dark?" dk":""}">${html}${foot(dark)}</section>`);
+  let addK=""; const add=(html,dark)=>{ slides.push(`<section class="slide${dark?" dk":""}"${addK?` data-kind="${addK}"`:""}>${html}${foot(dark)}</section>`); addK=""; };
   add(`<div style="margin:auto 0"><p class="kick">Treasurer's report</p><h1 style="font-size:110px">Our ${e(year)}<br>in giving</h1><p class="lead">Shalom Prayer Fellowship Church of God, Portlaoise</p></div>`,1);
   add(`<div style="margin:auto 0"><p class="kick">Together, we gave</p><div class="big">${n0(ti)}</div><p class="lead">${fc} families, our Sunday offerings and friends of the church${nc<12?`, over ${nc} months`:""}. That's about ${whole(ti/(nc||1))} every month.</p></div>`,1);
-  add(`<p class="kick">Money in</p><h2>Where it came from</h2>${P?legend([[COL.cur,year],[COL.prev,py+(np<12?` (${np} months)`:"")]]):""}${catBars(cur.inc,P?prev.inc:null,P&&nc!==np?1/(nc||1):1,P&&nc!==np?1/(np||1):1)}${P&&nc!==np?`<p class="lead" style="font-size:22px">A month on average, so the two years compare fairly.</p>`:""}`);
-  add(`<p class="kick">Money out</p><h2>Where it went</h2>${P?legend([[COL.cur,year],[COL.prev,py+(np<12?` (${np} months)`:"")]]):""}${catBars(cur.outc,P?prev.outc:null,P&&nc!==np?1/(nc||1):1,P&&nc!==np?1/(np||1):1)}`);
-  add(`<p class="kick">Through the year</p><h2>Month by month</h2>${legend([[COL.in,"Money in"],[COL.out,"Money out"]])}${monthBars(ms,[{k:"in",c:COL.in},{k:"out",c:COL.out}],{label:"Money in and out each month"})}`);
+  addK="in"; add(`<p class="kick">Money in</p><h2>Where it came from</h2>${P?legend([[COL.cur,year],[COL.prev,py+(np<12?` (${np} months)`:"")]]):""}${catBars(cur.inc,P?prev.inc:null,P&&nc!==np?1/(nc||1):1,P&&nc!==np?1/(np||1):1)}<p class="tap">${P&&nc!==np?"A month on average, so the two years compare fairly. ":""}Tap a category to see every entry.</p>`);
+  addK="out"; add(`<p class="kick">Money out</p><h2>Where it went</h2>${P?legend([[COL.cur,year],[COL.prev,py+(np<12?` (${np} months)`:"")]]):""}${catBars(cur.outc,P?prev.outc:null,P&&nc!==np?1/(nc||1):1,P&&nc!==np?1/(np||1):1)}<p class="tap">Tap a category to see every entry.</p>`);
+  add(`<p class="kick">Through the year</p><h2>Month by month</h2>${legend([[COL.in,"Money in"],[COL.out,"Money out"]])}${monthBars(ms,[{k:"in",c:COL.in},{k:"out",c:COL.out}],{label:"Money in and out each month"})}<p class="tap">Tap a month to see every entry.</p>`);
   const wins=[];
-  if(rentMonths) wins.push(["home",n0(rentMonths,"n")+` months`,`of hall rent paid, ${whole(rent.t)} in all`]);
-  if(guests.t) wins.push(["mic",n0(guests.t),`to thank the guest ministers and pastors who preached and served`]);
-  if(ss.t) wins.push(["book",n0(ss.t),`for Sunday School: books, gifts, food and the Christmas programme`]);
-  if(gave.t) wins.push(["heart",n0(gave.t),`given to people in need and to the wider church`]);
-  if(wins.length) add(`<p class="kick">What our giving made possible</p><h2>Look what God did through us</h2><div class="grid">${wins.slice(0,4).map(w=>`<div class="card">${badge(w[0])}<div><b>${w[1]}</b><span>${e(w[2])}</span></div></div>`).join("")}</div>`);
+  const catsOf=re=>(cur.outc||[]).filter(c=>re.test(c.cat)).map(c=>c.cat);
+  if(rentMonths) wins.push(["home",n0(rentMonths,"n")+` months`,`of hall rent paid, ${whole(rent.t)} in all`,{kind:"out",cats:catsOf(/^rent$/i),title:"Hall rent"}]);
+  if(guests.t) wins.push(["mic",n0(guests.t),`to thank the guest ministers and pastors who preached and served`,{kind:"out",cats:catsOf(/guest/i),title:"Guest ministers and pastors"}]);
+  if(ss.t) wins.push(["book",n0(ss.t),`for Sunday School: books, gifts, food and the Christmas programme`,{kind:"out",cats:catsOf(/sunday school/i),title:"Sunday School"}]);
+  if(gave.t) wins.push(["heart",n0(gave.t),`given to people in need and to the wider church`,{kind:"out",cats:catsOf(/contribution/i),title:"Given to people in need and the wider church"}]);
+  if(wins.length) add(`<p class="kick">What our giving made possible</p><h2>Look what God did through us</h2><div class="grid">${wins.slice(0,4).map(w=>`<div class="card" data-k="${e(JSON.stringify(w[3]))}">${badge(w[0])}<div><b>${w[1]}</b><span>${e(w[2])}</span></div></div>`).join("")}</div><p class="tap">Tap a card to see every entry.</p>`);
   const d=extra.dues; if(d&&d.n){ const R=190, full=2*Math.PI*R, off=full*(1-Math.min(1,d.pc/100));
     add(`<p class="kick">Faithful in the little things</p><h2>Subscriptions and building fund</h2><div class="two"><div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="${R}" fill="none" stroke="#e2e7e5" stroke-width="26"/><circle class="v" cx="210" cy="210" r="${R}" fill="none" stroke="#008574" stroke-width="26" stroke-linecap="round" stroke-dasharray="${full}" stroke-dashoffset="${full}" data-full="${full}" data-to="${off}"/></svg><div class="val"><div><b>${n0(d.pc,"pct")}</b><small>of dues collected</small></div></div></div>
       <div><div class="card" style="opacity:1;transform:none;animation:none">${badge("users")}<div><b>${d.ok} of ${d.n}</b><span>families up to date</span></div></div><p class="lead" style="margin-top:26px">${d.n-d.ok?`${d.n-d.ok} ${d.n-d.ok===1?"family is":"families are"} still catching up, and that's all right. Every family's giving matters.`:"Every family is up to date. Thank you!"}</p></div></div>`); }
@@ -128,7 +161,30 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
       <p class="note">${np<nc?`The books for ${py} only cover ${np} months, so we compare monthly averages. `:""}${more>0&&ci>0?`${more} more families gave this year, so part of the rise comes from having more families, not from each family giving more.`:more?`${Math.abs(more)} ${more>0?"more":"fewer"} families gave this year than in ${py}.`:`The same number of families gave both years.`} Per family, giving was ${whole(pfc)} a month.</p>`); }
   add(`<p class="kick">Where we stand</p><h2>Held at the end of the year: <span style="color:#008574">${n0(held)}</span></h2>${pts.length>1?heldLine(pts):""}<p class="lead" style="font-size:24px">Bank ${whole(cur.close.bank)} and cash ${whole(cur.close.cash)}.${rentMo?` Enough to pay the hall rent for about ${Math.floor(held/rentMo)} months.`:""}</p>`);
   add(`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="pv">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p><p class="ref">2 Corinthians 9:7 (KJV)</p><p class="lead" style="margin-top:40px">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p></div>`,1);
+  D=cur; NAMES=false;
   n=slides.length; stage.innerHTML=slides.join("").replace(/<span class="dots">(<i><\/i>)+<\/span>/g,`<span class="dots">${"<i></i>".repeat(n)}</span>`);
+  stage.insertAdjacentHTML("beforeend",`<div class="panel"></div>`);
   root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
+/* ---------- tap a card, bar or month to see every entry behind it ---------- */
+let D=null, NAMES=false, LAST=null;
+const MONL2=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const dd=d=>`${+d.slice(8,10)} ${MONL2[+d.slice(5,7)-1].slice(0,3)}`;
+const SUPPORT=/^support for/i;
+function rowsFor(q){ const out=(D.out||[]).map(r=>({...r,k:"out"})), gin=(D.gifts||[]).map(r=>({...r,k:"in"}));
+  if(q.m) return [...gin,...out].filter(r=>String(r.d).startsWith(q.m));
+  const cats=q.cats; return (q.kind==="in"?gin:out).filter(r=>cats.includes(r.cat||"Other")); }
+function label(r){ if(r.k==="out"){ if(!NAMES&&SUPPORT.test(r.note||"")) return "Support for someone in need"; return r.note||r.cat||""; }
+  if(!r.who) return r.cat==="Sunday offering"?"Sunday offering":(r.note&&NAMES?r.note:r.cat||"Gift");
+  return NAMES?r.who:"A family"; }
+function drill(q){ LAST=q; const R=rowsFor(q).sort((a,b)=>String(a.d).localeCompare(String(b.d))), tin=R.filter(r=>r.k==="in").reduce((a,r)=>a+(+r.amt||0),0), tout=R.filter(r=>r.k==="out").reduce((a,r)=>a+(+r.amt||0),0);
+  const anyNames=R.some(r=>(r.k==="in"&&r.who)||(r.k==="out"&&SUPPORT.test(r.note||"")));
+  const tot=q.m?`Money in ${whole2(tin)} · money out ${whole2(tout)}`:`${R.length} entr${R.length===1?"y":"ies"} · ${whole2(q.kind==="in"?tin:tout)}`;
+  const P=root.querySelector(".panel");
+  P.innerHTML=`<div class="sheet" role="dialog" aria-label="${e(q.title)}"><header><div><h3>${e(q.title)}</h3><p>${tot}</p></div><div class="acts">${anyNames?`<button type="button" data-a="names">${NAMES?"Hide names":"Show names"}</button>`:""}<button type="button" class="x" data-a="back">Back (Esc)</button></div></header>
+    <div class="rows"><table>${R.map(r=>`<tr class="r${r.k==="in"?"i":"o"}"><td class="d">${dd(String(r.d))}</td><td>${e(label(r))}</td><td class="c">${e(r.k==="in"&&q.m?"In · "+(r.cat||""):r.k==="out"&&q.m?"Out · "+(r.cat||""):r.cat&&q.cats&&q.cats.length>1?r.cat:"")}${r.via?` · ${r.via==="bank"?"Bank":"Cash"}`:""}</td><td class="n">${r.k==="out"&&q.m?"−":""}${whole2(r.amt)}</td></tr>`).join("")||`<tr><td>Nothing recorded.</td></tr>`}</table></div></div>`;
+  P.classList.add("on"); }
+const whole2=v=>"€"+(Math.round((+v||0)*100)/100).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
+function undrill(){ const P=root&&root.querySelector(".panel"); if(P) P.classList.remove("on"); }
+const drillOpen=()=>root&&root.querySelector(".panel.on");
 window.SPFPresent={open,fs,close};
 })();
