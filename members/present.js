@@ -110,6 +110,23 @@ const css=`
 #pres .race b{display:block;font:700 60px/1.1 Lora,Georgia,serif;color:#002F45;margin:10px 0 6px}
 #pres .race span{font-size:21px;color:#3c4a47;line-height:1.4}
 #pres .race .hi{background:#002F45}#pres .race .hi small{color:#9cc0b8}#pres .race .hi b{color:#E3A750}#pres .race .hi span{color:#dbe8e5}
+#pres .lev{display:grid;grid-template-columns:1fr 1fr;gap:48px;flex:1;align-items:start;margin-top:6px}
+#pres .lev label{display:block;font-size:24px;color:#3c4a47;margin:0 0 6px}
+#pres .lev .val{font:700 64px/1 Lora,Georgia,serif;color:#002F45;margin:0 0 14px;font-variant-numeric:tabular-nums}
+#pres .lev input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;border-radius:9px;background:#e2e7e5;outline:none;margin:6px 0 34px;cursor:pointer}
+#pres .lev input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;background:#008574;border:6px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#pres .lev input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#008574;border:6px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#pres .lev input[type=range]:focus-visible{box-shadow:0 0 0 4px rgba(0,133,116,.35)}
+#pres .presets{display:flex;flex-wrap:wrap;gap:10px}
+#pres .presets button{min-height:48px;border-radius:999px;border:2px solid #002F45;background:#fff;color:#002F45;font:700 18px Inter,sans-serif;padding:0 18px;cursor:pointer}
+#pres .presets button.on{background:#002F45;color:#fff}
+#pres .res{background:#002F45;color:#fff;border-radius:26px;padding:30px 36px}
+#pres .res small{font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:#9cc0b8}
+#pres .res .when{font:700 96px/1.05 Lora,Georgia,serif;color:#E3A750;margin:8px 0 6px;transition:color .3s}
+#pres .res p{font-size:24px;line-height:1.45;color:#dbe8e5;margin:0}
+#pres .tline{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.18);margin:40px 0 52px}
+#pres .tline .tdot{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#E3A750;border:5px solid #002F45;box-shadow:0 0 0 3px #E3A750;transition:left .45s cubic-bezier(.2,.8,.2,1)}
+#pres .tline span{position:absolute;top:calc(100% + 10px);font-size:18px;color:#9cc0b8}
 @keyframes grow{from{transform:scale(1,0)}to{transform:none}}
 #pres .on .chart rect{animation-name:growx}@keyframes growx{from{transform:scale(0,1)}to{transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -128,9 +145,10 @@ function ensure(){ if(root) return;
   fit=()=>{ const s=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform=`scale(${s}) translate(-50%,-50%)`; stage.style.transformOrigin="0 0"; stage.style.left="50%"; stage.style.top="50%";
     stage.style.transform=`translate(-50%,-50%) scale(${s})`; stage.style.transformOrigin="50% 50%"; };
   addEventListener("resize",fit);
-  root.addEventListener("click",ev=>{ const b=ev.target.closest("[data-a]");
+  root.addEventListener("click",ev=>{ const b=ev.target.closest(".lev")?null:ev.target.closest("[data-a]");
     if(b){ const a=b.dataset.a; if(a==="x") close(); else if(a==="fs") fs(); else if(a==="back") undrill(); else if(a==="names"){ NAMES=!NAMES; drill(LAST); } return; }
     if(drillOpen()){ if(!ev.target.closest(".sheet")) undrill(); return; }
+    if(ev.target.closest(".lev")){ const pb=ev.target.closest(".presets button"); if(pb){ root.querySelector("#lv-p").value=pb.dataset.pp; root.querySelector("#lv-a").value=pb.dataset.pa; levers(); } return; }
     const k=ev.target.closest("[data-k]"), dr=ev.target.closest(".dr");
     if(k){ drill(JSON.parse(k.dataset.k)); return; }
     if(dr){ const sl=dr.closest(".slide"), kind=sl.dataset.kind||"out";
@@ -138,6 +156,7 @@ function ensure(){ if(root) return;
       else { const cats=dr.dataset.cat.split("|"); drill({kind,cats,title:cats.length>1?"Everything else":cats[0]}); } return; }
     go(ev.clientX<innerWidth/3?-1:1); });
   document.addEventListener("keydown",ev=>{ if(!root.classList.contains("on")) return;
+    if(ev.target&&ev.target.type==="range"&&["ArrowRight","ArrowLeft","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(ev.key)) return;
     if(drillOpen()){ if(ev.key==="Escape"){ ev.preventDefault(); ev.stopPropagation(); undrill(); return; }
       if(["ArrowRight","ArrowLeft","PageDown","PageUp"," ","Enter"].includes(ev.key)) undrill(); else return; }
     if(["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(ev.key)){ ev.preventDefault(); go(1); }
@@ -214,12 +233,36 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
       <div class="race"><div><small>At today's pace<br>(${whole(pace)} a year)</small><b>${when(pace)}</b><span>is when we'd reach the deposit</span></div>
         <div class="hi"><small>With ${whole(bf.rate)} a month from every working member (${whole(rule)} a year)</small><b>${when(rule)}</b><span>is when we'd reach the deposit</span></div>
         <div><small>To reach the deposit<br>by December ${by}</small><b>${whole(need)}</b><span>a month together${bf.workers?`, about ${whole(need/bf.workers)} for each working member`:""}</span></div></div>
-      <p class="lead" style="font-size:26px;margin-top:34px">Every family, every month, brings our own doors a little closer.</p>`); }
+      <p class="lead" style="font-size:26px;margin-top:34px">Every family, every month, brings our own doors a little closer.</p>`);
+    /* the two levers, live: how many give, and how much a month */
+    const maxP=Math.max(bf.families,bf.workers,10)+10; const todayA=Math.max(5,Math.round(last.amt/last.months/Math.max(1,last.fams)/5)*5);
+    add(`<p class="kick">Build the deposit together</p><h2>Two levers: how many give, and how much</h2><div class="lev" data-left="${left}" data-y0="${+year+1}">
+      <div><label for="lv-p">People giving every month</label><div class="val" id="lv-pv"></div><input type="range" id="lv-p" min="0" max="${maxP}" step="1" value="${last.fams}">
+        <label for="lv-a">Amount each, a month</label><div class="val" id="lv-av"></div><input type="range" id="lv-a" min="5" max="300" step="5" value="${todayA}">
+        <div class="presets">
+          <button type="button" data-pp="${last.fams}" data-pa="${todayA}">Today: ${last.fams} families at about €${todayA}</button>
+          <button type="button" data-pp="${bf.families}" data-pa="50">All ${bf.families} families at €50</button>
+          ${bf.workers?`<button type="button" data-pp="${bf.workers}" data-pa="50">${bf.workers} working members at €50</button>`:""}
+          <button type="button" data-pp="${bf.families}" data-pa="100">All ${bf.families} families at €100</button></div></div>
+      <div class="res"><small>We'd reach the ${whole(dep)} deposit in</small><div class="when" id="lv-when"></div><p id="lv-txt"></p>
+        <div class="tline"><div class="tdot" id="lv-dot"></div><span style="left:0">${+year+1}</span><span style="right:0" id="lv-end"></span></div>
+        <p style="font-size:20px;color:#9cc0b8">Counting from January ${+year+1}, on top of the ${whole(raised)} raised so far.</p></div></div>`); }
   add(`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="pv">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p><p class="ref">2 Corinthians 9:7 (KJV)</p><p class="lead" style="margin-top:40px">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p></div>`,1);
   D=cur; NAMES=false;
   n=slides.length; stage.innerHTML=slides.join("").replace(/<span class="dots">(<i><\/i>)+<\/span>/g,`<span class="dots">${"<i></i>".repeat(n)}</span>`);
   stage.insertAdjacentHTML("beforeend",`<div class="panel"></div>`);
+  stage.querySelectorAll(".lev input").forEach(i=>i.addEventListener("input",levers)); levers();
   root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
+/* ---------- the two levers ---------- */
+const MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function levers(){ const L=root&&root.querySelector(".lev"); if(!L) return; const p=+L.querySelector("#lv-p").value, a=+L.querySelector("#lv-a").value, left=+L.dataset.left, y0=+L.dataset.y0, span=35;
+  const mo=p*a, months=mo>0?Math.ceil(left/mo):Infinity, Y=months===Infinity?null:y0+Math.floor((months-1)/12), M=months===Infinity?null:(months-1)%12;
+  L.querySelector("#lv-pv").textContent=p+(p===1?" person":" people"); L.querySelector("#lv-av").textContent="€"+a;
+  L.querySelector("#lv-when").textContent=Y?`${MONF[M]} ${Y}`:"Never";
+  L.querySelector("#lv-when").style.color=Y&&Y<=y0+3?"#7fe0c8":"#E3A750";
+  L.querySelector("#lv-txt").textContent=mo>0?`That's €${(mo).toLocaleString("en-IE")} a month, €${(mo*12).toLocaleString("en-IE")} a year${Y?`, about ${months<24?months+" months":Math.round(months/12)+" years"} from now`:""}.`:"Nobody giving means no deposit.";
+  const pos=Y?Math.min(100,((months/12)/span)*100):100; L.querySelector("#lv-dot").style.left=pos+"%"; L.querySelector("#lv-end").textContent=(y0+span)+"+";
+  L.querySelectorAll(".presets button").forEach(b=>b.classList.toggle("on",+b.dataset.pp===p&&+b.dataset.pa===a)); }
 /* ---------- tap a card, bar or month to see every entry behind it ---------- */
 let D=null, NAMES=false, LAST=null;
 const MONL2=["January","February","March","April","May","June","July","August","September","October","November","December"];
