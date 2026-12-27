@@ -6,7 +6,7 @@ const T = { view:"entries", kind:"in", edit:null, pay:null, y:null };
 const IN_CATS=["Sunday offering","Family contribution","Subscription","Building fund","Tithe","Arrears","Donation","Passed on","Other income"];
 const OUT_CATS=["Rent","Guest ministers & pastors","Sunday School & VBS","Events & farewells","Equipment & maintenance","Printing & stationery","Website","Contributions to other bodies","Supplies & consumables","Insurance","Bank charges","Fines & penalties","Cash expenses (not itemised)"];
 const TYPES={family:"Member family",single:"Here alone",exmember:"Ex-member",wellwisher:"Well-wisher"};
-const VIEWS=[["entries","Entries"],["dues","Family dues"],["bills","Bills"],["bank","Bank check"],["questions","Questions"],["settings","Settings"],["varghese","Varghese uncle"]];
+const VIEWS=[["entries","Entries"],["dues","Family dues"],["contrib","Contributions"],["bills","Bills"],["bank","Bank check"],["questions","Questions"],["settings","Settings"],["varghese","Varghese uncle"]];
 const canW=()=>ME&&ME.role==="treasurer";
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=ymd(new Date()), curM=today.slice(0,7), YEAR=+today.slice(0,4);
@@ -131,7 +131,7 @@ function render(){
   const last=T.data.cks[0];
   $("t-lead").textContent=(canW()?"Add entries, mark bills paid and keep the books straight.":"You can see everything here. Only the treasurer can change it.")+
     (last?` Last bank check ${dS(last.d)}.`:"")+(nr&&canW()?` ${nr} payment${nr===1?"":"s"} this year without a receipt.`:"");
-  ({entries:vEntries,dues:vDues,bills:vBills,bank:vBank,questions:vQuestions,settings:vSettings,varghese:vVarghese})[T.view]();
+  ({entries:vEntries,dues:vDues,contrib:vContrib,bills:vBills,bank:vBank,questions:vQuestions,settings:vSettings,varghese:vVarghese})[T.view]();
   document.querySelectorAll("#t-body .tw").forEach(e=>e.hidden=!canW());
 }
 $("t-sub").addEventListener("click",e=>{ const b=e.target.closest("[data-tv]"); if(!b) return; T.view=b.dataset.tv; T.edit=null; T.pay=null; render(); });
@@ -335,7 +335,7 @@ function vDues(){
       <td><div class="dbar"><div class="track"><div class="fill ${b.pc<100?"part":""}" style="width:${b.pc}%"></div></div><small>${b.pc}%</small></div><div class="dsub">Subscription ${eur(b.subP)} of ${eur(b.subDue)}<br>Building fund ${b.fundVol?`${eur(b.fundP)} (voluntary this year)`:`${eur(b.fundP)} of ${eur(b.fundDue)}`}</div></td>
       <td class="n">${b.tithe?eur(b.tithe):'<span class="muted">·</span>'}</td><td class="n"><b>${eur(b.given)}</b></td><td>${st}</td></tr>`; };
   B().innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px"><p class="small muted" style="max-width:720px">€${c.sub} subscription${c.subSingle!=null?` (€${c.subSingle} here alone)`:""} plus €${c.fund} per working member${c.fundFrom&&c.fundFrom>c.from?` (required from ${mLabel(c.fundFrom)}, voluntary before)`:""}. Everything a family gives fills their subscription first, then the building fund, and the rest counts as tithe. Arrears for earlier years and donations are kept apart.</p>
-    <select id="td-y" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px">${yrs.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div style="display:flex;gap:8px;align-items:center">${canW()?`<button type="button" class="btn sm" id="d-pres">Present ${y}</button>`:""}<select id="td-y" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px">${yrs.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select></div></div>
   <div class="dues"><div class="stat"><small>Families up to date</small><b>${done.length} of ${list.length}</b><span>${going.length} still catching up</span></div>
     <div class="stat"><small>Dues collected</small><b>${pc}%</b><span>${eur(Tt.paid)} of ${eur(due)}</span></div>
     <div class="stat ${Tt.shortNet>0?"bad":"good"}"><small>Still to come</small><b>${eur(Tt.shortNet)}</b><span>across ${going.length} famil${going.length===1?"y":"ies"}</span></div>
@@ -355,6 +355,76 @@ B().addEventListener("click",async e=>{ const w=e.target.closest("[data-waive]")
   const { error } = await sb.rpc("set_waiver",{fam,yr:y,amt,why}); if(error) return fail(error,"save that waiver"); await changed(); });
 
 /* ===== bills ===== */
+/* ---------- Contributions: every family, year by year, on one sheet ---------- */
+/* a family's giving in a year (not money passed on for someone else); whole-year ledger figures where the books are incomplete */
+function famYear(id,y){ const L=((T.data.set.famYears||{})[y]||{}); if(L.fams) return {amt:+L.fams[id]||0,ledger:true};
+  return {amt:r2(famIn(id).filter(t=>t.d.startsWith(String(y))&&t.cat!=="Passed on").reduce((a,t)=>a+ +t.amt,0)),ledger:false}; }
+function contribData(){ const FY=T.data.set.famYears||{}, ys=new Set([YEAR,...Object.keys(FY).map(Number)]);
+  T.data.tx.forEach(t=>{ if(t.kind==="in"&&t.fam) ys.add(+t.d.slice(0,4)); });
+  const years=[...ys].filter(y=>y<=YEAR).sort();
+  const rows=T.data.fams.map(f=>({f,v:years.map(y=>famYear(f.id,y))})).filter(r=>r.f.active!==false||r.v.some(x=>x.amt>0));
+  const cur=rows.filter(r=>["family","single",undefined,null,""].includes(r.f.type)&&r.f.active!==false), rest=rows.filter(r=>!cur.includes(r));
+  const unk=years.map(y=>+((FY[y]||{}).unknown)||0);
+  return {years,cur,rest,unk,ledgerYears:years.filter(y=>FY[y]&&FY[y].fams)}; }
+/* one year: each family's total, families who gave */
+function contribTable(D,forPrint,y){ const i=D.years.indexOf(y), eu=v=>v?eur(v):(forPrint?"–":`<span class="muted">–</span>`), L=D.ledgerYears.includes(y);
+  const pick=list=>list.filter(r=>r.v[i].amt>0||(r.f.active!==false&&["family","single",undefined,null,""].includes(r.f.type)));
+  const cur=pick(D.cur), rest=D.rest.filter(r=>r.v[i].amt>0), unk=D.unk[i]||0, all=[...cur,...rest];
+  const row=r=>`<tr><td>${forPrint?esc(r.f.name):`<a href="#" data-cf="${esc(r.f.id)}" style="color:inherit">${esc(r.f.name)}</a>`}${r.f.type&&!["family","single"].includes(r.f.type)||r.f.active===false?` <span class="small muted">${esc(TYPES[r.f.type]||"")}</span>`:""}</td><td class="n">${eu(r.v[i].amt)}</td></tr>`;
+  const total=all.reduce((a,r)=>a+r.v[i].amt,0)+unk;
+  return `<table><thead><tr><th>Family</th><th class="n">Given in ${y}${L?"*":""}</th></tr></thead><tbody>
+    ${cur.map(row).join("")}
+    ${rest.length?`<tr class="grp"><td colspan="2">Former members and well-wishers</td></tr>`+rest.map(row).join(""):""}
+    ${unk?`<tr><td><i>Not linked to a family</i></td><td class="n">${eu(unk)}</td></tr>`:""}
+    <tr class="tot"><td><b>Total</b></td><td class="n"><b>${eur(total)}</b></td></tr>
+    <tr><td class="small muted">Families who gave</td><td class="n small muted">${all.filter(r=>r.v[i].amt>0).length}</td></tr></tbody></table>`; }
+function vContrib(){ const D=contribData(), y=D.years.includes(+T.cy)?+T.cy:(D.years.includes(YEAR)?YEAR:D.years[D.years.length-1]);
+  const note=D.ledgerYears.includes(y)?`* Whole-year totals from the ${y} contributions ledger, because the books here start on ${dS(T.data.set.openDate||y+"-09-01")}.`:"";
+  $("t-body").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+    <div class="seg" id="cy" style="margin:0">${D.years.slice().reverse().map(v=>`<button type="button" data-cy="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn line sm" id="c-print">Print ${y}</button>${canW()?`<button type="button" class="btn sm" id="c-pres">Present ${y}</button>`:""}</div></div>
+  <p class="small muted" style="margin:0 0 12px">What each family gave in ${y}, not counting money passed on for someone else. Tap a family to see their entries.</p>
+  <div class="card" style="overflow-x:auto">${contribTable(D,false,y)}</div>${note?`<p class="small muted">${esc(note)}</p>`:""}`; }
+B().addEventListener("click",e=>{ const c=e.target.closest("#cy [data-cy]"); if(c){ T.cy=+c.dataset.cy; vContrib(); return; }
+  const f=e.target.closest("[data-cf]"); if(f){ e.preventDefault(); const y=String(T.cy||YEAR); T.f=Object.assign(T.f||{y:String(YEAR),m:"",k:"",c:"",fam:"",q:""},{fam:f.dataset.cf,y:T.data.tx.some(t=>t.fam===f.dataset.cf&&t.d.startsWith(y))?y:"",m:"",k:"",c:"",q:""}); T.view="entries"; render(); return; }
+  if(e.target.closest("#c-print")){ const D=contribData(), y=D.years.includes(+T.cy)?+T.cy:(D.years.includes(YEAR)?YEAR:D.years[D.years.length-1]);
+    const note=D.ledgerYears.includes(y)?`* Whole-year totals from the ${y} contributions ledger, because the books start on ${dS(T.data.set.openDate||y+"-09-01")}.`:"";
+    SPFPrint.sheet(`Contributions by family, ${y}`,`What each family gave in ${y}`,contribTable(D,true,y)+(note?`<p class="note">${esc(note)}</p>`:""),ME&&(ME.name||ME.email),`SPF contributions by family ${y}`); } });
+/* ---------- presenting Contributions and Family dues (treasurer only) ---------- */
+function presentAsk(kind){ if(!canW()) return;
+  dlg(`<h3>Present on the projector</h3><p class="small muted" style="margin:-4px 0 16px">Without names shows the totals and how giving is spread, so no family can be picked out. With names adds the full family list.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-pk="${kind}" data-pn="0">Present without names</button><button class="btn line" data-pk="${kind}" data-pn="1">Present with family names</button></div>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-pk]"); if(!b) return; $("t-dlg").close(); const names=b.dataset.pn==="1";
+  if(b.dataset.pk==="contrib") presentContrib(names); else presentDues(names); });
+B().addEventListener("click",e=>{ if(e.target.closest("#c-pres")) presentAsk("contrib"); if(e.target.closest("#d-pres")) presentAsk("dues"); });
+const chunk=(a,k)=>{ const o=[]; for(let i=0;i<a.length;i+=k) o.push(a.slice(i,i+k)); return o; };
+function presentContrib(names){ const P=SPFPresent, D=contribData(), y=D.years.includes(+T.cy)?+T.cy:(D.years.includes(YEAR)?YEAR:D.years[D.years.length-1]), i=D.years.indexOf(y);
+  const rows=[...D.cur,...D.rest].map(r=>({f:r.f,amt:r.v[i].amt})), gave=rows.filter(r=>r.amt>0), member=D.cur.filter(r=>r.f.active!==false);
+  const unk=D.unk[i]||0, total=gave.reduce((a,r)=>a+r.amt,0)+unk, avg=gave.length?(total-unk)/gave.length:0, L=D.ledgerYears.includes(y);
+  const p=i>0?D.years[i-1]:null, pg=p?[...D.cur,...D.rest].filter(r=>r.v[i-1].amt>0):[], pt=p?pg.reduce((a,r)=>a+r.v[i-1].amt,0)+(D.unk[i-1]||0):0;
+  const B=[[0,0,"Did not give"],[0.01,500,"Up to €500"],[500.01,1000,"€500 to €1,000"],[1000.01,2000,"€1,000 to €2,000"],[2000.01,3000,"€2,000 to €3,000"],[3000.01,1e9,"Over €3,000"]];
+  const bc=B.map(([a,b,l])=>({l,n:(a===0?member.filter(r=>!(r.v[i].amt>0)).length:gave.filter(r=>r.amt>=a&&r.amt<=b).length),z:a===0})), mx=Math.max(1,...bc.map(x=>x.n));
+  const slides=[{dark:true,html:`<div style="margin:auto 0"><p class="kick">Treasurer's report</p><h1 style="font-size:100px">What our families<br>gave in ${y}</h1><p class="lead">Contributions to Shalom Prayer Fellowship${L?", from the "+y+" contributions ledger":""}.</p></div>`},
+    {html:`<p class="kick">${y} at a glance</p><h2>Together, our families gave ${P.n0(total)}</h2>
+      <div class="cmp"><div><small>Families who gave</small><b>${P.n0(member.filter(r=>r.v[i].amt>0).length,"n")} of ${member.length}</b><span>member families${(fr=>fr?`, plus ${fr} friend${fr===1?"":"s"} of the church`:"")(D.rest.filter(r=>r.v[i].amt>0).length)}</span></div><div><small>Average per family</small><b>${P.n0(avg)}</b><span>about ${P.whole(avg/12)} a month</span></div>
+        <div><small>${p?`In ${p}`:"Each month"}</small><b>${p?P.n0(pt):P.n0(total/12)}</b><span>${p?`from ${pg.length} families`:"on average"}</span></div></div>
+      <div class="bands">${bc.map(x=>`<div class="r"><div>${x.l}</div><div><div class="bar${x.z?" z":""}" style="width:${Math.max(10,x.n/mx*100).toFixed(1)}%">${x.n} famil${x.n===1?"y":"ies"}</div></div></div>`).join("")}</div>`}];
+  if(names){ const list=rows.filter(r=>r.amt>0||r.f.active!==false&&D.cur.includes(D.cur.find(c=>c.f===r.f)));
+    chunk(list,20).forEach((part,k,all)=>slides.push({html:`<p class="kick">Family by family${all.length>1?` · ${k+1} of ${all.length}`:""}</p><h2>Contributions in ${y}</h2><div class="flist">${part.map(r=>`<div class="fr"><span>${P.esc(r.f.name)}</span>${r.amt>0?`<b>${P.whole(r.amt)}</b>`:`<b class="mu">–</b>`}</div>`).join("")}</div>`})); }
+  slides.push({dark:true,html:`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="pv">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p><p class="ref">2 Corinthians 9:7 (KJV)</p></div>`});
+  P.deck(String(y),slides); }
+function presentDues(names){ const P=SPFPresent, y=T.y||YEAR, fams=T.data.fams.filter(f=>f.active!==false||famIn(f.id).some(t=>t.d.startsWith(String(y)))), list=[];
+  for(const f of fams){ const b=famDues(f,y); if(b&&b.n>0){ b.due=r2(b.subDue+b.fundDue); b.paid=r2(b.subP+(b.fundVol?0:b.fundP)); list.push([f,b]); } }
+  const due=list.reduce((a,[,b])=>a+b.due,0), paid=list.reduce((a,[,b])=>a+b.paid,0), pc=due?Math.round(paid/due*100):100, ok=list.filter(([,b])=>b.shortNet<=0), go=list.filter(([,b])=>b.shortNet>0), left=go.reduce((a,[,b])=>a+b.shortNet,0);
+  const R=190, full=2*Math.PI*R, off=full*(1-Math.min(1,pc/100)), c=cfg();
+  const slides=[{dark:true,html:`<div style="margin:auto 0"><p class="kick">Treasurer's report</p><h1 style="font-size:100px">Family dues<br>${y}</h1><p class="lead">€${c.sub} subscription a year per family, plus the building fund for each working member.</p></div>`},
+    {html:`<p class="kick">Faithful in the little things</p><h2>Dues for ${y}</h2><div class="two"><div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="${R}" fill="none" stroke="#e2e7e5" stroke-width="26"/><circle class="v" cx="210" cy="210" r="${R}" fill="none" stroke="#008574" stroke-width="26" stroke-linecap="round" stroke-dasharray="${full}" stroke-dashoffset="${full}" data-full="${full}" data-to="${off}"/></svg><div class="val"><div><b>${P.n0(pc,"pct")}</b><small>of dues collected</small></div></div></div>
+      <div style="display:grid;gap:22px"><div class="card" style="opacity:1;transform:none;animation:none">${P.badge("users")}<div><b>${ok.length} of ${list.length}</b><span>families up to date</span></div></div>
+        <div class="card" style="opacity:1;transform:none;animation:none">${P.badge("check")}<div><b>${P.whole(paid)}</b><span>collected of ${P.whole(due)} due</span></div></div>
+        ${go.length?`<p class="lead" style="font-size:24px">${P.whole(left)} still to come from ${go.length} famil${go.length===1?"y":"ies"}. Every family's giving matters.</p>`:`<p class="lead" style="font-size:24px">Every family is up to date. Thank you!</p>`}</div></div>`}];
+  if(names){ const all=[...ok,...go]; chunk(all,20).forEach((part,k,ch)=>slides.push({html:`<p class="kick">Family by family${ch.length>1?` · ${k+1} of ${ch.length}`:""}</p><h2>Dues for ${y}</h2><div class="flist">${part.map(([f,b])=>`<div class="fr"><span>${P.esc(f.name)}</span>${b.shortNet>0?`<span class="st go">${P.whole(b.shortNet)} to go</span>`:`<span class="st ok">Up to date</span>`}</div>`).join("")}</div>`})); }
+  slides.push({dark:true,html:`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="lead" style="font-size:40px;line-height:1.4;color:#fff">Thank you to every family for your faithful giving this year.</p></div>`});
+  P.deck(String(y),slides); }
 function vBills(){
   B().innerHTML=`<div class="card"><p class="small muted" style="margin-bottom:6px">Each box is one period. Green is paid, amber is due within two weeks, red is overdue. Hall rent is paid at the start of the month after.</p>
   ${T.data.bills.map(b=>{ const ps=billShown(b), open=ps.filter(p=>billState(b,p)!=="paid");

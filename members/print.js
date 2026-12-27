@@ -40,6 +40,7 @@ const css=`
 .sheet .n{text-align:right;white-space:nowrap}
 .sheet .nw{white-space:nowrap}
 .sheet tr.tot td{font-weight:700;border-top:1.5px solid #333;border-bottom:0}
+.sheet tr.grp td{font-weight:700;color:#555;background:#f3f6f5;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .sheet .note{color:#555;font-size:11px;margin:8px 0 0}
 .sheet .sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
 .sheet .sig div{border-top:1px solid #333;padding-top:4px;font-size:11px;color:#444}
@@ -237,5 +238,7 @@ function famGlance(o){ const y=o.year, cur=o.cur||{inc:[],outc:[]}, prev=o.prev,
   h+=`<div class="pverse">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”<small>2 Corinthians 9:7 (KJV)</small></div><p class="note" style="text-align:center">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p>`;
   return h; }
 
-window.SPFPrint={report,giving,period,show,close,glance,famGlance,monthsIn,charts:{rentMonthly,monthBars,heldLine,catBars,yearMonths,legend,tot,change,chWord,COL,eu,MONL}};
+/* any table as a printable sheet */
+function sheet(title,sub,html,by,file){ show(head(title,sub)+html+foot(by),file); }
+window.SPFPrint={sheet,report,giving,period,show,close,glance,famGlance,monthsIn,charts:{rentMonthly,monthBars,heldLine,catBars,yearMonths,legend,tot,change,chWord,COL,eu,MONL}};
 })();

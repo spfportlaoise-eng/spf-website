@@ -311,7 +311,7 @@ dialog img{border-radius:12px;max-height:85vh}
     </form></div></details></div>
     </div>
     <div class="stack">
-      <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref" id="v-ref"></div></div>
+      <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref"><span id="v-ref"></span> · <span id="v-ver">KJV</span></div><blockquote id="v-ml" lang="ml" hidden style="font-size:17px;line-height:1.6;margin-top:16px"></blockquote><div class="ref" id="v-mlr" hidden><span id="v-mlref"></span> · <span id="v-mlver"></span></div><div class="ref" style="margin-top:10px"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener" style="color:inherit">Read on Bible.com</a></div><p id="v-cr" class="small" hidden style="opacity:.7;margin:8px 0 0"></p></div>
       <a class="card promise" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener"><span class="pk">A promise for you</span><b>Open your promise card</b><span class="small">Slide to reveal a promise from the Bible, just for you today.</span><span class="pgo">Open →</span></a>
       <div class="card"><h3>Birthdays and anniversaries</h3><p class="small muted" style="margin:-6px 0 4px">Next 14 days</p><div id="bdays"></div></div>
     </div>
@@ -449,6 +449,18 @@ const fdate=t=>{ const d=new Date(t); return `${DAY[d.getDay()].slice(0,3)} ${d.
 const empty=t=>`<p class="small muted">${t}</p>`;
 let ME=null, D={};
 
+/* verse of the day from bible.com (YouVersion), English and Malayalam together, through our Supabase function.
+   If it can't be reached: English from our own list, and no Malayalam (we never type scripture in from elsewhere). */
+const VOTD_URL="https://poplbglqrwwziwmuwwbx.supabase.co/functions/v1/votd";
+async function getVotd(lang){ try{ const r=await fetch(VOTD_URL+(lang==="ml"?"?lang=ml":"")); if(r.ok){ const j=await r.json(); if(j&&j.text) return j; } }catch(e){} return null; }
+async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getVotd("ml")]);
+  if(!en){ const d=new Date(), day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5), f=VERSES[day%VERSES.length];
+    en={text:f[1],reference:f[0],version:"KJV",link:"https://www.bible.com/verse-of-the-day",copyright:""}; ml=null; }
+  if(ml&&en.passage_id&&ml.passage_id!==en.passage_id) ml=null;
+  els.text.textContent="\u201C"+en.text+"\u201D"; els.ref.textContent=en.reference.toUpperCase(); els.ver.textContent=en.version; els.link.href=en.link;
+  els.ml.hidden=els.mlr.hidden=!ml;
+  if(ml){ els.ml.textContent="\u201C"+ml.text+"\u201D"; els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
+  const cr=[en.copyright,ml&&ml.copyright].filter(Boolean); els.cr.textContent=cr.join(" "); els.cr.hidden=!cr.length; }
 const VERSES=[["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Proverbs 3:5-6","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."],["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["1 Thessalonians 5:16-18","Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you."],["Numbers 6:24-25","The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee."],["Lamentations 3:22-23","It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."]];
 
 async function start(){
@@ -474,8 +486,7 @@ async function start(){
   const now=new Date(), h=now.getHours();
   $("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+first:"");
   $("today").textContent=`${DAY[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
-  const day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/864e5), v=VERSES[day%VERSES.length];
-  $("v-text").textContent="\u201C"+v[1]+"\u201D"; $("v-ref").textContent=v[0].toUpperCase()+" · KJV";
+  showVerse({text:$("v-text"),ref:$("v-ref"),ver:$("v-ver"),link:$("v-link"),cr:$("v-cr"),ml:$("v-ml"),mlr:$("v-mlr"),mlref:$("v-mlref"),mlver:$("v-mlver")});
   await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge()]);
 }
 
@@ -907,7 +918,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="print.js?v=8"></script><script src="present.js?v=6"></script><script src="treasurer.js?v=12"></script>
+<script src="print.js?v=9"></script><script src="present.js?v=7"></script><script src="treasurer.js?v=17"></script>
 <script src="quiz.js?v=3"></script>
 </body>
 </html>

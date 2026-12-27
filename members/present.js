@@ -127,6 +127,17 @@ const css=`
 #pres .tline{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.18);margin:40px 0 52px}
 #pres .tline .tdot{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#E3A750;border:5px solid #002F45;box-shadow:0 0 0 3px #E3A750;transition:left .45s cubic-bezier(.2,.8,.2,1)}
 #pres .tline span{position:absolute;top:calc(100% + 10px);font-size:18px;color:#9cc0b8}
+#pres .flist{columns:2;column-gap:64px;margin-top:6px}
+#pres .fr{display:flex;justify-content:space-between;gap:18px;align-items:baseline;border-bottom:1px solid #dfe6e4;padding:11px 0;break-inside:avoid;font-size:25px;color:#1b1b1b}
+#pres .fr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#pres .fr .mu{color:#9aa6a3}
+#pres .fr .st{font-size:19px;font-weight:700;border-radius:999px;padding:4px 14px;white-space:nowrap}
+#pres .fr .ok{background:#e6f3f0;color:#007a69}#pres .fr .go{background:#fbeee0;color:#9a5a00}
+#pres .bands{display:grid;gap:14px;margin-top:26px}
+#pres .bands .r{display:grid;grid-template-columns:260px 1fr;align-items:center;gap:18px;font-size:24px;color:#3c4a47}
+#pres .bands .bar{height:40px;border-radius:10px;background:#00679A;color:#fff;font-weight:700;font-size:21px;display:flex;align-items:center;padding:0 14px;min-width:120px;box-sizing:border-box;transform-origin:0 50%}
+#pres .bands .bar.z{background:#A9B4B1;color:#1b1b1b}
+#pres .on .bands .bar{animation:growx 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scale(1,0)}to{transform:none}}
 #pres .on .chart rect{animation-name:growx}@keyframes growx{from{transform:scale(0,1)}to{transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -253,6 +264,11 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
   stage.insertAdjacentHTML("beforeend",`<div class="panel"></div>`);
   stage.querySelectorAll(".lev input").forEach(i=>i.addEventListener("input",levers)); levers();
   root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
+/* ---------- any set of slides (used by the treasurer's Contributions and Family dues pages) ---------- */
+function deck(year,list){ ensure(); D=null; NAMES=false;
+  const foot=`<div class="foot"><span style="display:flex;gap:14px;align-items:center"><img src="${location.pathname.includes("/members/")?"../":"/"}assets/emblem.png" alt="">Shalom Prayer Fellowship · ${e(year)}</span><span class="dots">${"<i></i>".repeat(list.length)}</span></div>`;
+  n=list.length; stage.innerHTML=list.map(sl=>`<section class="slide${sl.dark?" dk":""}">${sl.html}${foot}</section>`).join("")+`<div class="panel"></div>`;
+  root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
 /* ---------- the two levers ---------- */
 const MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function levers(){ const L=root&&root.querySelector(".lev"); if(!L) return; const p=+L.querySelector("#lv-p").value, a=+L.querySelector("#lv-a").value, left=+L.dataset.left, y0=+L.dataset.y0, span=35;
@@ -284,5 +300,5 @@ function drill(q){ LAST=q; const R=rowsFor(q).sort((a,b)=>String(a.d).localeComp
 const whole2=v=>"€"+(Math.round((+v||0)*100)/100).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 function undrill(){ const P=root&&root.querySelector(".panel"); if(P) P.classList.remove("on"); }
 const drillOpen=()=>root&&root.querySelector(".panel.on");
-window.SPFPresent={open,fs,close};
+window.SPFPresent={open,deck,fs,close,n0:(v,f)=>`<span data-n="${+v||0}" data-f="${f||"eur"}">0</span>`,whole,badge,esc:e};
 })();
