@@ -82,7 +82,7 @@ function close(){ box.classList.remove("on"); document.documentElement.style.ove
 function show(inner,fileTitle){ ensure(); box.querySelector(".sheet").innerHTML=inner; box.classList.add("on"); box.scrollTop=0;
   document.documentElement.style.overflow="hidden"; prevTitle=prevTitle||document.title; if(fileTitle) document.title=fileTitle; }
 function head(title,sub){ return `<div class="ph"><img src="${location.pathname.includes("/members/")?"../":"/"}assets/emblem.png" alt=""><div><p>${CHURCH}</p><h1>${e(title)}</h1>${sub?`<p>${e(sub)}</p>`:""}</div></div>`; }
-function foot(by){ return `<div class="pf"><span>Printed ${today()}${by?" by "+e(by):""}</span><span>shalomprayerfellowship.ie</span></div>`; }
+function foot(by){ return `<div class="pf"><span>Printed ${today()}${by?" by "+e(by):""}</span><span>Shalom Prayer Fellowship CLG · CRO no. 764941 · shalomprayerfellowship.ie</span></div>`; }
 const catTable=(list,word)=>{ const tot=list.reduce((a,c)=>a+(+c.total||0),0);
   return `<table><thead><tr><th>Category</th><th class="n">Entries</th><th class="n">${word}</th></tr></thead><tbody>${list.map(c=>`<tr><td>${e(c.cat)}</td><td class="n">${c.n}</td><td class="n">${eu(c.total)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="n">${list.reduce((a,c)=>a+c.n,0)}</td><td class="n">${eu(tot)}</td></tr></tbody></table>`; };
 const group=rows=>{ const m={}; rows.forEach(r=>{ const k=r.cat||"Other"; (m[k]||(m[k]={cat:k,n:0,total:0})); m[k].n++; m[k].total+=+r.amt||0; }); return Object.values(m).sort((a,b)=>b.total-a.total); };

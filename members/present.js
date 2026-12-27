@@ -96,6 +96,20 @@ const css=`
 #pres .ask b{display:block;font:700 56px/1.05 Lora,Georgia,serif;color:#E3A750;margin:6px 0 8px;font-variant-numeric:tabular-nums}
 #pres .ask p{font-size:23px;line-height:1.45;margin:0;color:#dbe8e5}
 #pres .ask small{font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:#9cc0b8}
+#pres .goal{position:relative;height:64px;border-radius:32px;background:#e2e7e5;margin:70px 0 64px}
+#pres .goal .fill{position:absolute;left:0;top:0;bottom:0;border-radius:32px;background:linear-gradient(90deg,#008574,#00a08c);transform-origin:0 50%;min-width:64px}
+#pres .on .goal .fill{animation:growx 1.6s cubic-bezier(.2,.8,.2,1) both}
+#pres .goal .mk{position:absolute;top:-12px;bottom:-12px;width:4px;background:#C67000;border-radius:2px}
+#pres .goal .mk span{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 22px Inter,sans-serif;color:#C67000}
+#pres .goal .end{position:absolute;right:0;top:calc(100% + 12px);font:700 22px Inter,sans-serif;color:#002F45}
+#pres .goal .now{position:absolute;left:0;top:calc(100% + 12px);font:700 22px Inter,sans-serif;color:#008574;white-space:nowrap}
+#pres .race{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#pres .race div{background:#fff;border-radius:22px;padding:24px 28px;box-shadow:0 8px 26px rgba(0,47,69,.08);opacity:0;transform:translateY(24px)}
+#pres .on .race div{animation:pin .6s ease forwards}#pres .on .race div:nth-child(2){animation-delay:.3s}#pres .on .race div:nth-child(3){animation-delay:.6s}
+#pres .race small{display:block;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#5c6b68;line-height:1.35}
+#pres .race b{display:block;font:700 60px/1.1 Lora,Georgia,serif;color:#002F45;margin:10px 0 6px}
+#pres .race span{font-size:21px;color:#3c4a47;line-height:1.4}
+#pres .race .hi{background:#002F45}#pres .race .hi small{color:#9cc0b8}#pres .race .hi b{color:#E3A750}#pres .race .hi span{color:#dbe8e5}
 @keyframes grow{from{transform:scale(1,0)}to{transform:none}}
 #pres .on .chart rect{animation-name:growx}@keyframes growx{from{transform:scale(0,1)}to{transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -191,6 +205,16 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
         <div class="bfy" style="margin-top:22px">${Y.map(v=>`<div class="r"><div>${v.y}</div><div><div class="bar was" style="width:${Math.max(8,v.amt/mx*100).toFixed(1)}%">${whole(v.amt)}</div></div></div>`).join("")}
           <div class="r"><div>${e(fy)}, if every working member gives</div><div><div class="bar pot" style="width:${(yr/mx*100).toFixed(1)}%">${whole(yr)}</div></div></div></div>
         <p class="lead" style="font-size:22px;margin-top:18px">Let's build it together, every family, every month.</p></div></div>`); }
+  const G=bf&&bf.goal; if(G&&+G.total>0&&bf.total>0){ const tot=+G.total, dep=+G.deposit||0, raised=bf.total, left=Math.max(0,dep-raised), last=bf.years[bf.years.length-1];
+    const pace=last.amt/last.months*12, rule=bf.rate*bf.workers*12, by=+year+3, months=(by-+year)*12, need=left/months;
+    const when=r=>r>0?String(+year+Math.ceil(left/r)):"–", pct=v=>(v/tot*100);
+    add(`<p class="kick">The goal</p><h2>${whole(tot)} for our own church building</h2>
+      <p class="lead" style="font-size:26px">First milestone: a <b style="color:#C67000">${whole(dep)} deposit</b>. We've raised <b style="color:#008574">${n0(raised)}</b> so far, ${(raised/dep*100).toFixed(0)}% of the deposit.</p>
+      <div class="goal"><div class="fill" style="width:${Math.max(4,pct(raised)).toFixed(2)}%"></div>${dep?`<div class="mk" style="left:${pct(dep).toFixed(2)}%"><span>Deposit ${whole(dep)}</span></div>`:""}<div class="now">${whole(raised)}</div><div class="end">${whole(tot)}</div></div>
+      <div class="race"><div><small>At today's pace<br>(${whole(pace)} a year)</small><b>${when(pace)}</b><span>is when we'd reach the deposit</span></div>
+        <div class="hi"><small>With ${whole(bf.rate)} a month from every working member (${whole(rule)} a year)</small><b>${when(rule)}</b><span>is when we'd reach the deposit</span></div>
+        <div><small>To reach the deposit<br>by December ${by}</small><b>${whole(need)}</b><span>a month together${bf.workers?`, about ${whole(need/bf.workers)} for each working member`:""}</span></div></div>
+      <p class="lead" style="font-size:26px;margin-top:34px">Every family, every month, brings our own doors a little closer.</p>`); }
   add(`<div style="margin:auto 0"><p class="kick">Thank you</p><p class="pv">“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</p><p class="ref">2 Corinthians 9:7 (KJV)</p><p class="lead" style="margin-top:40px">Thank you for your faithful giving to the work of the Lord at Shalom Prayer Fellowship.</p></div>`,1);
   D=cur; NAMES=false;
   n=slides.length; stage.innerHTML=slides.join("").replace(/<span class="dots">(<i><\/i>)+<\/span>/g,`<span class="dots">${"<i></i>".repeat(n)}</span>`);

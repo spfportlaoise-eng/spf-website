@@ -250,7 +250,7 @@ function buildingFund(y){ const c=cfg(), tx=T.data.tx.filter(t=>t.kind==="in"&&t
     const start=S.openDate&&S.openDate.startsWith(String(yr))?S.openDate:first, m0=+start.slice(5,7), m1=yr<YEAR?12:+curM.slice(5,7);
     return {y:yr,amt:r2(L.reduce((a,t)=>a+ +t.amt,0)),fams:new Set(L.filter(t=>t.fam).map(t=>t.fam)).size,months:Math.max(1,m1-m0+1),from:start}; });
   const fams=T.data.fams.filter(f=>f.active!==false&&["family","single",undefined,null,""].includes(f.type)), workers=fams.reduce((a,f)=>a+workingNow(f),0);
-  return {years,total:r2(years.reduce((a,v)=>a+v.amt,0)),rate:+c.fund||50,from:c.fundFrom||"",workers,families:fams.length}; }
+  return {goal:S.bfGoal||null,years,total:r2(years.reduce((a,v)=>a+v.amt,0)),rate:+c.fund||50,from:c.fundFrom||"",workers,families:fams.length}; }
 /* the year as a full-screen slideshow for the projector */
 async function present(btn){ const y=T.f.y||String(YEAR); btn.disabled=true; const was=btn.textContent; btn.textContent="Getting the figures…";
   const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
