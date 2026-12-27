@@ -133,7 +133,7 @@
     <blockquote id="v-ml" lang="ml" hidden style="font-style:normal;font-size:clamp(19px,2.3vw,25px);line-height:1.6;margin-top:26px"></blockquote>
     <div class="ref" id="v-mlr" hidden><span id="v-mlref"></span> <span id="v-mlver" style="font-weight:500;letter-spacing:0;color:var(--mute);font-size:13px"></span></div>
     <div style="margin-top:14px"><a id="v-link" class="ref" style="display:inline" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a></div>
-    <p id="v-cr" hidden style="font-size:12px;opacity:.65;margin:10px auto 0;max-width:640px"></p>
+    <div id="v-cr" hidden style="font-size:13px;opacity:.7;margin:12px auto 0;max-width:640px"></div>
     <div class="promise"><div><span class="eyebrow">A promise for you</span><h3>Pick a promise card</h3><p>Draw a promise from the Bible to carry with you this week.</p></div><a class="btn gold" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener">Open a promise card</a></div>
   </div>
 </section>
@@ -219,7 +219,11 @@ async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getV
   els.text.textContent="\u201C"+en.text+"\u201D"; els.ref.textContent=en.reference.toUpperCase(); els.ver.textContent=en.version; els.link.href=en.link;
   els.ml.hidden=els.mlr.hidden=!ml;
   if(ml){ els.ml.textContent="\u201C"+ml.text+"\u201D"; els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
-  const cr=[en.copyright,ml&&ml.copyright].filter(Boolean); els.cr.textContent=cr.join(" "); els.cr.hidden=!cr.length; }
+  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length;
+  if(cr.length){ const d=document.createElement("details"), s=document.createElement("summary");
+    s.textContent="Scripture copyright"; s.style.cssText="cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px"; d.append(s);
+    cr.forEach(v=>{ const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:12px;line-height:1.5"; p.textContent=v.copyright; d.append(p); });
+    els.cr.append(d); } }
 { const g=id=>document.getElementById(id); showVerse({text:g("v-text"),ref:g("v-ref"),ver:g("v-ver"),link:g("v-link"),cr:g("v-cr"),ml:g("v-ml"),mlr:g("v-mlr"),mlref:g("v-mlref"),mlver:g("v-mlver")}); }
 document.getElementById("yr").textContent=new Date().getFullYear();
 const m=document.querySelector(".menu"), n=document.getElementById("links");
