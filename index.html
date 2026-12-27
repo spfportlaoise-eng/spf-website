@@ -210,7 +210,7 @@ const VERSES=[
 ["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."]];
 /* verse of the day from bible.com (YouVersion), English and Malayalam together, through our Supabase function.
    If it can't be reached: English from our own list, and no Malayalam (we never type scripture in from elsewhere). */
-const VOTD_URL="https://poplbglqrwwziwmuwwbx.supabase.co/functions/v1/votd";
+const VOTD_URL="https://poplbglqrwwziwmuwwbx.supabase.co/functions/v1/smart-task";
 async function getVotd(lang){ try{ const r=await fetch(VOTD_URL+(lang==="ml"?"?lang=ml":"")); if(r.ok){ const j=await r.json(); if(j&&j.text) return j; } }catch(e){} return null; }
 async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getVotd("ml")]);
   if(!en){ const d=new Date(), day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5), f=VERSES[day%VERSES.length];
