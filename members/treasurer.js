@@ -74,21 +74,25 @@ const B=()=>$("t-body");
 /* ---------- data ---------- */
 async function loadAll(force){
   if(T.data && !force) return T.data;
-  const [tx,fam,set,bills,cks,qs,arc]=await Promise.all([
+  const [tx,fam,set,bills,cks,qs,arc,more]=await Promise.all([
     sb.from("tx").select("*").order("d",{ascending:false}).limit(10000),
     sb.rpc("staff_families"),
     sb.from("settings").select("data").eq("id","main").maybeSingle(),
     sb.from("bills").select("*"),
     sb.from("checks").select("*").order("d",{ascending:false}),
     sb.from("acct_questions").select("*").order("sort"),
-    sb.from("acct_archive").select("*").eq("id","varghese").maybeSingle()]);
+    sb.from("acct_archive").select("*").eq("id","varghese").maybeSingle(),
+    sb.from("settings").select("id,data").in("id",["private","share"])]);
   const err=[tx,fam,set,bills,cks,qs].find(r=>r.error); if(err) throw err.error;
   T.data={ tx:(tx.data||[]).map(t=>({...t,amt:+t.amt})), fams:(fam.data||[]).slice().sort(famSort), set:(set.data&&set.data.data)||{},
     bills:(bills.data||[]).map(b=>({id:b.id,name:b.name,...(b.data||{})})).sort((a,b)=>(a.order??9)-(b.order??9)),
     cks:(cks.data||[]).map(c=>({...c,bank:+c.bank,cash:+c.cash,book_bank:+c.book_bank,book_cash:+c.book_cash})), qs:qs.data||[], arc:arc.data&&arc.data.data };
   T.data.fname=Object.fromEntries(T.data.fams.map(f=>[f.id,f.name]));
+  const M=Object.fromEntries(((more&&more.data)||[]).map(r=>[r.id,r.data||{}]));
+  T.data.priv=M.private||{}; T.data.share=M.share||{};
+  if(!T.synced){ T.synced=true; setTimeout(syncShare,0); }
   return T.data; }
-const changed=async()=>{ D.tx=null; D.mine=null; D.md=undefined; await loadAll(true); render(); };
+const changed=async()=>{ D.tx=null; D.mine=null; D.md=undefined; await loadAll(true); render(); syncShare(); };
 
 /* ---------- maths ---------- */
 const r2=v=>Math.round(v*100)/100;
@@ -188,6 +192,8 @@ function vEntries(){
     <datalist id="t-notes">${[...new Set(tx.map(t=>t.note).filter(Boolean))].slice(0,200).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg" id="tf-y" style="margin:0">${[...yrs,""].map(y=>`<button type="button" data-y="${y}" aria-pressed="${F.y===y}">${y||"All years"}</button>`).join("")}</div>
     <div style="display:flex;gap:8px"><button type="button" class="btn line sm" id="tf-print">Print these entries</button><button type="button" class="btn sm" id="tf-pres">Present ${esc(F.y||String(YEAR))}</button></div></div>
+  ${!canW()?"":(()=>{ const y=F.y||String(YEAR), sh=T.data.share||{}, on=sh.on&&String(sh.year)===y, other=sh.on&&!on;
+    return `<label class="small" style="display:flex;gap:10px;align-items:flex-start;background:${on?"#e6f4ee":"var(--ash-l)"};border-radius:12px;padding:12px 14px;margin:2px 0 6px;cursor:pointer"><input type="checkbox" id="tf-share" ${on?"checked":""} style="width:20px;height:20px;flex:none;margin-top:1px"><span><b>Members can view the ${esc(y)} presentation</b><br><span class="muted">${on?`On. It shows on every member's Home page and keeps up to date as you add entries${sh.at?` (last updated ${esc(new Date(sh.at).toLocaleString("en-IE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))})`:""}. Spending is itemised, money in is shown as totals, and no family's giving is shown.`:other?`The ${esc(sh.year)} presentation is shared at the moment. Ticking this shares ${esc(y)} instead.`:"Puts a View the presentation card on every member's Home page. Spending is itemised, money in is shown as totals, and no family's giving is shown."}</span></span></label>`; })()}
   <div class="filters"><select id="tf-m"><option value="">${F.y?"All of "+F.y:"All months"}</option>${months.filter(m=>!F.y||m.startsWith(F.y)).map(m=>`<option value="${m}" ${F.m===m?"selected":""}>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")}</select>
     <select id="tf-k">${[["","In and out"],["in","Money in"],["out","Money out"],["move","Cash to bank"],["norc","Out, no receipt"]].map(([v,l])=>`<option value="${v}" ${F.k===v?"selected":""}>${l}</option>`).join("")}</select>
     <select id="tf-c"><option value="">All categories</option>${cats.map(c=>`<option ${F.c===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
@@ -258,6 +264,21 @@ async function present(btn){ const y=T.f.y||String(YEAR); btn.disabled=true; con
     const d=duesSum(+y); SPFPresent.open(cur,prev,y,{dues:d.n?d:null,bf:buildingFund(+y)}); }
   catch(err){ fail(err,"get the figures"); } finally{ btn.disabled=false; btn.textContent=was; } }
 B().addEventListener("click",e=>{ const b=e.target.closest("#tf-pres"); if(b) present(b); });
+/* the year presentation for members: no gifts, support anonymised, kept live while sharing is on */
+const SUPP=/^support for/i;
+async function shareData(y){ const R=async yr=>{ const { data, error } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); if(error) throw error; return data&&SPFPrint.monthsIn(data)?data:null; };
+  const clean=r=>r&&({from:r.from,to:r.to,start:r.start,open:r.open,close:r.close,inc:r.inc,outc:r.outc,months:r.months,families:r.families,fam_total:r.fam_total,gifts:[],
+    out:(r.out||[]).map(o=>({d:o.d,cat:o.cat,via:o.via,amt:o.amt,note:SUPP.test(o.note||"")?"Support for someone in need":o.note}))});
+  const cur=await R(y), prev=await R(+y-1); if(!cur) return null; const d=duesSum(+y);
+  return {on:true,year:String(y),at:new Date().toISOString(),cur:clean(cur),prev:clean(prev),dues:d.n?d:null,bf:buildingFund(+y)}; }
+async function saveShare(data){ const { error } = await sb.from("settings").upsert({id:"share",data}); if(error) throw error; T.data.share=data; }
+let syncT=null;
+function syncShare(){ const sh=T.data&&T.data.share; if(!canW()||!sh||!sh.on) return; clearTimeout(syncT);
+  syncT=setTimeout(async()=>{ try{ const d=await shareData(sh.year); if(d) await saveShare(d); }catch(_){} },1500); }
+B().addEventListener("change",async e=>{ const c=e.target.closest("#tf-share"); if(!c) return; const y=T.f.y||String(YEAR); c.disabled=true;
+  try{ if(c.checked){ const d=await shareData(y); if(!d){ c.checked=false; alert(`Nothing recorded for ${y} yet.`); } else await saveShare(d); }
+    else await saveShare({on:false}); render(); }
+  catch(err){ c.checked=!c.checked; fail(err,"change that"); } finally{ c.disabled=false; } });
 document.addEventListener("click",e=>{ const l=e.target.closest("#pr-lay [data-lay]"); if(l){ l.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===l)); }
   if(e.target.closest("#pr-go")) printGo(); });
 /* year view: what came in from last year and what goes on to the next (bank + cash) */
@@ -357,9 +378,9 @@ B().addEventListener("click",async e=>{ const w=e.target.closest("[data-waive]")
 /* ===== bills ===== */
 /* ---------- Contributions: every family, year by year, on one sheet ---------- */
 /* a family's giving in a year (not money passed on for someone else); whole-year ledger figures where the books are incomplete */
-function famYear(id,y){ const L=((T.data.set.famYears||{})[y]||{}); if(L.fams) return {amt:+L.fams[id]||0,ledger:true};
+function famYear(id,y){ const L=((T.data.priv.famYears||T.data.set.famYears||{})[y]||{}); if(L.fams) return {amt:+L.fams[id]||0,ledger:true};
   return {amt:r2(famIn(id).filter(t=>t.d.startsWith(String(y))&&t.cat!=="Passed on").reduce((a,t)=>a+ +t.amt,0)),ledger:false}; }
-function contribData(){ const FY=T.data.set.famYears||{}, ys=new Set([YEAR,...Object.keys(FY).map(Number)]);
+function contribData(){ const FY=T.data.priv.famYears||T.data.set.famYears||{}, ys=new Set([YEAR,...Object.keys(FY).map(Number)]);
   T.data.tx.forEach(t=>{ if(t.kind==="in"&&t.fam) ys.add(+t.d.slice(0,4)); });
   const years=[...ys].filter(y=>y<=YEAR).sort();
   const rows=T.data.fams.map(f=>({f,v:years.map(y=>famYear(f.id,y))})).filter(r=>r.f.active!==false||r.v.some(x=>x.amt>0));

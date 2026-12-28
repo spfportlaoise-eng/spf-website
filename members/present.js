@@ -66,6 +66,7 @@ const css=`
 #pres .sheet{background:#fff;width:100%;height:84%;border-radius:28px 28px 0 0;padding:40px 70px 30px;box-sizing:border-box;display:flex;flex-direction:column;animation:up .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
 #pres .sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
+#pres .mnote{font-size:22px;color:#5c6b68;margin:18px 0 0;line-height:1.5}
 #pres .sheet h3{font:700 46px/1.1 Lora,Georgia,serif;color:#002F45;margin:0}
 #pres .sheet header p{font-size:24px;color:#3c4a47;margin:8px 0 0}
 #pres .sheet header .acts{display:flex;gap:10px;flex:none}
@@ -188,7 +189,7 @@ function show(i){ const S=stage.querySelectorAll(".slide"); S.forEach(s=>s.class
 const n0=(v,f)=>`<span data-n="${+v||0}" data-f="${f||"eur"}">0</span>`;
 
 /* cur, prev: acct_report results; year: "2026"; extra: {dues:{pc,ok,n}} */
-function open(cur,prev,year,extra){ ensure(); extra=extra||{};
+function open(cur,prev,year,extra){ ensure(); extra=extra||{}; MEMBER=!!extra.member;
   const {monthBars,heldLine,catBars,yearMonths,legend,tot,change,COL,MONL}=C();
   if(prev&&!(tot(prev.inc)+tot(prev.outc))) prev=null;
   const nc=SPFPrint.monthsIn(cur), np=prev?SPFPrint.monthsIn(prev):0, P=np>0, py=String(+year-1);
@@ -265,7 +266,7 @@ function open(cur,prev,year,extra){ ensure(); extra=extra||{};
   stage.querySelectorAll(".lev input").forEach(i=>i.addEventListener("input",levers)); levers();
   root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
 /* ---------- any set of slides (used by the treasurer's Contributions and Family dues pages) ---------- */
-function deck(year,list){ ensure(); D=null; NAMES=false;
+function deck(year,list){ ensure(); D=null; NAMES=false; MEMBER=false;
   const foot=`<div class="foot"><span style="display:flex;gap:14px;align-items:center"><img src="${location.pathname.includes("/members/")?"../":"/"}assets/emblem.png" alt="">Shalom Prayer Fellowship · ${e(year)}</span><span class="dots">${"<i></i>".repeat(list.length)}</span></div>`;
   n=list.length; stage.innerHTML=list.map(sl=>`<section class="slide${sl.dark?" dk":""}">${sl.html}${foot}</section>`).join("")+`<div class="panel"></div>`;
   root.classList.add("on"); document.documentElement.style.overflow="hidden"; fit(); show(0); }
@@ -280,7 +281,7 @@ function levers(){ const L=root&&root.querySelector(".lev"); if(!L) return; cons
   const pos=Y?Math.min(100,((months/12)/span)*100):100; L.querySelector("#lv-dot").style.left=pos+"%"; L.querySelector("#lv-end").textContent=(y0+span)+"+";
   L.querySelectorAll(".presets button").forEach(b=>b.classList.toggle("on",+b.dataset.pp===p&&+b.dataset.pa===a)); }
 /* ---------- tap a card, bar or month to see every entry behind it ---------- */
-let D=null, NAMES=false, LAST=null;
+let D=null, NAMES=false, LAST=null, MEMBER=false;
 const MONL2=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const dd=d=>`${+d.slice(8,10)} ${MONL2[+d.slice(5,7)-1].slice(0,3)}`;
 const SUPPORT=/^support for/i;
@@ -290,12 +291,20 @@ function rowsFor(q){ const out=(D.out||[]).map(r=>({...r,k:"out"})), gin=(D.gift
 function label(r){ if(r.k==="out"){ if(!NAMES&&SUPPORT.test(r.note||"")) return "Support for someone in need"; return r.note||r.cat||""; }
   if(!r.who) return r.cat==="Sunday offering"?"Sunday offering":(r.note&&NAMES?r.note:r.cat||"Gift");
   return NAMES?r.who:"A family"; }
-function drill(q){ LAST=q; const R=rowsFor(q).sort((a,b)=>String(a.d).localeCompare(String(b.d))), tin=R.filter(r=>r.k==="in").reduce((a,r)=>a+(+r.amt||0),0), tout=R.filter(r=>r.k==="out").reduce((a,r)=>a+(+r.amt||0),0);
+const PRIV=`<p class="mnote">Money in is shown as totals. What each family gives stays between them and the treasurer.</p>`;
+function drill(q){ LAST=q;
+  if(MEMBER&&q.kind==="in"){ const C2=(D.inc||[]).filter(c=>q.cats.includes(c.cat||"Other")), s=C2.reduce((a,c)=>a+(+c.total||0),0), n=C2.reduce((a,c)=>a+(+c.n||0),0);
+    const P=root.querySelector(".panel");
+    P.innerHTML=`<div class="sheet" role="dialog" aria-label="${e(q.title)}"><header><div><h3>${e(q.title)}</h3><p>${n} entr${n===1?"y":"ies"} · ${whole2(s)}</p></div><div class="acts"><button type="button" class="x" data-a="back">Back (Esc)</button></div></header>
+      <div class="rows">${C2.length>1?`<table>${C2.map(c=>`<tr class="ri"><td>${e(c.cat)}</td><td class="c">${c.n} entr${+c.n===1?"y":"ies"}</td><td class="n">${whole2(c.total)}</td></tr>`).join("")}</table>`:""}${PRIV}</div></div>`;
+    P.classList.add("on"); return; }
+  const R=rowsFor(q).sort((a,b)=>String(a.d).localeCompare(String(b.d))), tin=R.filter(r=>r.k==="in").reduce((a,r)=>a+(+r.amt||0),0), tout=R.filter(r=>r.k==="out").reduce((a,r)=>a+(+r.amt||0),0);
   const anyNames=R.some(r=>(r.k==="in"&&r.who)||(r.k==="out"&&SUPPORT.test(r.note||"")));
-  const tot=q.m?`Money in ${whole2(tin)} · money out ${whole2(tout)}`:`${R.length} entr${R.length===1?"y":"ies"} · ${whole2(q.kind==="in"?tin:tout)}`;
+  const min=MEMBER&&q.m?+(((D.months||[]).find(x=>x.m===q.m)||{}).in||0):tin;
+  const tot=q.m?`Money in ${whole2(min)} · money out ${whole2(tout)}`:`${R.length} entr${R.length===1?"y":"ies"} · ${whole2(q.kind==="in"?tin:tout)}`;
   const P=root.querySelector(".panel");
   P.innerHTML=`<div class="sheet" role="dialog" aria-label="${e(q.title)}"><header><div><h3>${e(q.title)}</h3><p>${tot}</p></div><div class="acts">${anyNames?`<button type="button" data-a="names">${NAMES?"Hide names":"Show names"}</button>`:""}<button type="button" class="x" data-a="back">Back (Esc)</button></div></header>
-    <div class="rows"><table>${R.map(r=>`<tr class="r${r.k==="in"?"i":"o"}"><td class="d">${dd(String(r.d))}</td><td>${e(label(r))}</td><td class="c">${e(r.k==="in"&&q.m?"In · "+(r.cat||""):r.k==="out"&&q.m?"Out · "+(r.cat||""):r.cat&&q.cats&&q.cats.length>1?r.cat:"")}${r.via?` · ${r.via==="bank"?"Bank":"Cash"}`:""}</td><td class="n">${r.k==="out"&&q.m?"−":""}${whole2(r.amt)}</td></tr>`).join("")||`<tr><td>Nothing recorded.</td></tr>`}</table></div></div>`;
+    <div class="rows"><table>${R.map(r=>`<tr class="r${r.k==="in"?"i":"o"}"><td class="d">${dd(String(r.d))}</td><td>${e(label(r))}</td><td class="c">${e(r.k==="in"&&q.m?"In · "+(r.cat||""):r.k==="out"&&q.m?"Out · "+(r.cat||""):r.cat&&q.cats&&q.cats.length>1?r.cat:"")}${r.via?` · ${r.via==="bank"?"Bank":"Cash"}`:""}</td><td class="n">${r.k==="out"&&q.m?"−":""}${whole2(r.amt)}</td></tr>`).join("")||`<tr><td>Nothing recorded.</td></tr>`}</table>${MEMBER&&q.m?PRIV:""}</div></div>`;
   P.classList.add("on"); }
 const whole2=v=>"€"+(Math.round((+v||0)*100)/100).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 function undrill(){ const P=root&&root.querySelector(".panel"); if(P) P.classList.remove("on"); }

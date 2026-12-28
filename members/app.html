@@ -32,6 +32,7 @@ body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:n
 .ob .pin{margin:0}
 .om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
 .om[hidden]{display:none}
+#share-card[hidden]{display:none!important}
 .om button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--db);cursor:pointer;white-space:nowrap}
 .om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
 .om .mob{display:none}
@@ -288,6 +289,9 @@ dialog img{border-radius:12px;max-height:85vh}
 
 <section data-p="home">
   <div class="hello"><div><h1 id="greet"></h1><p id="today"></p></div></div>
+  <div class="card" id="share-card" hidden style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(135deg,#0B4A66,#002F45);color:#fff;border:0;margin-bottom:20px">
+    <div style="min-width:0"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E3A750;font-weight:700;margin:0 0 4px">Church accounts</p><h3 style="color:#fff;margin:0" id="share-t"></h3><p class="small" style="color:#cfe0dc;margin:4px 0 0" id="share-s"></p></div>
+    <button class="btn gold" id="share-go" style="min-height:48px">View the presentation</button></div>
   <div class="g2">
     <div class="stack">
       <div class="card"><h3>Notices</h3><div id="notices"></div>
@@ -491,7 +495,7 @@ async function start(){
   $("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+first:"");
   $("today").textContent=`${DAY[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
   showVerse({text:$("v-text"),ref:$("v-ref"),ver:$("v-ver"),link:$("v-link"),cr:$("v-cr"),ml:$("v-ml"),mlr:$("v-mlr"),mlref:$("v-mlref"),mlver:$("v-mlver")});
-  await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge()]);
+  await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge(),loadShare()]);
 }
 
 
@@ -510,6 +514,13 @@ async function requestFlow(email){
     $("rq-form").hidden=true; $("rq-name").textContent=$("rq-n").value.trim().split(" ")[0]; $("rq-wait").hidden=false; });
 }
 /* ---------- notices ---------- */
+/* the treasurer's year presentation, when he has shared it with members */
+let SHARE=null;
+async function loadShare(){ const { data } = await sb.from("settings").select("data").eq("id","share").maybeSingle(); const d=data&&data.data;
+  SHARE=d&&d.on&&d.cur?d:null; $("share-card").hidden=!SHARE; if(!SHARE) return;
+  $("share-t").textContent=`The ${SHARE.year} accounts, as presented to the general body`;
+  $("share-s").textContent=`Where the money came from and where it went, month by month. Kept up to date by the treasurer${SHARE.at?`, last updated ${new Date(SHARE.at).toLocaleDateString("en-IE",{day:"numeric",month:"long"})}`:""}.`; }
+$("share-go").addEventListener("click",()=>{ if(SHARE) SPFPresent.open(SHARE.cur,SHARE.prev,SHARE.year,{dues:SHARE.dues,bf:SHARE.bf,member:true}); });
 async function loadNotices(){
   const { data } = await sb.from("notices").select("id,title,body,pinned,by_name,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false}).limit(20);
   const staff=document.body.classList.contains("is-staff");
@@ -922,7 +933,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
 start();
 </script>
-<script src="print.js?v=9"></script><script src="present.js?v=7"></script><script src="treasurer.js?v=17"></script>
+<script src="print.js?v=9"></script><script src="present.js?v=8"></script><script src="treasurer.js?v=18"></script>
 <script src="quiz.js?v=4"></script>
 </body>
 </html>
