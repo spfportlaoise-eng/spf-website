@@ -33,6 +33,15 @@ body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:n
 .om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
 .om[hidden]{display:none}
 #share-card[hidden]{display:none!important}
+.bdg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bd{background:var(--ash-l);border-radius:12px;padding:10px 12px;min-width:0}
+.bd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd small{color:var(--mute);font-size:13px}
+.bdd{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--earth-d,#9a6a1f);margin-bottom:2px}
+.bd.now{background:#fbefd9;outline:1.5px solid #f0d49c}
+.bdm summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--db);margin-top:10px;list-style:none}
+.bdm summary::-webkit-details-marker{display:none}.bdm[open] summary{display:none}
+@media(max-width:520px){.bd{padding:8px 10px}.bd b{font-size:14px}}
 .om button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--db);cursor:pointer;white-space:nowrap}
 .om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
 .om .mob{display:none}
@@ -585,7 +594,9 @@ async function loadDays(){
   const { data } = await sb.rpc("upcoming_days"); const t=new Date(); t.setHours(0,0,0,0);
   const list=(data||[]).map(r=>{ const [m,d]=r.md.split("-").map(Number); let x=new Date(t.getFullYear(),m-1,d); if(x<t) x=new Date(t.getFullYear()+1,m-1,d); return {...r,x,off:Math.round((x-t)/864e5)}; })
     .filter(r=>r.off<=14).sort((a,b)=>a.off-b.off);
-  $("bdays").innerHTML=list.map(r=>`<div class="row"><div class="dt" style="background:var(--ash-l);color:var(--db)">${r.x.getDate()}<small style="color:var(--mute)">${MON[r.x.getMonth()].toUpperCase()}</small></div><div class="grow"><b>${esc(r.name)}</b><small>${r.kind==="birthday"?(r.turns?`Turns ${r.turns}`:"Birthday"):"Wedding anniversary"}${r.off===0?" · today":r.off===1?" · tomorrow":""}</small></div></div>`).join("")||empty("None in the next two weeks.");
+  const tile=r=>`<div class="bd${r.off===0?" now":""}"><span class="bdd">${r.off===0?"Today":r.off===1?"Tomorrow":`${r.x.getDate()} ${MON[r.x.getMonth()]}`}</span><b>${esc(r.name)}</b><small>${r.kind==="birthday"?(r.turns?`Turns ${r.turns}`:"Birthday"):"Anniversary"}</small></div>`;
+  const N=matchMedia("(max-width:520px)").matches?4:6, more=list.length-N;
+  $("bdays").innerHTML=list.length?`<div class="bdg">${list.slice(0,N).map(tile).join("")}</div>${more>0?`<details class="bdm"><summary>Show ${more} more</summary><div class="bdg">${list.slice(N).map(tile).join("")}</div></details>`:""}`:`<p class="small muted">None in the next two weeks.</p>`;
 }
 
 /* ---------- directory ---------- */
