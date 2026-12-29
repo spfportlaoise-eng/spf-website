@@ -9,7 +9,9 @@
 <link rel="canonical" href="https://www.shalomprayerfellowship.ie/">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPF">
 <meta property="og:title" content="Shalom Prayer Fellowship Church of God, Portlaoise">
 <meta property="og:description" content="A praying church family in Portlaoise. Sunday School 8:45am, worship 10am. Everyone is welcome.">
 <meta property="og:image" content="https://www.shalomprayerfellowship.ie/assets/share.jpg">
@@ -266,5 +268,6 @@ document.querySelectorAll(".ics").forEach(a=>a.addEventListener("click",e=>{ e.p
   d.querySelector(".lbx").addEventListener("click",()=>d.close());
   d.addEventListener("click",e=>{ if(e.target===d) d.close(); }); })();
 </script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});</script>
 </body>
 </html>

@@ -136,6 +136,7 @@ function render(){
   $("t-lead").textContent=(canW()?"Add entries, mark bills paid and keep the books straight.":"You can see everything here. Only the treasurer can change it.")+
     (last?` Last bank check ${dS(last.d)}.`:"")+(nr&&canW()?` ${nr} payment${nr===1?"":"s"} this year without a receipt.`:"");
   ({entries:vEntries,dues:vDues,contrib:vContrib,bills:vBills,bank:vBank,questions:vQuestions,settings:vSettings,varghese:vVarghese})[T.view]();
+  if(T.view==="settings"&&canW()) pushBox();
   document.querySelectorAll("#t-body .tw").forEach(e=>e.hidden=!canW());
 }
 $("t-sub").addEventListener("click",e=>{ const b=e.target.closest("[data-tv]"); if(!b) return; T.view=b.dataset.tv; T.edit=null; T.pay=null; render(); });
@@ -516,7 +517,7 @@ B().addEventListener("submit",async e=>{ if(e.target.id!=="t-qf") return; e.prev
 
 /* ===== settings ===== */
 function vSettings(){ const c=cfg(), S=T.data.set, w=canW(), dis=w?"":"disabled", rel=S.release;
-  B().innerHTML=`<div class="card" style="margin-bottom:18px"><h3>Showing the accounts to members</h3>
+  B().innerHTML=`${w?`<div class="card" style="margin-bottom:18px" id="pn-card"><h3>Phone notifications</h3><div id="pn-box"><p class="small muted">Loading…</p></div></div>`:""}<div class="card" style="margin-bottom:18px"><h3>Showing the accounts to members</h3>
     <div class="result" style="margin-bottom:12px">${rel?`Members can see every entry and every family's giving up to <b>${dS(rel)}</b>. After that they see totals by category, without names.`:"Nothing is released. Members can't see the Accounts tab or print church reports, only their own family's giving."}</div>
     <form class="tform tw" id="t-rel"><label class="field">Release everything up to<input id="rel-d" type="date" required value="${esc(rel||"")}"></label><div style="display:flex;gap:8px;align-items:end;grid-column:span 3"><button class="btn">Release to members</button>${rel?`<button type="button" class="btn line" id="rel-off">Withdraw release</button>`:""}</div></form></div>
   <div class="card" style="margin-bottom:18px"><h3>Church dues</h3><p class="small muted" style="margin-bottom:12px">These amounts drive Family dues and each family's My giving page. Change them any time and everything recalculates.</p>
@@ -538,6 +539,33 @@ function vSettings(){ const c=cfg(), S=T.data.set, w=canW(), dis=w?"":"disabled"
         <td class="n">${workingNow(f)}</td><td class="n">${f.type==="wellwisher"?'<span class="muted">gives freely</span>':!du?'<span class="muted">no dues</span>':eur(du.S+du.F)}</td>
         <td><input type="checkbox" data-fa="${esc(f.id)}" ${f.active!==false?"checked":""} ${dis} style="width:18px;height:18px"></td></tr>`; }).join("")}</tbody></table>
     <form class="tform tw" id="t-famadd" style="margin-top:14px"><label class="field w2">Add a family or person<input id="fa-name" required placeholder="e.g. Bro Tom & Sis Mary"></label><label class="field">Type<select id="fa-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label><div style="display:flex;align-items:end"><button class="btn">Add</button></div></form></div>`; }
+/* phone notifications: one-time keys, made in this browser. The private key is shown once, for Supabase only. */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+let PN_NEW=null;
+async function pushBox(){ const el=$("pn-box"); if(!el) return;
+  const [{ data:pr },{ data:st }]=await Promise.all([sb.from("settings").select("data").eq("id","push").maybeSingle(),sb.rpc("push_stats")]);
+  const pubk=pr&&pr.data&&pr.data.vapid_public, P=T.data.priv||{}, url=P.push_url||`${(window.SPF_CONFIG||{}).url||""}/functions/v1/push`;
+  el.innerHTML=`${PN_NEW?`<div class="result" style="margin-bottom:12px;background:#fff8ec;border:1.5px solid #E3A750"><b>Copy these three into Supabase now.</b> Go to Edge Functions, then Secrets, and add each one with exactly this name. The private key is only shown this once.
+      ${[["VAPID_PUBLIC",PN_NEW.pub],["VAPID_PRIVATE",PN_NEW.priv],["PUSH_SECRET",PN_NEW.sec]].map(([k,v])=>`<div style="margin-top:10px"><div class="small" style="font-weight:800">${k}</div><div style="display:flex;gap:8px;align-items:center"><code style="flex:1;min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px">${esc(v)}</code><button type="button" class="btn sm line" data-pcopy="${esc(v)}">Copy</button></div></div>`).join("")}
+      <p class="small" style="margin:10px 0 0">When all three are in Supabase, press Done.</p><button type="button" class="btn sm" id="pn-done" style="margin-top:8px">Done, I've copied them</button></div>`:""}
+    <p class="small" style="margin:0 0 10px">${pubk?`Set up. <b>${st?st.people:0}</b> ${st&&st.people===1?"person has":"people have"} turned notifications on, on <b>${st?st.devices:0}</b> phone${st&&st.devices===1?"":"s"}.${st&&st.waiting?` ${st.waiting} waiting to go out.`:""}${st&&st.last_sent?` Last sent ${esc(new Date(st.last_sent).toLocaleString("en-IE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}.`:""}`
+      :"Not set up yet. Create the keys, copy them into Supabase, and members can then turn on notifications in the app."}</p>
+    <form class="tform tw" id="t-pnurl"><label class="field w2" style="grid-column:span 3">Address of the push function in Supabase<input id="pn-url" value="${esc(url)}" required></label><div style="display:flex;align-items:end"><button class="btn sm">Save address</button></div></form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn sm ${pubk?"line":"gold"}" id="pn-make">${pubk?"Make new keys":"Create notification keys"}</button></div>
+    ${pubk?`<p class="small muted" style="margin:8px 0 0">Making new keys switches everyone's notifications off until they turn them on again, so only do it if the old ones were lost or shared.</p>`:""}`; }
+B().addEventListener("click",async e=>{ const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.pcopy){ try{ await navigator.clipboard.writeText(t.dataset.pcopy); t.textContent="Copied"; }catch(_){ prompt("Copy this:",t.dataset.pcopy); } return; }
+  if(t.id==="pn-done"){ PN_NEW=null; return pushBox(); }
+  if(t.id==="pn-make"){ const { data:pr } = await sb.from("settings").select("data").eq("id","push").maybeSingle();
+    if(pr&&pr.data&&pr.data.vapid_public&&!confirm("Make new keys? Everyone will need to turn notifications on again.")) return;
+    try{ const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+      const pub=b64u(await crypto.subtle.exportKey("raw",kp.publicKey)), priv=(await crypto.subtle.exportKey("jwk",kp.privateKey)).d, sec=b64u(crypto.getRandomValues(new Uint8Array(24)));
+      const url=$("pn-url").value.trim()||`${(window.SPF_CONFIG||{}).url||""}/functions/v1/push`;
+      let r=await sb.from("settings").upsert({id:"push",data:{vapid_public:pub,made:new Date().toISOString()}}); if(r.error) throw r.error;
+      const P={...(T.data.priv||{}),push_url:url,push_secret:sec}; r=await sb.from("settings").upsert({id:"private",data:P}); if(r.error) throw r.error; T.data.priv=P;
+      PN_NEW={pub,priv,sec}; pushBox(); }catch(err){ fail(err,"make the keys"); } } });
+B().addEventListener("submit",async e=>{ if(e.target.id!=="t-pnurl") return; e.preventDefault();
+  const P={...(T.data.priv||{}),push_url:$("pn-url").value.trim()}; const { error } = await sb.from("settings").upsert({id:"private",data:P}); if(error) return fail(error,"save the address"); T.data.priv=P; pushBox(); });
 async function saveSet(patch,what){ const data={...T.data.set,...patch}; Object.keys(patch).forEach(k=>{ if(patch[k]===undefined) delete data[k]; });
   const { error } = await sb.from("settings").update({data}).eq("id","main"); if(error) return fail(error,what); await changed(); }
 async function famUpd(id,patch){ const { error } = await sb.from("families").update(patch).eq("id",id); if(error) return fail(error,"save that change"); await changed(); }
