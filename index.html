@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://www.shalomprayerfellowship.ie/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Sans+Malayalam:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/home.css?v=1798622000">
+<link rel="stylesheet" href="assets/home.css?v=1798623000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Church","name":"Shalom Prayer Fellowship Church of God","url":"https://www.shalomprayerfellowship.ie/","logo":"https://www.shalomprayerfellowship.ie/assets/icon-512.png","image":"https://www.shalomprayerfellowship.ie/assets/share.jpg","telephone":"+353894234944",
 "address":{"@type":"PostalAddress","streetAddress":"9 Well Road, above VetCare, Kylekiproe","addressLocality":"Portlaoise","addressRegion":"Co. Laois","postalCode":"R32 CRC0","addressCountry":"IE"},
@@ -81,8 +81,8 @@
         <div class="vc-face vc-ml" lang="ml" aria-hidden="true"><span class="sh"></span><blockquote id="v-ml"></blockquote><div class="vc-ref"><span id="v-mlref"></span> <span id="v-mlver"></span></div><small>ഷാലോം പ്രെയർ ഫെലോഷിപ്പ്</small></div>
       </div>
     </div>
-    <div class="vc-sw" id="vc-sw" hidden><div role="group" aria-label="Language"><button type="button" data-vl="en" aria-pressed="true">English</button><button type="button" data-vl="ml" aria-pressed="false">മലയാളം</button></div><span class="vc-hint" id="vc-hint"></span></div>
-    <div class="vc-foot"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a><div id="v-cr" hidden></div></div>
+    <div class="vc-sw" id="vc-sw" hidden role="group" aria-label="Language"><span class="vc-pick"></span><button type="button" data-vl="en" aria-pressed="true">English</button><button type="button" data-vl="ml" aria-pressed="false">മലയാളം</button></div>
+    <div class="vc-foot"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a><span id="v-crsep" hidden> · </span><span id="v-cr" hidden></span></div>
     <span id="v-mlr" hidden></span>
   </div>
   <div class="vright"><span class="eyebrow">A promise for you</span><div data-promise style="margin-top:16px"></div></div>
@@ -242,8 +242,8 @@ async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getV
   if(ml){ els.ml.textContent=q(ml.text); els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
   if(els.vc){ const fit=(el,t,big,small,k)=>el.style.fontSize=`${Math.max(small,Math.min(big,big-(t.length-90)/k))}px`, mob=innerWidth<600;
     fit(els.text,en.text,mob?26:32,mob?18:22,12); if(ml) fit(els.ml,ml.text,mob?22:27,mob?16:19,14);
-    window.vcSetup?vcSetup(!!ml):addEventListener("DOMContentLoaded",()=>vcSetup(!!ml)); }
-  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length;
+    window.vcSetup?vcSetup(!!ml):addEventListener("DOMContentLoaded",()=>vcSetup(!!ml)); setTimeout(()=>window.spfEqualCards&&spfEqualCards(),50); }
+  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length; { const sp=document.getElementById("v-crsep"); if(sp) sp.hidden=!cr.length; }
   if(cr.length){ const d=document.createElement("details"), s=document.createElement("summary");
     s.textContent="Scripture copyright"; s.style.cssText="cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px"; d.append(s);
     cr.forEach(v=>{ const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:12px;line-height:1.5"; p.textContent=v.copyright; d.append(p); });
@@ -294,11 +294,11 @@ document.querySelectorAll(".ics").forEach(a=>a.addEventListener("click",e=>{ e.p
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});</script>
 <script>
 /* verse card: hover (computer) or tap (phone) to turn it over to Malayalam */
-function vcSetup(hasMl){ const vc=document.getElementById("vc"), sw=document.getElementById("vc-sw"), hint=document.getElementById("vc-hint");
+function vcSetup(hasMl){ const vc=document.getElementById("vc"), sw=document.getElementById("vc-sw");
   if(!hasMl||vc.dataset.ready) return; vc.dataset.ready=1; vc.classList.add("has-ml"); sw.hidden=false;
   const hover=matchMedia("(hover:hover)").matches; let pinned=null;
-  hint.textContent=hover?"Hover over the card for Malayalam":"Tap the card for Malayalam";
-  const show=l=>{ vc.classList.toggle("flip",l==="ml"); sw.querySelectorAll("[data-vl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vl===l));
+  vc.title=hover?"Hover for Malayalam":"Tap for Malayalam";
+  const show=l=>{ vc.classList.toggle("flip",l==="ml"); sw.classList.toggle("on-ml",l==="ml"); sw.querySelectorAll("[data-vl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vl===l));
     vc.querySelector(".vc-en").setAttribute("aria-hidden",l==="ml"); vc.querySelector(".vc-ml").setAttribute("aria-hidden",l!=="ml"); };
   const cur=()=>vc.classList.contains("flip")?"ml":"en";
   if(hover){ vc.addEventListener("mouseenter",()=>{ if(!pinned) show("ml"); }); vc.addEventListener("mouseleave",()=>{ if(!pinned) show("en"); }); }
@@ -306,6 +306,16 @@ function vcSetup(hasMl){ const vc=document.getElementById("vc"), sw=document.get
   vc.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pinned=cur()==="en"?"ml":"en"; show(pinned); } });
   sw.addEventListener("click",e=>{ const b=e.target.closest("[data-vl]"); if(b){ pinned=b.dataset.vl; show(pinned); } }); }
 </script>
-<script src="/assets/promise.js?v=1"></script>
+<script src="/assets/promise.js?v=2"></script>
+<script>
+/* keep the verse card and the promise card the same height, side by side */
+(()=>{ const fit=()=>{ const faces=[...document.querySelectorAll("#vc .vc-face")], pc=document.querySelector("#votd .pc-card"); if(!faces.length||!pc) return;
+  [...faces,pc].forEach(e=>e.style.minHeight="");
+  const h=Math.max(...faces.map(e=>e.offsetHeight),pc.offsetHeight);
+  [...faces,pc].forEach(e=>e.style.minHeight=h+"px"); };
+  window.spfEqualCards=fit; addEventListener("load",fit); addEventListener("resize",()=>{ clearTimeout(fit.t); fit.t=setTimeout(fit,150); });
+  document.fonts&&document.fonts.ready.then(fit); })();
+</script>
+
 </body>
 </html>

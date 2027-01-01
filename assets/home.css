@@ -259,7 +259,7 @@ footer .fine{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-
 
 /* verse and promise side by side, straight after the welcome */
 .verse{padding:64px 0}
-.verse .vgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;text-align:left}
+.verse .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;text-align:left}
 .verse .vleft blockquote{margin-left:0;margin-right:0}
 .verse .vright{text-align:center}
 @media(max-width:900px){.verse .vgrid{grid-template-columns:1fr;gap:44px;text-align:center}.verse .vleft blockquote{margin-left:auto;margin-right:auto}}
@@ -285,13 +285,23 @@ footer .fine{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-
 .vc-face small{position:relative;display:block;margin-top:22px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7)}
 .vc-ml small{font-family:"Noto Sans Malayalam",var(--sans);letter-spacing:0}
 .vc:focus-visible .vc-face{outline:3px solid var(--earth);outline-offset:4px}
-.vc-sw{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.vc-sw [role=group]{display:inline-flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 6px 18px rgba(16,42,92,.12)}
-.vc-sw button{border:0;background:none;border-radius:999px;padding:10px 20px;font:700 15px var(--sans);color:var(--db);cursor:pointer}
-.vc-sw button[aria-pressed=true]{background:var(--db);color:#fff}
-.vc-hint{font-size:13px;color:var(--mute)}
-.vc-foot{margin-top:12px;font-size:14px}.vc-foot a{color:var(--earth-d);font-weight:700}
-.vc-foot #v-cr{font-size:12.5px;opacity:.75;margin:8px auto 0;max-width:520px}
+.vc-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:16px auto 0;max-width:560px;height:64px;padding:5px;border-radius:999px;background:#f1f1f4;box-shadow:0 6px 18px rgba(16,42,92,.15)}
+.vc-sw[hidden]{display:none}
+.vc-pick{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:#15203a;box-shadow:0 0 0 4px rgba(227,167,80,.35);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.vc-sw.on-ml .vc-pick{transform:translateX(100%)}
+.vc-sw button{position:relative;border:0;background:none;border-radius:999px;font:700 16.5px var(--sans);color:#102a5c;cursor:pointer;transition:color .3s}
+.vc-sw button[aria-pressed=true]{color:#fff}
+.vc-sw button[data-vl=ml]{font-family:"Noto Sans Malayalam",var(--sans)}
+.vc-foot{margin-top:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.vc-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.vc-foot #v-cr{display:inline}.vc-foot #v-cr details{display:inline}.vc-foot #v-cr summary{display:inline!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vc-foot #v-cr details[open]{display:block;max-width:520px;margin:10px auto 0;font-weight:400;opacity:.85}
+.vc-foot #v-cr details p{font-size:12px!important}
 @keyframes pcsh{0%,60%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
 @media(max-width:600px){.vc-face{min-height:300px;padding:32px 22px 22px;border-radius:24px}}
 @media (prefers-reduced-motion:reduce){.vc-in{transition:none}.vc-face .sh{animation:none}}
+
+/* the two cards: same width, same height */
+.vc,.verse .vright .pc{max-width:560px}
+.vc-face{min-height:0}
+@media(max-width:600px){.vc-face{min-height:0}}

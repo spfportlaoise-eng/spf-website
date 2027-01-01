@@ -5,7 +5,7 @@
 const URL_="https://www.promisecard.co/shalom-prayer-fellowship", Y=new Date().getFullYear();
 const css=`
 .pc{--pn:#102a5c;max-width:560px;margin:0 auto;font-family:'Nunito Sans',system-ui,sans-serif;text-align:center}
-.pc-card{position:relative;overflow:hidden;border-radius:28px;padding:44px 24px 30px;color:#fff;text-decoration:none;display:block;
+.pc-card{position:relative;overflow:hidden;border-radius:28px;padding:40px 30px 26px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;
   background:radial-gradient(120% 90% at 10% 0%,#3e6f93 0%,rgba(62,111,147,0) 55%),radial-gradient(90% 80% at 100% 100%,#1b2f73 0%,rgba(27,47,115,0) 60%),linear-gradient(150deg,#2b5a80,#1a3268 60%,#162a5e);
   box-shadow:0 24px 50px rgba(16,42,92,.35),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .25s}
 .pc-card:before,.pc-card:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.09);pointer-events:none}
@@ -24,7 +24,7 @@ const css=`
 @keyframes pctx{from{background-position:100% 0}to{background-position:-100% 0}}
 .pc-knob{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;background:#15203a;color:#fff;display:grid;place-items:center;cursor:grab;box-shadow:0 0 0 5px rgba(227,167,80,.35);border:0;touch-action:none}
 .pc-knob svg{width:22px;height:22px}.pc-knob:active{cursor:grabbing}.pc-knob:focus-visible{outline:3px solid #E3A750;outline-offset:3px}
-.pc-or{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:inherit;opacity:.8}
+.pc-or{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:var(--mute,#5c6b68);text-underline-offset:3px}
 .pc.small .pc-card{padding:28px 18px 22px;border-radius:22px}.pc.small .pc-card img{width:72px;height:72px}.pc.small .pc-card h3{font-size:24px;margin-top:14px}
 .pc.small .pc-card small{margin-top:16px}.pc.small .pc-sl{height:56px}.pc.small .pc-knob{width:46px;height:46px}.pc.small .pc-fill{width:56px}.pc.small .pc-txt{font-size:15px;padding-left:48px}
 @media (prefers-reduced-motion:reduce){.pc-card .sh,.pc-txt span{animation:none}.pc-txt span{color:#102a5c}}`;
