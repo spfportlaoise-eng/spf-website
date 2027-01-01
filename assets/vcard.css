@@ -1,0 +1,39 @@
+/* SPF verse card (shared): a twin of the promise card that turns over to Malayalam */
+.vc{margin:16px auto 0;max-width:560px;perspective:1600px;cursor:pointer;outline:none}
+.vc-in{display:grid;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.vc.flip .vc-in{transform:rotateY(180deg)}
+.vc-face{grid-area:1/1;position:relative;overflow:hidden;border-radius:28px;padding:40px 30px 26px;color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:360px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 50px rgba(16,42,92,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.vc-en{background:radial-gradient(120% 90% at 10% 0%,#3e6f93 0%,rgba(62,111,147,0) 55%),radial-gradient(90% 80% at 100% 100%,#1b2f73 0%,rgba(27,47,115,0) 60%),linear-gradient(150deg,#2b5a80,#1a3268 60%,#162a5e)}
+.vc-ml{transform:rotateY(180deg);background:radial-gradient(120% 90% at 90% 0%,#3e6f93 0%,rgba(62,111,147,0) 55%),radial-gradient(90% 80% at 0% 100%,#1b2f73 0%,rgba(27,47,115,0) 60%),linear-gradient(210deg,#2b5a80,#1a3268 60%,#162a5e)}
+.vc-face:before,.vc-face:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.09);pointer-events:none}
+.vc-face:before{width:160%;height:140%;left:-70%;top:-10%}
+.vc-face:after{width:140%;height:120%;left:20%;top:45%}
+.vc-face .sh{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%);transform:translateX(-100%);animation:pcsh 4.5s ease-in-out infinite 3.5s;pointer-events:none}
+.vc-face blockquote{position:relative;margin:0;font-family:Lora,Georgia,serif;font-style:italic;font-size:30px;line-height:1.35;color:#fff;text-wrap:balance}
+.vc-ml blockquote{font-family:"Noto Sans Malayalam",'Nunito Sans',system-ui,sans-serif;font-style:normal;line-height:1.65}
+.vc-ref{position:relative;margin-top:18px;font-weight:800;letter-spacing:.08em;color:#F2C27A;font-size:15px}
+.vc-ref span+span{font-weight:600;letter-spacing:0;color:rgba(255,255,255,.7);font-size:13px;margin-left:4px}
+.vc-ml .vc-ref{letter-spacing:0}
+.vc-face small{position:relative;display:block;margin-top:22px;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.vc-ml small{font-family:"Noto Sans Malayalam",'Nunito Sans',system-ui,sans-serif;letter-spacing:0}
+.vc:focus-visible .vc-face{outline:3px solid #E3A750;outline-offset:4px}
+.vc-sw{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:16px auto 0;max-width:560px;height:64px;padding:5px;border-radius:999px;background:#f1f1f4;box-shadow:0 6px 18px rgba(16,42,92,.15)}
+.vc-sw[hidden]{display:none}
+.vc-pick{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:#15203a;box-shadow:0 0 0 4px rgba(227,167,80,.35);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.vc-sw.on-ml .vc-pick{transform:translateX(100%)}
+.vc-sw button{position:relative;border:0;background:none;border-radius:999px;font:700 16.5px 'Nunito Sans',system-ui,sans-serif;color:#102a5c;cursor:pointer;transition:color .3s}
+.vc-sw button[aria-pressed=true]{color:#fff}
+.vc-sw button[data-vl=ml]{font-family:"Noto Sans Malayalam",'Nunito Sans',system-ui,sans-serif}
+.vc-foot{margin-top:12px;font-size:14px;font-weight:600;color:#5c6b68}
+.vc-foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.vc-foot #v-cr{display:inline}
+.vc-foot #v-cr details{display:inline}
+.vc-foot #v-cr summary{display:inline!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vc-foot #v-cr details[open]{display:block;max-width:520px;margin:10px auto 0;font-weight:400;opacity:.85}
+.vc-foot #v-cr details p{font-size:12px!important}
+@keyframes pcsh{0%,60%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+@media(max-width:600px){.vc-face{min-height:300px;padding:32px 22px 22px;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){.vc-in{transition:none}.vc-face .sh{animation:none}}
+.vc-face{min-height:0}
+@media(max-width:600px){.vc-face{min-height:0}}
