@@ -129,7 +129,7 @@
 <section class="events" id="events">
   <div class="wrap">
     <div class="head"><div><span class="eyebrow">What's on</span><h2>Upcoming events</h2><p>Everything happens at the church on Well Road unless an event says otherwise. </p></div></div>
-    <article class="feature">
+    <article class="feature" data-ends="2027-01-01T00:30">
       <button class="poster" type="button" data-full="assets/events/watchnight-2026.jpg" aria-label="View the Watchnight service poster"><img src="assets/events/watchnight-2026.jpg" alt="Watchnight service poster: 31 December 2026, 9:45pm to 12:30am, Holy Communion, love feast after the service"><span class="zoom">View poster</span></button>
       <div class="fb">
         <span class="tagx">Special service</span>
@@ -140,11 +140,20 @@
       </div>
     </article>
     <div class="evlist">
-      <article class="evrow"><div class="dt"><b>27</b><span>Dec</span></div><div><h3>Last Sunday of the year</h3><p>Worship, testimonies and thanks as we close 2026 together.</p><div class="meta">Sunday · usual service times</div></div><a href="#" class="ics" data-t="Sunday worship, SPF" data-s="20261227T100000" data-e="20261227T123000" data-d="Last Sunday of the year. Sunday School from 8:45am.">Add to calendar</a></article>
+      <article class="evrow" data-ends="2026-12-27T14:00"><div class="dt"><b>27</b><span>Dec</span></div><div><h3>Last Sunday of the year</h3><p>Worship, testimonies and thanks as we close 2026 together.</p><div class="meta">Sunday · usual service times</div></div><a href="#" class="ics" data-t="Sunday worship, SPF" data-s="20261227T100000" data-e="20261227T123000" data-d="Last Sunday of the year. Sunday School from 8:45am.">Add to calendar</a></article>
       <article class="evrow"><div class="dt yr"><b>2027</b><span>Date soon</span></div><div><h3>SPF Bible Quiz</h3><p>Our church-wide Bible quiz is back. Study the passages, form your team and join in.</p><div class="meta">Details coming soon</div></div><span></span></article>
     </div>
   </div>
 </section>
+<script>
+/* past events take themselves down: anything whose end time has passed is removed */
+function spfPrune(){ const now=Date.now();
+  document.querySelectorAll("#events [data-ends]").forEach(el=>{ if(new Date(el.dataset.ends).getTime()<now) el.remove(); });
+  const list=document.querySelector("#events .evlist");
+  if(list&&!list.querySelector(".evrow")&&!document.querySelector("#events .feature")&&!list.querySelector(".evnone"))
+    list.innerHTML='<p class="evnone" style="margin:8px 0 0;color:var(--mute)">Nothing else is planned just yet. Check back soon.</p>'; }
+spfPrune();
+</script>
 
 <section class="visit" id="visit">
   <div class="wrap">
@@ -255,16 +264,17 @@ document.querySelectorAll(".ics").forEach(a=>a.addEventListener("click",e=>{ e.p
   try{
     const since=new Date(); since.setHours(0,0,0,0);
     const r=await fetch(`${C.url}/rest/v1/events?select=id,title,starts,time_text,venue,body,featured,poster&public=eq.true&starts=gte.${since.toISOString()}&order=starts`,{headers:{apikey:C.key}});
-    if(!r.ok) return; const ev=await r.json(); if(!ev.length) return;
+    if(!r.ok) return; const ev=await r.json(); if(!ev.length) return spfPrune();
     const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], W=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     const pic=p=>`${C.url}/storage/v1/object/public/posters/${encodeURIComponent(p)}`;
     const ft=ev.find(e=>e.featured&&e.poster), rest=ev.filter(e=>e!==ft);
-    if(ft){ const d=new Date(ft.starts), a=document.querySelector(".feature"); a.classList.add("dyn");
+    if(ft){ const d=new Date(ft.starts); let a=document.querySelector("#events .feature"); if(!a){ a=document.createElement("article"); a.className="feature"; document.querySelector("#events .evlist").before(a); } a.removeAttribute("data-ends"); a.classList.add("dyn");
       a.innerHTML=`<button class="poster" type="button" data-full="${esc(pic(ft.poster))}" aria-label="View the poster"><img src="${esc(pic(ft.poster))}" alt="${esc(ft.title)} poster"><span class="zoom">View poster</span></button><div class="fb"><span class="tagx">Special event</span><h3>${esc(ft.title)}</h3><div class="fwhen"><b>${W[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}</b><span>${esc(ft.time_text||"")}</span></div>${ft.body?`<p>${esc(ft.body)}</p>`:""}${ft.venue?`<p><b>Where:</b> ${esc(ft.venue)}</p>`:""}</div>`;
       a.querySelector(".poster").addEventListener("click",e=>{ const lb=document.getElementById("lb"), i=lb.querySelector("img"); i.src=e.currentTarget.dataset.full; lb.showModal(); });
-    } else if(new Date()>new Date("2027-01-01T01:00")) document.querySelector(".feature").remove();
+    }
     document.querySelector(".evlist").innerHTML=rest.map(e=>{ const d=new Date(e.starts); return `<article class="evrow"><div class="dt"><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></div><div><h3>${esc(e.title)}</h3>${e.body?`<p>${esc(e.body)}</p>`:""}<div class="meta">${W[d.getDay()]}${e.time_text?" · "+esc(e.time_text):""}${e.venue?" · "+esc(e.venue):""}</div></div><span></span></article>`; }).join("");
+    spfPrune();
   }catch(e){}
 })();
 </script>
