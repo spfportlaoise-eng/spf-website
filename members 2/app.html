@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Members · Shalom Prayer Fellowship</title>
+<link rel="icon" type="image/png" href="/assets/favicon-32.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/vcard.css?v=1">
+<meta name="theme-color" content="#002F45">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPF">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Sans+Malayalam:wght@400;500&display=swap">
+<link rel="stylesheet" href="m.css">
+<style>
+.mtop{background:linear-gradient(180deg,#0B4A66,#002F45);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.mtop .wrap{display:flex;align-items:center;gap:12px;min-height:62px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700}
+.logo img{width:38px;height:38px}
+.logo small{display:block;font-weight:500;opacity:.75;font-size:12px}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+.me .av{width:34px;height:34px;border-radius:50%;background:var(--earth);color:var(--db);display:grid;place-items:center;font-weight:700;font-size:13px}
+.me button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:19}
+.tabs .tw{display:flex;align-items:stretch;gap:8px}
+.tl{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.office{display:none;position:relative;align-items:center}
+body.has-office .office{display:flex}
+body.is-tr .tr{display:revert}
+body.no-acc:not(.has-office):not(.has-worship) .office{display:none!important}
+body:not(.has-worship) [data-t="worship"]{display:none!important}
+body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:none!important}
+.ob{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;color:var(--db);cursor:pointer;margin:8px 0;white-space:nowrap}
+.ob .ic,.ob .ml{display:none}.ob .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+.ob.on{background:var(--db);color:#fff;border-color:var(--db)}
+.ob .pin{margin:0}
+.om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
+.om[hidden]{display:none}
+#share-card[hidden],#app-card[hidden],#nf-card[hidden]{display:none!important}
+.side-pair{text-align:center}
+.side-pair .k2{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--earth-d,#9a6a1f)}
+.side-pair .vc{margin-top:12px}
+.side-pair .vc-face{padding:30px 24px 22px;border-radius:22px}
+.side-pair .vc-sw{height:56px;margin-top:12px}.side-pair .vc-sw button{font-size:15px}
+.side-pair .vc-foot{font-size:13.5px}
+.nf[hidden]{display:none!important}
+
+.has-vcard #v-text,.has-vcard #v-text + .ref,.has-vcard #v-ml,.has-vcard #v-mlr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bdg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bd{background:var(--ash-l);border-radius:12px;padding:10px 12px;min-width:0}
+.bd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd small{color:var(--mute);font-size:13px}
+.bdd{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--earth-d,#9a6a1f);margin-bottom:2px}
+.bd.now{background:#fbefd9;outline:1.5px solid #f0d49c}
+.wish{display:block;margin-top:8px;border:0;border-radius:999px;background:#25D366;color:#fff;font:800 13px 'Nunito Sans',sans-serif;padding:7px 12px;cursor:pointer}
+.bdm summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--db);margin-top:10px;list-style:none}
+.bdm summary::-webkit-details-marker{display:none}.bdm[open] summary{display:none}
+@media(max-width:520px){.bd{padding:8px 10px}.bd b{font-size:14px}}
+.om button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--db);cursor:pointer;white-space:nowrap}
+.om button:hover,.om button[aria-selected=true]{background:var(--ash-l)}
+.om .mob{display:none}
+.lm{display:none}
+.fsw{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:-4px 0 20px;gap:4px}
+.fsw button{border:0;background:none;border-radius:999px;padding:9px 20px;font-weight:700;font-size:15px;color:var(--mute);cursor:pointer}
+.fsw button[aria-selected=true]{background:var(--db);color:#fff}
+.pbl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pb{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;min-width:0}
+.pb.off{background:transparent;border-style:dashed}.pb.off .dnm{color:#8aa0a8;font-weight:600}.pb.off .pbp{opacity:.5}
+.pbm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pbp{width:72px;height:54px;border-radius:12px;object-fit:cover;object-position:center 25%;flex:none;background:var(--ash-l)}
+.noph{display:grid;place-items:center}.noph img{width:30px;height:30px;opacity:.55}
+.pbt{min-width:0;display:grid;gap:2px}
+.pbx{display:flex;gap:8px;align-items:center;margin-top:3px}
+.pbt .dnm{display:block}.pbt .dnm .vtick{display:inline-block;vertical-align:-3px;margin-left:5px}
+.vf{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--teal)}.vf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.pb:not(.off){transition:border-color .15s,box-shadow .15s}.pb:not(.off):hover{border-color:var(--ash);box-shadow:var(--sh)}.pb:hover .vf svg{transform:translateX(3px)}.pbt small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbt .ptag{justify-self:start}
+.pba{display:flex;gap:6px;flex:none}
+.cb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--db);text-decoration:none;background:#fff}
+.cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cb.wa{color:#128C4A;border-color:#bfe5cf}.cb:hover{background:var(--ash-l)}
+.fdph img{width:100%;height:auto;max-height:min(62vh,560px);object-fit:contain;background:#0d2b3a;border-radius:20px 20px 0 0;display:block}
+.fph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.fph .pv{width:160px;height:120px;border-radius:14px;object-fit:cover;background:var(--ash-l);flex:none}
+.fph .noph img{width:44px;height:44px}
+@media(max-width:800px){.pbl{grid-template-columns:1fr}}
+@media(max-width:420px){.cb span{display:none}.cb{padding:9px}.pbp{width:60px;height:45px}}
+.form>*,.work>*,.person,.list>*{min-width:0}
+.field input,.field select{min-width:0;max-width:100%}
+.tl button{border:0;background:none;padding:14px 13px 11px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tl button[aria-selected=true]{color:var(--db);border-bottom-color:var(--earth)}
+main{padding:26px 0 70px}
+.hello{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.hello h1{font-size:clamp(28px,4vw,38px)}
+.hello p{color:var(--mute)}
+.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+.stack{display:grid;gap:18px}
+.row{padding:12px 0;border-bottom:1px solid var(--ash-m);display:flex;gap:12px;align-items:flex-start}
+.row:last-child{border:0;padding-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row b{display:block}
+.row small{color:var(--mute)}
+.pin{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--earth);color:var(--db);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.dt{width:52px;height:52px;border-radius:12px;background:var(--db);color:#fff;display:grid;place-items:center;text-align:center;line-height:1;flex:none;font-family:var(--serif);font-size:21px}
+.dt small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.1em;opacity:.85;color:#fff;margin-top:2px}
+img.dt{object-fit:cover;padding:0;cursor:zoom-in}
+.verse{background:linear-gradient(160deg,#0B4A66,#002F45);color:#fff;border:0}
+.verse .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--earth);font-weight:700}
+.verse blockquote{margin:12px 0;font-family:var(--serif);font-size:20px;line-height:1.45}
+.verse .ref{font-size:13px;opacity:.85;letter-spacing:.08em}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.form .w2{grid-column:span 2}.form .wall{grid-column:1/-1}
+.list{display:grid;gap:12px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ev{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start}
+.ev .dt{width:64px;height:64px;font-size:25px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--ash-l);color:var(--mute);margin:6px 6px 0 0}
+.chip.pub{background:#e6f4ee;color:#1d6b4f}
+.chip.gold{background:#fbefd9;color:#7a4e0c}
+.pr.ans{border-color:#b9e0d1;background:#f2fbf7}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pray{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--db);cursor:pointer}
+.pray.on{background:var(--db);color:#fff;border-color:var(--db)}
+.link{background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+.search{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:0 14px;margin-bottom:16px;background:#fff}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.fam h3{font-size:19px;margin-bottom:6px}
+.fam .pl2{margin-top:10px}
+.fam .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vbadge{flex:none;font-size:11.5px;font-weight:700;color:#1d6b4f;background:#e6f4ee;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.dir{display:block!important}
+.dlist{padding:6px 22px}
+.drow{border-bottom:1px solid var(--ash-m)}
+.drow:last-child{border-bottom:0}
+.drow summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer}
+.drow summary::-webkit-details-marker{display:none}
+.drow.off{display:flex;align-items:center;gap:10px;padding:14px 0}
+.dn{font-weight:700;color:var(--db);font-size:16px}
+.drow.off .dn{color:var(--mute);font-weight:600}
+.dns{margin-left:auto}
+.dchev{margin-left:auto;font-size:22px;color:var(--mute);transition:transform .15s;line-height:1}
+.drow[open] .dchev{transform:rotate(90deg)}
+.dbody{padding:0 0 14px}
+.dbody .fp{font-size:14px;margin-bottom:2px}
+.dbody .pl2{margin-top:8px}
+.dbody .p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ash-m);font-size:14.5px}
+.dbody .p b{font-weight:600;display:block}
+.dbody .p small{display:block;color:var(--mute);font-size:12.5px}
+.dbody .p a,.dbody .fp a{white-space:nowrap;font-weight:600;font-size:13.5px;text-decoration:none}
+.drow .chip{margin:0}
+.dleg{display:flex;align-items:center;gap:6px;margin:-4px 0 12px}.dleg .vtick{width:16px;height:16px}
+.dl2{padding:4px 0;display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+.dr{display:flex;align-items:center;gap:10px;padding:15px 22px;border:0;border-bottom:1px solid var(--ash-m);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.dr:hover:not(.off){background:var(--ash-l)}
+.dr.off{cursor:default}
+.dnm{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--db);font-size:15.5px}
+.dr.off .dnm{color:#8aa0a8;font-weight:600}
+.vtick{width:18px;height:18px;flex:none}
+.ptag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a4e0c;background:#fbefd9;border-radius:999px;padding:3px 8px}
+.dgo{margin-left:auto;font-size:22px;color:var(--mute);line-height:1}
+.dns{margin-left:auto;font-size:12.5px;color:#8aa0a8}
+.fdin h3{display:flex;align-items:center;gap:8px}.fdin h3 .vtick{width:22px;height:22px}
+@media(max-width:700px){.dl2{grid-template-columns:1fr}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.dt-tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 14px 16px;cursor:pointer;box-shadow:var(--sh);font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
+.dt-tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,47,69,.14)}
+.dt-tile.off{cursor:default;box-shadow:none;background:var(--ash-l)}
+.av2{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--db);color:var(--earth);font-family:var(--serif);font-weight:700;font-size:20px}
+.dt-tile.off .av2{background:#d7e3de;color:var(--mute)}
+.dt-tile.pas .av2{background:var(--earth);color:var(--db)}
+.tn{font-weight:700;color:var(--db);font-size:15.5px;line-height:1.3}
+.dt-tile.off .tn{color:var(--mute)}
+.tb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tb .chip{margin:0}
+.sbadge{font-size:11.5px;font-weight:700;color:var(--db);background:var(--ash-l);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.nbadge{font-size:11.5px;color:var(--mute)}
+@media(max-width:600px){.dgrid{grid-template-columns:1fr 1fr;gap:10px}.dt-tile{padding:16px 10px 14px}.av2{width:46px;height:46px;font-size:17px}.tn{font-size:14px}}
+.fdlg{border:0;border-radius:20px;padding:0;width:min(520px,92vw);background:#fff}
+.fdlg::backdrop{background:rgba(0,20,30,.7)}
+.fdin{padding:26px 26px 18px;position:relative}.fdin h3{font-size:24px;margin:0 40px 6px 0}
+.fdx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--ash-l);font-size:22px;cursor:pointer;color:var(--db)}
+.others{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipn{background:var(--ash-l);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--db)}
+.nudge{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fbefd9;border:1px solid #f0d49c;border-radius:16px;padding:14px 18px;margin-bottom:20px}
+.nudge b{color:#5c3a08}
+.nudge p{flex:1;min-width:220px;color:#5c3a08;font-size:14.5px;margin:0}
+.fam .p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ash-m);font-size:14.5px}
+.fam .p b{font-weight:600;display:block}
+.fam .p small{display:block;color:var(--mute);font-size:12.5px}
+.fam .p a{white-space:nowrap;font-weight:600;font-size:13.5px}
+.fam .fp{font-size:14px;margin-bottom:2px}
+.fam a{text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.stat b{font-family:var(--serif);font-size:26px;color:var(--db)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--ash-m);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.in{color:var(--teal)}.out{color:var(--red)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters select{min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff}
+.person{background:var(--ash-l);border:1px solid var(--line);border-radius:14px;padding:14px}
+.person .form{grid-template-columns:repeat(4,minmax(0,1fr))}
+.person .rm{float:right}
+.work{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.work .wk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:44px}
+.work .wk input{width:18px;height:18px}
+.work p{grid-column:1/-1;margin:0}
+.pend{color:#7a4e0c;background:#fbefd9;border-radius:8px;padding:8px 10px}
+@media(max-width:600px){.work{grid-template-columns:1fr 1fr}.work .wk{grid-column:1/-1}}
+.sh{font-size:22px;margin:30px 0 12px}
+.yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.yc h3{display:flex;align-items:center;gap:8px}.yc .chip{margin:0}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--ash-m);font-size:14.5px;font-variant-numeric:tabular-nums}
+.ln.mu span:first-child{color:var(--mute)}.ln.tot{font-weight:700}.ln.cl{border:0;font-weight:700;font-size:16px;padding-top:10px}.ln.cl span:last-child{font-family:var(--serif);font-size:22px;color:var(--db)}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cc{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ash-m);font-size:14px}.cc:last-child{border:0}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}.bar i{display:block;height:10px;border-radius:5px;min-width:2px}.bar small{color:var(--mute);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dues{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 18px}
+.stat.bad{border-color:#f0c2b6;background:#fdf3f0}.stat.good{border-color:#b9e0d1;background:#f2fbf7}
+.stat span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+@media(max-width:700px){.cc{grid-template-columns:1fr;gap:4px}.dues{grid-template-columns:1fr 1fr}}
+.promise{display:grid;gap:4px;text-decoration:none;background:linear-gradient(135deg,#fbefd9,#f6e2bd);border-color:#efd39a;color:#5c3a08}
+.promise .pk{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#A86A12}
+.promise b{font-family:var(--serif);font-size:21px;color:var(--db)}
+.promise .pgo{font-weight:700;color:var(--db);margin-top:6px}
+.promise:hover{transform:translateY(-1px)}
+.soon{text-align:center;padding:50px 20px}
+.soon p{color:var(--mute);max-width:520px;margin:10px auto 0}
+.gate{min-height:70vh;display:grid;place-items:center;text-align:center;padding:20px}
+.gate .card{max-width:460px}
+.staff{display:none}
+.tr{display:none}
+body.is-staff .staff{display:revert}
+.nf{margin-top:14px;gap:8px}
+body.is-staff .nf{display:grid}
+.admin{display:none}
+body.is-admin .admin{display:revert}
+.role{min-height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 6px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(92vw,720px);background:transparent}
+dialog::backdrop{background:rgba(0,20,30,.75)}
+dialog img{border-radius:12px;max-height:85vh}
+@media(max-width:900px){.person .form{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.form .w2{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}.ev{grid-template-columns:56px 1fr}.ev .dt{width:56px;height:56px}.ev>.acts{grid-column:2}.me .nm{display:none}}
+@media(max-width:700px){
+  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,47,69,.06)}
+  .tabs .tw{width:100%;gap:0}
+  .tl{display:contents}
+  .ld{display:none}.lm{display:inline}
+  .tl button span{white-space:nowrap}
+  .tl button,.ob{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:11px;font-weight:700;border:0;border-radius:0;margin:0;background:none;color:var(--mute);border-bottom:0}
+  .tl button[aria-selected=true],.ob.on{color:var(--db);border-bottom:0;background:none}
+  .tl button[aria-selected=true] .ic,.ob.on .ic{stroke:var(--earth-d)}
+  .tl .dk{display:none}
+  .ic,.ob .ic,.ob .ml{display:block}.ob .dl,.ob .chev{display:none}
+  .office{display:flex;flex:1}
+  .ob .pin{position:absolute;top:4px;left:calc(50% + 6px);font-size:10px;padding:1px 6px}
+  .om{top:auto;bottom:calc(100% + 8px);right:8px}
+  .om .mob{display:block}
+  main{padding-bottom:110px}
+}
+</style>
+</head>
+<body>
+<div id="loading" class="gate"><p class="muted">Opening the members area…</p></div>
+
+<div id="notlisted" class="gate" hidden><div class="card" style="max-width:480px;text-align:left">
+  <div id="rq-form">
+    <h1 style="font-size:28px">Welcome to SPF</h1>
+    <p class="muted" style="margin:8px 0 18px">You're signed in as <b class="rq-email"></b>. Tell us who you are and the church office will confirm you, usually within a day.</p>
+    <form id="rqf" style="display:grid;gap:12px">
+      <label class="field">Your name<input id="rq-n" required maxlength="80" placeholder="e.g. Thomas Mathew"></label>
+      <label class="field">Phone number<input id="rq-p" type="tel" maxlength="20" placeholder="e.g. 089 123 4567"></label>
+      <label class="field">Your family<select id="rq-f" required><option value="">Choose your family</option></select></label>
+      <label class="field" id="rq-ot-w" hidden>Family name<input id="rq-ot" maxlength="80" placeholder="e.g. Bro Thomas & Sis Mary"></label>
+      <button class="btn">Request access</button>
+      <p class="small" id="rq-msg"></p>
+    </form>
+  </div>
+  <div id="rq-wait" hidden style="text-align:center">
+    <h1 style="font-size:28px">Thanks, <span id="rq-name"></span></h1>
+    <p class="muted" style="margin:10px 0 18px">Your request has reached the church office. Once it's confirmed, just come back to this page and you're in.</p>
+  </div>
+  <div id="rq-no" hidden style="text-align:center">
+    <h1 style="font-size:28px">We couldn't confirm you</h1>
+    <p class="muted" style="margin:10px 0 18px">Please speak to Pastor or the church office after the Sunday service.</p>
+  </div>
+  <div style="text-align:center;margin-top:10px"><button class="btn line sm" data-out>Sign out</button></div>
+</div></div>
+
+<div id="app" hidden>
+<header class="mtop"><div class="wrap">
+  <a class="logo" href="/"><img src="/assets/emblem.png" alt=""><span>SPF<small>Members</small></span></a>
+  <div class="me"><span class="nm" id="nm"></span><span class="av" id="av"></span><button type="button" data-out>Sign out</button></div>
+</div></header>
+<nav class="tabs" aria-label="Members area"><div class="wrap tw"><div class="tl" role="tablist">
+  <button role="tab" data-t="home" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+  <button role="tab" data-t="prayer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2A5 5 0 0 1 12 6.4a5 5 0 0 1 9.3 4.9C19.5 15.9 12 20.5 12 20.5z"/></svg><span>Prayer</span></button>
+  <button role="tab" data-t="directory"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg><span>Directory</span></button>
+  <button role="tab" data-t="quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a3 3 0 0 1 3-3h13v15H7a3 3 0 0 0-3 3 3 3 0 0 0 3 3h13"/><path d="M12 6v6M9 9h6"/></svg><span class="ld">Bible quiz</span><span class="lm">Quiz</span></button>
+  <button role="tab" data-t="worship" class="dk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Worship</span></button>
+  <button role="tab" data-t="family"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M12 17.5s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.1-3.2 4-3.2 4z"/></svg><span class="ld">My family</span><span class="lm">Family</span></button>
+  <button role="tab" data-t="accounts" class="dk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Accounts</span></button>
+</div>
+<div class="office" id="office"><button type="button" class="ob" id="ob" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="dl">Church office</span><span class="ml">More</span><span class="pin" id="ob-n" hidden></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="om" id="om" hidden>
+    <button role="tab" data-t="worship" class="mob">Worship</button>
+    <button role="tab" data-t="accounts" class="mob">Accounts</button>
+    <button role="tab" data-t="access" class="admin">Access</button>
+  </div></div>
+</div></nav>
+
+<main class="wrap">
+<div class="nudge" id="nudge" hidden><p id="nudge-t"></p><button class="btn sm" id="nudge-go">Check our details</button><button class="link" id="nudge-x">Later</button></div>
+
+<section data-p="home">
+  <div class="hello"><div><h1 id="greet"></h1><p id="today"></p></div></div>
+  <div id="ny" hidden></div><!-- new year -->
+  <div class="wk" id="wk" hidden></div>
+  <div class="card" id="app-card" hidden style="margin-bottom:20px;border-color:#E3A750"></div>
+  <div class="card" id="share-card" hidden style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(135deg,#0B4A66,#002F45);color:#fff;border:0;margin-bottom:20px">
+    <div style="min-width:0"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E3A750;font-weight:700;margin:0 0 4px">Church accounts</p><h3 style="color:#fff;margin:0" id="share-t"></h3><p class="small" style="color:#cfe0dc;margin:4px 0 0" id="share-s"></p></div>
+    <button class="btn gold" id="share-go" style="min-height:48px">View the presentation</button></div>
+  <div class="g2">
+    <div class="stack">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Notices</h3><button type="button" class="btn sm line staff" id="nf-open">+ Post a notice</button></div><div id="notices" style="margin-top:10px"></div>
+        <form class="staff nf" id="nf" hidden>
+          <label class="field">New notice<input id="n-t" maxlength="200" placeholder="e.g. Sunday School resumes on 3 January"></label>
+          <div style="display:flex;gap:10px;align-items:center"><label class="small"><input type="checkbox" id="n-p"> Pin to top</label><button class="btn sm" style="margin-left:auto">Post</button></div>
+        </form>
+      </div>
+      <div class="card"><h3>Birthdays and anniversaries</h3><p class="small muted" style="margin:-6px 0 4px">Next 14 days</p><div id="bdays"></div></div>
+      <div class="card" id="events"><h3 style="margin-bottom:2px">Events</h3><p class="small muted" style="margin-bottom:10px">At the church on Well Road unless it says otherwise.</p><div class="list" id="evlist"></div>
+        <details class="staff" style="margin-top:14px"><summary class="btn line sm" style="list-style:none;display:inline-flex">+ Add an event</summary><div style="margin-top:12px"><form class="form" id="ef">
+      <label class="field w2">Title<input id="e-t" required maxlength="120" placeholder="e.g. Youth fellowship"></label>
+      <label class="field">Date<input id="e-d" type="date" required></label>
+      <label class="field">Starts at<input id="e-st" type="time" value="10:00"></label>
+      <label class="field w2">Time to show<input id="e-tm" placeholder="e.g. 7pm to 9pm"></label>
+      <label class="field w2">Venue<input id="e-v" placeholder="Leave empty for the church"></label>
+      <label class="field">Who can see it<select id="e-pub"><option value="1">Everyone, on the website</option><option value="0">Members only</option></select></label>
+      <label class="field">Special event<select id="e-sp"><option value="0">No</option><option value="1">Yes, feature it</option></select></label>
+      <label class="field w2">Poster (optional)<input id="e-img" type="file" accept="image/*"></label>
+      <label class="field wall">Details<textarea id="e-b" placeholder="What to expect, what to bring"></textarea></label>
+      <div class="wall" style="display:flex;gap:10px;align-items:center"><button class="btn" id="e-go">Add event</button><span class="small muted" id="e-msg"></span></div>
+    </form></div></details></div>
+    </div>
+    <div class="stack">
+      <div class="side-pair">
+        <span class="k2">Verse for today</span>
+        <div class="vc" id="vc" role="button" tabindex="0" aria-label="Verse for today. Press to switch between English and Malayalam.">
+          <div class="vc-in">
+            <div class="vc-face vc-en"><span class="sh"></span><blockquote id="v-text"></blockquote><div class="vc-ref"><span id="v-ref"></span> <span id="v-ver">KJV</span></div><small>SHALOM PRAYER FELLOWSHIP</small></div>
+            <div class="vc-face vc-ml" lang="ml" aria-hidden="true"><span class="sh"></span><blockquote id="v-ml"></blockquote><div class="vc-ref"><span id="v-mlref"></span> <span id="v-mlver"></span></div><small>ഷാലോം പ്രെയർ ഫെലോഷിപ്പ്</small></div>
+          </div>
+        </div>
+        <div class="vc-sw" id="vc-sw" hidden role="group" aria-label="Language"><span class="vc-pick"></span><button type="button" data-vl="en" aria-pressed="true">English</button><button type="button" data-vl="ml" aria-pressed="false">മലയാളം</button></div>
+        <div class="vc-foot"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a><span id="v-crsep" hidden> · </span><span id="v-cr" hidden></span></div>
+        <span id="v-mlr" hidden></span>
+        <span class="k2" style="margin-top:28px">A promise for you</span>
+      <div data-promise data-size="small" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-p="prayer" hidden>
+  <div class="hello"><div><h1>Prayer requests</h1><p>Share what's on your heart. Tap Pray to let them know you're with them.</p></div></div>
+  <div class="card" style="margin-bottom:18px">
+    <form id="pf" style="display:grid;gap:10px">
+      <label class="field">Your request<textarea id="p-b" required maxlength="1000" placeholder="Pray for…"></textarea></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <label class="small">Who sees it <select id="p-a" style="min-height:36px;border-radius:8px;border:1px solid var(--line);margin-left:4px"><option value="church">The church family</option><option value="pastor">Only Pastor</option></select></label>
+        <label class="small"><input type="checkbox" id="p-anon"> Don't show my name</label>
+        <button class="btn" style="margin-left:auto">Share request</button>
+      </div>
+    </form>
+  </div>
+  <div class="list" id="prlist"></div>
+</section>
+
+<section data-p="directory" hidden>
+  <div class="hello"><div><h1>Directory</h1><p>Every family in the church. Tap a name to see the details they've chosen to share. Please keep these within the church.</p></div></div>
+  <input class="search" id="dq" type="search" placeholder="Search by name">
+  <div class="dir" id="dir"></div>
+</section>
+
+<section data-p="family" hidden>
+  <div class="hello"><div><h1>My family</h1><p>Your family's details and your giving.</p></div></div>
+  <div class="fsw" id="fsw" role="tablist"><button type="button" data-fs="det" aria-selected="true">Our details</button><button type="button" data-fs="giv" aria-selected="false">Our giving</button></div>
+  <div id="fam-det">
+  <div class="card" id="nf-card" hidden style="margin-bottom:16px"></div>
+  <div id="fam-none" class="card" hidden><p class="muted">Your email isn't linked to a family yet. Ask the treasurer or secretary to link it.</p></div>
+  <div class="card" id="fphc" hidden style="margin-bottom:16px"><h3>Family photo</h3>
+    <div class="fph"><span id="fph-pv"></span><div style="display:grid;gap:8px;flex:1;min-width:200px">
+      <p class="small muted" style="margin:0">A photo helps everyone put faces to names. It shows in the church directory, only to signed-in members, and only while your family is listed there.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer"><span id="fph-lbl">Add a family photo</span><input type="file" id="fph-in" accept="image/*" hidden></label><button type="button" class="link" id="fph-rm" hidden>Remove photo</button><span class="small muted" id="fph-msg"></span></div></div></div></div>
+  <form id="ff" hidden>
+    <div class="card" style="margin-bottom:16px"><h3 id="ff-name"></h3>
+      <div class="form">
+        <label class="field w2">Family phone<input id="f-phone" type="tel" maxlength="25"></label>
+        <label class="field w2">Email<input id="f-email" type="email" maxlength="120"></label>
+        <label class="field">Eircode<input id="f-eir" maxlength="10" style="text-transform:uppercase"></label>
+        <label class="field">Wedding anniversary<input id="f-anniv" type="date"></label>
+        <label class="field wall">Address<input id="f-addr" maxlength="200"></label>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><h3>People</h3><div id="f-people" class="list"></div>
+      <button type="button" class="btn line sm" id="f-add" style="margin-top:12px">+ Add a person</button></div>
+    <div class="card" style="margin-bottom:16px">
+      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="f-consent" style="width:20px;height:20px;margin-top:3px;flex:none">
+      <span><b>List our family in the church directory</b><br><span class="small muted">Other members will see names, roles, phone numbers and Eircode. Birth years are never shown, children under 18 show their age only, and children under 12 never show a phone number.</span></span></label>
+      <p class="small" id="f-cminor" hidden style="margin:8px 0 0 32px;color:#8a5a00">Only a parent, or anyone in the family who is 16 or over, can choose whether the family is listed. You can still update the details.</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="f-save">Save changes</button><span class="small muted" id="f-msg"></span></div>
+  </form>
+  </div>
+  <div id="giving" hidden>
+  <div class="hello" style="margin:0 0 8px"><div><p id="g-sub"></p></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn line sm" id="g-print">Print</button><select id="g-yr" style="min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:#fff"></select></div></div>
+  <div id="g-dwrap" hidden><h2 class="sh" style="margin-top:6px" id="g-dh"></h2><p class="small muted" id="g-dnote" style="margin:-4px 0 10px"></p><div class="dues" id="g-dues"></div></div>
+  <h2 class="sh" style="margin-top:6px">Everything you gave</h2>
+  <div class="stats" id="g-stats"></div>
+  <div class="card"><table><thead><tr><th>Date</th><th>Paid by</th><th class="n">Amount</th></tr></thead><tbody id="g-rows"></tbody></table></div>
+  <p class="small muted" style="margin-top:12px">Something look wrong? Have a word with the treasurer.</p>
+</div>
+</section>
+
+<section data-p="accounts" hidden>
+  <div class="hello"><div><h1>Church accounts</h1><p id="a-sub"></p></div><button type="button" class="btn line sm" id="a-print" style="flex:none">Print a report</button></div>
+  <div class="stats" id="a-bal"></div>
+  <h2 class="sh">Year by year</h2>
+  <div class="yrs" id="a-yrs"></div>
+  <h2 class="sh">Where the money went</h2>
+  <div class="card"><div class="lg" id="a-lg"></div><div id="a-cats"></div></div>
+  <h2 class="sh">Every entry</h2>
+  <div class="filters"><select id="a-m"></select><select id="a-k"><option value="">Money in and out</option><option value="in">Money in</option><option value="out">Money out</option><option value="move">Cash to bank</option></select><select id="a-c"></select></div>
+  <div class="stats" id="a-stats"></div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>From / to</th><th>Category</th><th>Details</th><th>Paid by</th><th class="n">In</th><th class="n">Out</th></tr></thead><tbody id="a-rows"></tbody></table></div>
+</section>
+
+<section data-p="access" hidden>
+  <div class="hello"><div><h1>Who can sign in</h1><p>New people ask for access when they first sign in. Approve them here, or add someone yourself.</p></div></div>
+  <div class="card" id="chg-card" style="margin-bottom:18px;border-color:#E3A750" hidden><h3>Working details to approve</h3><div id="chg"></div></div>
+  <div class="card" id="pend-card" style="margin-bottom:18px;border-color:#E3A750" hidden><h3>Waiting for approval</h3><div id="pend"></div></div>
+  <div class="card" style="margin-bottom:18px">
+    <h3>Give someone access</h3>
+    <form class="form" id="mf">
+      <label class="field w2">Email<input id="m-e" type="email" required placeholder="name@gmail.com"></label>
+      <label class="field w2">Name<input id="m-n" required placeholder="e.g. Bro Thomas Mathew"></label>
+      <label class="field">Role<select id="m-r"></select></label>
+      <label class="field w2">Family<select id="m-f"><option value="">Not linked yet</option></select></label>
+      <div style="display:flex;align-items:end"><button class="btn" style="width:100%">Add</button></div>
+      <p class="wall small muted" id="m-msg"></p>
+    </form>
+    <details class="small muted"><summary style="cursor:pointer">What each role can do</summary>
+      <p style="margin-top:8px"><b>Member:</b> notices, events, prayer, directory, their own family's giving, and the accounts once released.<br><b>Committee:</b> everything members see. Can post notices and events.<br><b>Pastor:</b> as committee, plus prayer requests sent to Pastor only.<br><b>Secretary:</b> as committee, plus giving people access.<br><b>Treasurer:</b> everything, including the accounts and making someone treasurer.<br><b>Media (projector only):</b> for the media team laptop. It can only put the Bible quiz on the projector and sees nothing else.<br><b>Writes quizzes:</b> Pastor writes the Bible quiz. Tick this for anyone else who should help write it.<br><b>Worship:</b> Team members mark when they are free and see each Sunday's plan. The coordinator picks the team, sets practice and the songs. Pastor sees the plans.</p></details>
+  </div>
+  <details class="card" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:700;color:var(--db)">Approval history</summary><div id="hist" style="margin-top:10px"></div></details>
+  <input class="search" id="mq" type="search" placeholder="Search people">
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Family</th><th>Role</th><th>Writes quizzes</th><th>Worship</th><th></th></tr></thead><tbody id="m-rows"></tbody></table></div>
+</section>
+
+<section data-p="worship" hidden></section>
+<section data-p="quiz" hidden class="soon"><h1>Bible quiz</h1><p>The quiz platform is being rebuilt here, with teams, rounds and the leaderboard tied to everyone's sign-in.</p></section>
+
+</main>
+</div>
+
+<dialog id="lb"><img alt=""></dialog>
+<dialog id="prdlg" class="fdlg" style="width:min(480px,94vw)"><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button>
+  <h3>Print a report</h3><p class="small muted" style="margin:-4px 0 14px" id="pr-note"></p>
+  <div class="form" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><label class="field">Year<select id="pr-y"></select></label><label class="field">Month<select id="pr-m"></select></label></div>
+  <div class="seg" id="pr-k" style="margin-bottom:16px"><button type="button" data-k="" aria-pressed="true">In and out</button><button type="button" data-k="in" aria-pressed="false">Money in</button><button type="button" data-k="out" aria-pressed="false">Money out</button></div>
+  <label id="pr-glw" style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input type="checkbox" id="pr-gl" checked style="width:20px;height:20px"> Start with "the year at a glance" (charts)</label>
+  <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pr-show">Show the report</button><span class="small muted" id="pr-msg"></span></div>
+</div></dialog>
+<dialog id="cropdlg" class="fdlg" style="width:min(560px,94vw)"><div class="fdin">
+  <h3>Frame your photo</h3><p class="small muted" style="margin:-2px 0 12px">Drag the photo to move it, and use the slider to zoom. Everyone will see what's inside the frame.</p>
+  <canvas id="crop-cv" style="width:100%;border-radius:14px;touch-action:none;cursor:grab;display:block;background:#0d2b3a"></canvas>
+  <div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px"><span class="small muted">Zoom</span><input type="range" id="crop-z" min="1" max="3" step="0.01" value="1" style="flex:1"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button type="button" class="btn line" id="crop-no">Cancel</button><button type="button" class="btn gold" id="crop-ok">Use this photo</button></div>
+</div></dialog>
+<dialog id="fdlg" class="fdlg"><div class="fdph" id="fd-photo"></div><div class="fdin"><button type="button" class="fdx" aria-label="Close">×</button><h3 id="fd-name"></h3><div id="fd-badge"></div><div class="dbody" id="fd-body"></div></div></dialog>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const C=window.SPF_CONFIG||{};
+if(!C.url||!C.key) location.replace("index.html");
+const sb=supabase.createClient(C.url,C.key);
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const eur=n=>(n<0?"−":"")+"€"+Math.abs(Number(n||0)).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ago=t=>{ const s=(Date.now()-new Date(t))/1000; if(s<3600) return "just now"; if(s<86400) return Math.floor(s/3600)+"h ago"; const d=Math.floor(s/86400); return d===1?"yesterday":d<30?d+" days ago":new Date(t).toLocaleDateString("en-IE",{day:"numeric",month:"short"}); };
+const fdate=t=>{ const d=new Date(t); return `${DAY[d.getDay()].slice(0,3)} ${d.getDate()} ${MON[d.getMonth()]}`; };
+const empty=t=>`<p class="small muted">${t}</p>`;
+let ME=null, D={};
+
+/* verse of the day from bible.com (YouVersion), English and Malayalam together, through our Supabase function.
+   If it can't be reached: English from our own list, and no Malayalam (we never type scripture in from elsewhere). */
+const VOTD_URL="https://poplbglqrwwziwmuwwbx.supabase.co/functions/v1/smart-task";
+async function getVotd(lang){ try{ const r=await fetch(VOTD_URL+(lang==="ml"?"?lang=ml":"")); if(r.ok){ const j=await r.json(); if(j&&j.text) return j; } }catch(e){} return null; }
+async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getVotd("ml")]);
+  if(!en){ const d=new Date(), day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5), f=VERSES[day%VERSES.length];
+    en={text:f[1],reference:f[0],version:"KJV",link:"https://www.bible.com/verse-of-the-day",copyright:""}; ml=null; }
+  if(ml&&en.passage_id&&ml.passage_id!==en.passage_id) ml=null;
+  const q=t=>/^[\u2018\u201C"']/.test(t)?t:"\u201C"+t+"\u201D";
+  els.text.textContent=q(en.text); els.ref.textContent=en.reference.toUpperCase(); els.ver.textContent=en.version; els.link.href=en.link;
+  els.mlr.hidden=!ml;
+  if(ml){ els.ml.textContent=q(ml.text); els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
+  { const fit=(el,t,big,small,k)=>el.style.fontSize=`${Math.max(small,Math.min(big,big-(t.length-90)/k))}px`; fit(els.text,en.text,26,17,12); if(ml) fit(els.ml,ml.text,21,15,14); vcSetup(!!ml); }
+  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length; { const sp=$("v-crsep"); if(sp) sp.hidden=!cr.length; }
+  if(cr.length){ const d=document.createElement("details"), s=document.createElement("summary");
+    s.textContent="Scripture copyright"; s.style.cssText="cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px"; d.append(s);
+    cr.forEach(v=>{ const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:12px;line-height:1.5"; p.textContent=v.copyright; d.append(p); });
+    els.cr.append(d); } }
+/* verse card: hover (computer) or tap (phone) to turn it over to Malayalam */
+function vcSetup(hasMl){ const vc=$("vc"), sw=$("vc-sw"); if(!vc||!hasMl||vc.dataset.ready) return; vc.dataset.ready=1; vc.classList.add("has-ml"); sw.hidden=false;
+  const hover=matchMedia("(hover:hover)").matches; let pinned=null; vc.title=hover?"Hover for Malayalam":"Tap for Malayalam";
+  const show=l=>{ vc.classList.toggle("flip",l==="ml"); sw.classList.toggle("on-ml",l==="ml"); sw.querySelectorAll("[data-vl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vl===l));
+    vc.querySelector(".vc-en").setAttribute("aria-hidden",l==="ml"); vc.querySelector(".vc-ml").setAttribute("aria-hidden",l!=="ml"); };
+  const cur=()=>vc.classList.contains("flip")?"ml":"en";
+  if(hover){ vc.addEventListener("mouseenter",()=>{ if(!pinned) show("ml"); }); vc.addEventListener("mouseleave",()=>{ if(!pinned) show("en"); }); }
+  vc.addEventListener("click",()=>{ pinned=cur()==="en"?"ml":"en"; show(pinned); });
+  vc.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pinned=cur()==="en"?"ml":"en"; show(pinned); } });
+  sw.addEventListener("click",e=>{ const b=e.target.closest("[data-vl]"); if(b){ pinned=b.dataset.vl; show(pinned); } }); }
+const VERSES=[["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Proverbs 3:5-6","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."],["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["1 Thessalonians 5:16-18","Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you."],["Numbers 6:24-25","The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee."],["Lamentations 3:22-23","It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."]];
+
+async function start(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) return location.replace("index.html");
+  const { data } = await sb.rpc("me");
+  $("loading").hidden=true;
+  if(!data||!data.length) return requestFlow(session.user.email);
+  ME=data[0]; if(ME.role==="media") return location.replace("/quiz/host.html"); $("app").hidden=false;
+  window.SPF_ME=ME; if(window.SPFWorship) window.SPF_WINIT=SPFWorship.init(ME.email); if(window.SPFNotify) SPFNotify.init();
+  const staff=["treasurer","secretary","pastor","committee"].includes(ME.role);
+  document.body.classList.toggle("is-staff",staff);
+  /* only the treasurer sees the accounts before they're released */
+  const tr=ME.role==="treasurer"; document.body.classList.toggle("no-acc",!tr);
+  if(!tr){ const { data:st } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); document.body.classList.toggle("no-acc",!(st&&st.data&&st.data.release)); }
+  document.body.classList.toggle("is-admin",["treasurer","secretary"].includes(ME.role));
+  document.body.classList.toggle("is-tr",ME.role==="treasurer");
+  document.body.classList.toggle("has-office",["treasurer","secretary"].includes(ME.role));
+  if(["treasurer","secretary"].includes(ME.role)){ const { count } = await sb.from("access_requests").select("email",{count:"exact",head:true}).eq("status","pending");
+    const { count:c2 } = await sb.from("profile_changes").select("id",{count:"exact",head:true}).eq("status","pending");
+    const n=(count||0)+(c2||0); if(n){ const t=document.querySelector('.tabs [data-t="access"]'); t.innerHTML=`Access <span class="pin" style="margin-left:4px">${n}</span>`; $("ob-n").textContent=n; $("ob-n").hidden=false; } }
+  const first=(ME.name||ME.email).split(" ").filter(w=>!/^(bro|sis|pr|pastor)\.?$/i.test(w))[0]||"";
+  $("nm").textContent=ME.name||ME.email; $("av").textContent=(first[0]||"?").toUpperCase();
+  const now=new Date(), h=now.getHours();
+  $("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+first:"");
+  $("today").textContent=`${DAY[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
+  showVerse({text:$("v-text"),ref:$("v-ref"),ver:$("v-ver"),link:$("v-link"),cr:$("v-cr"),ml:$("v-ml"),mlr:$("v-mlr"),mlref:$("v-mlref"),mlver:$("v-mlver")});
+  await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge(),loadShare()]);
+  if(window.SPFNewYear) SPFNewYear.show(); if(window.SPFHome) SPFHome.run();
+}
+
+
+/* ---------- first sign-in: request access ---------- */
+async function requestFlow(email){
+  $("notlisted").hidden=false; document.querySelectorAll(".rq-email").forEach(e=>e.textContent=email);
+  const { data:r } = await sb.from("access_requests").select("name,status").eq("email",email.toLowerCase()).maybeSingle();
+  if(r){ $("rq-form").hidden=true; if(r.status==="declined") $("rq-no").hidden=false; else { $("rq-name").textContent=r.name.split(" ")[0]; $("rq-wait").hidden=false; } return; }
+  const { data:f } = await sb.rpc("family_choices");
+  $("rq-f").innerHTML=`<option value="">Choose your family</option>`+(f||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")+`<option value="other">My family isn't listed</option>`;
+  $("rq-f").addEventListener("change",()=>{ $("rq-ot-w").hidden=$("rq-f").value!=="other"; $("rq-ot").required=$("rq-f").value==="other"; });
+  $("rqf").addEventListener("submit",async e=>{ e.preventDefault(); const fam=$("rq-f").value;
+    const { error } = await sb.from("access_requests").insert({name:$("rq-n").value.trim(),phone:$("rq-p").value.trim()||null,family_id:fam&&fam!=="other"?fam:null,family_text:fam==="other"?$("rq-ot").value.trim():null});
+    if(error){ $("rq-msg").innerHTML="Something went wrong. Please try again.<br><span class=\"small muted\">Details for the church office: "+esc(error.message||error.code||"unknown")+"</span>"; console.error(error); return; }
+    const { data:me } = await sb.rpc("me"); if(me&&me.length) return location.reload();
+    $("rq-form").hidden=true; $("rq-name").textContent=$("rq-n").value.trim().split(" ")[0]; $("rq-wait").hidden=false; });
+}
+/* ---------- notices ---------- */
+/* the treasurer's year presentation, when he has shared it with members */
+let SHARE=null;
+async function loadShare(){ const { data } = await sb.from("settings").select("data").eq("id","share").maybeSingle(); const d=data&&data.data;
+  SHARE=d&&d.on&&d.cur?d:null; $("share-card").hidden=!SHARE; if(!SHARE) return;
+  $("share-t").textContent=`The ${SHARE.year} accounts, as presented to the general body`;
+  $("share-s").textContent=`Where the money came from and where it went, month by month. Kept up to date by the treasurer${SHARE.at?`, last updated ${new Date(SHARE.at).toLocaleDateString("en-IE",{day:"numeric",month:"long"})}`:""}.`; }
+$("share-go").addEventListener("click",()=>{ if(SHARE) SPFPresent.open(SHARE.cur,SHARE.prev,SHARE.year,{dues:SHARE.dues,bf:SHARE.bf,member:true}); });
+async function loadNotices(){
+  const { data } = await sb.from("notices").select("id,title,body,pinned,by_name,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false}).limit(20);
+  const staff=document.body.classList.contains("is-staff");
+  $("notices").innerHTML=(data||[]).map(n=>`<div class="row"><div class="grow"><b>${esc(n.title)}${n.pinned?'<span class="pin">Pinned</span>':""}</b><small>${esc(n.by_name||"Church office")} · ${ago(n.created_at)}</small></div>${staff?`<button class="link" data-dn="${n.id}">Remove</button>`:""}</div>`).join("")||empty("No notices right now.");
+}
+$("nf-open").addEventListener("click",()=>{ const f=$("nf"); f.hidden=!f.hidden; $("nf-open").textContent=f.hidden?"+ Post a notice":"Cancel"; if(!f.hidden) $("n-t").focus(); });
+$("nf").addEventListener("submit",async e=>{ e.preventDefault(); const t=$("n-t").value.trim(); if(!t) return;
+  const { error } = await sb.from("notices").insert({title:t,pinned:$("n-p").checked}); if(error) return alert("Couldn't post that notice.");
+  e.target.reset(); loadNotices(); });
+$("notices").addEventListener("click",async e=>{ const b=e.target.closest("[data-dn]"); if(!b||!confirm("Remove this notice?")) return; await sb.from("notices").delete().eq("id",b.dataset.dn); loadNotices(); });
+
+/* ---------- events ---------- */
+const posterUrl=p=>p?sb.storage.from("posters").getPublicUrl(p).data.publicUrl:"";
+async function loadEvents(){
+  const since=new Date(); since.setHours(0,0,0,0);
+  const { data } = await sb.from("events").select("*").gte("starts",since.toISOString()).order("starts");
+  D.events=data||[]; const staff=document.body.classList.contains("is-staff");
+  const dt=e=>{ const d=new Date(e.starts); return e.poster?`<img class="dt" src="${esc(posterUrl(e.poster))}" alt="Poster" data-full="${esc(posterUrl(e.poster))}">`:`<div class="dt">${d.getDate()}<small>${MON[d.getMonth()].toUpperCase()}</small></div>`; };
+  if($("home-ev")) $("home-ev").innerHTML=D.events.slice(0,3).map(e=>`<div class="row">${dt(e)}<div class="grow"><b>${esc(e.title)}</b><small>${fdate(e.starts)}${e.time_text?" · "+esc(e.time_text):""}</small></div></div>`).join("")||empty("Nothing planned yet.");
+  $("evlist").innerHTML=D.events.map(e=>`<div class="item ev">${dt(e)}<div><b style="font-size:17px">${esc(e.title)}</b><div class="small muted">${fdate(e.starts)}${e.time_text?" · "+esc(e.time_text):""}${e.venue?" · "+esc(e.venue):""}</div>${e.body?`<p style="margin-top:6px">${esc(e.body)}</p>`:""}<div>${e.public?'<span class="chip pub">On the website</span>':'<span class="chip">Members only</span>'}${e.featured?'<span class="chip gold">Featured</span>':""}</div></div>${staff?`<div class="acts"><button class="btn line sm" data-de="${e.id}">Remove</button></div>`:""}</div>`).join("")||empty("Nothing planned yet.");
+}
+$("ef").addEventListener("submit",async e=>{ e.preventDefault(); const go=$("e-go"); go.disabled=true; $("e-msg").textContent="Saving…";
+  try{
+    let poster=null; const f=$("e-img").files[0];
+    if(f){ if(f.size>8e6) throw new Error("That poster is over 8 MB. Please use a smaller image.");
+      const path=`${Date.now()}-${f.name.replace(/[^A-Za-z0-9.]/g,"_")}`;
+      const up=await sb.storage.from("posters").upload(path,f,{contentType:f.type}); if(up.error) throw up.error; poster=path; }
+    const starts=new Date(`${$("e-d").value}T${$("e-st").value||"10:00"}`).toISOString();
+    const { error } = await sb.from("events").insert({title:$("e-t").value.trim(),starts,time_text:$("e-tm").value.trim()||null,venue:$("e-v").value.trim()||null,body:$("e-b").value.trim()||null,public:$("e-pub").value==="1",featured:$("e-sp").value==="1",poster});
+    if(error) throw error;
+    e.target.reset(); $("e-st").value="10:00"; $("e-msg").textContent="Added."+($("e-pub").value==="1"?" It shows on the website too.":""); loadEvents();
+  }catch(err){ $("e-msg").textContent=err.message&&err.message.includes("MB")?err.message:"Couldn't save the event. Please try again."; }
+  go.disabled=false; });
+document.addEventListener("click",async e=>{
+  const d=e.target.closest("[data-de]"); if(d&&confirm("Remove this event?")){ await sb.from("events").delete().eq("id",d.dataset.de); loadEvents(); }
+  const p=e.target.closest("[data-full]"); if(p){ $("lb").querySelector("img").src=p.dataset.full; $("lb").showModal(); }
+  if(e.target.closest("[data-out]")){ await sb.auth.signOut(); location.replace("index.html"); }
+});
+$("lb").addEventListener("click",()=>$("lb").close());
+
+/* ---------- prayer ---------- */
+async function loadPrayer(){
+  const [{data:rows},{data:counts},{data:mine}] = await Promise.all([
+    sb.from("prayer").select("id,body,audience,by_name,anonymous,answered,created_at").order("created_at",{ascending:false}).limit(60),
+    sb.rpc("prayer_counts"), sb.rpc("my_prayer_ids")]);
+  const C2=Object.fromEntries((counts||[]).map(c=>[c.prayer_id,c])), M=new Set((mine||[]).map(x=>typeof x==="object"?Object.values(x)[0]:x));
+  const staff=document.body.classList.contains("is-staff");
+  $("prlist").innerHTML=(rows||[]).map(p=>{ const c=C2[p.id]||{n:0,mine:false}, own=M.has(p.id);
+    return `<div class="item pr${p.answered?" ans":""}"><div>${esc(p.body)}</div><div class="small muted" style="margin-top:4px">${esc(p.anonymous?"A member":p.by_name||"A member")} · ${ago(p.created_at)}${p.audience==="pastor"?" · Only Pastor sees this":""}${p.answered?" · Answered, praise God":""}</div>
+      <div class="acts"><button class="pray${c.mine?" on":""}" data-pray="${p.id}" data-on="${c.mine?1:0}">${c.mine?"Praying":"Pray"} · ${c.n}</button>${own&&!p.answered?`<button class="link" data-ans="${p.id}">Mark answered</button>`:""}${own||staff?`<button class="link" data-dp="${p.id}">Remove</button>`:""}</div></div>`; }).join("")||empty("No requests yet. Be the first to share one.");
+}
+$("pf").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("p-b").value.trim(); if(!b) return;
+  const { error } = await sb.from("prayer").insert({body:b,audience:$("p-a").value,anonymous:$("p-anon").checked});
+  if(error) return alert("Couldn't share that request. Please try again."); e.target.reset(); loadPrayer(); });
+$("prlist").addEventListener("click",async e=>{
+  const p=e.target.closest("[data-pray]"); if(p){ p.disabled=true; if(p.dataset.on==="1") await sb.from("prayer_support").delete().eq("prayer_id",p.dataset.pray).eq("email",ME.email); else await sb.from("prayer_support").insert({prayer_id:+p.dataset.pray}); return loadPrayer(); }
+  const a=e.target.closest("[data-ans]"); if(a){ await sb.from("prayer").update({answered:true}).eq("id",a.dataset.ans); return loadPrayer(); }
+  const d=e.target.closest("[data-dp]"); if(d&&confirm("Remove this request?")){ await sb.from("prayer").delete().eq("id",d.dataset.dp); loadPrayer(); }
+});
+
+/* ---------- birthdays ---------- */
+async function loadDays(){
+  const { data } = await sb.rpc("upcoming_days"); const t=new Date(); t.setHours(0,0,0,0);
+  const list=(data||[]).map(r=>{ const [m,d]=r.md.split("-").map(Number); let x=new Date(t.getFullYear(),m-1,d); if(x<t) x=new Date(t.getFullYear()+1,m-1,d); return {...r,x,off:Math.round((x-t)/864e5)}; })
+    .filter(r=>r.off<=14).sort((a,b)=>a.off-b.off);
+  const tile=r=>`<div class="bd${r.off===0?" now":""}"><span class="bdd">${r.off===0?"Today":r.off===1?"Tomorrow":`${r.x.getDate()} ${MON[r.x.getMonth()]}`}</span><b>${esc(r.name)}</b><small>${r.kind==="birthday"?(r.turns?`Turns ${r.turns}`:"Birthday"):"Anniversary"}</small>${r.off===0?`<button type="button" class="wish" data-wish="${esc(r.name)}|${r.kind}">Send wishes</button>`:""}</div>`;
+  window.SPF_DAYS=list;
+  const N=matchMedia("(max-width:520px)").matches?4:6, more=list.length-N;
+  $("bdays").innerHTML=list.length?`<div class="bdg">${list.slice(0,N).map(tile).join("")}</div>${more>0?`<details class="bdm"><summary>Show ${more} more</summary><div class="bdg">${list.slice(N).map(tile).join("")}</div></details>`:""}`:`<p class="small muted">None in the next two weeks.</p>`;
+}
+
+/* ---------- directory ---------- */
+const PH={}; // signed photo links, kept for the visit
+async function photoUrls(paths){ const need=[...new Set(paths.filter(p=>p&&!PH[p]))]; if(!need.length) return;
+  const { data } = await sb.storage.from("family-photos").createSignedUrls(need,3600); (data||[]).forEach(x=>{ if(x.signedUrl) PH[x.path]=x.signedUrl; }); }
+const mdTxt=m=>{ const M=["January","February","March","April","May","June","July","August","September","October","November","December"]; return m?`${+m.slice(3,5)} ${M[+m.slice(0,2)-1]}`:""; };
+const waNum=n=>{ let d=String(n||"").replace(/[^0-9+]/g,""); if(!d) return ""; if(d.startsWith("+")) d=d.slice(1); else if(d.startsWith("00")) d=d.slice(2); else if(d.startsWith("0")) d="353"+d.slice(1); else if(d.length===9&&d.startsWith("8")) d="353"+d; return d; };
+const IC={call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2.3 2.2 4.6 5 5.2l1-1.3-1.8-1-1 .7c-.9-.4-1.7-1.2-2.1-2.1l.7-1-1-1.8z"/></svg>'};
+const famPhone=f=>{ const ppl=f.people||[]; return f.phone||(ppl.find(p=>/^(husband|wife|single|self)$/i.test(p.role||"")&&p.phone)||ppl.find(p=>p.phone)||{}).phone||""; };
+const photoBox=(f,cls)=>f.photo&&PH[f.photo]?`<img class="${cls}" src="${esc(PH[f.photo])}" alt="${esc(f.name)}" loading="lazy">`:`<span class="${cls} noph"><img src="/assets/emblem.png" alt=""></span>`;
+async function loadDir(){
+  if(!D.dir){ const { data } = await sb.rpc("directory_list"); D.dir=data||[]; await photoUrls(D.dir.map(f=>f.photo)); }
+  const q=$("dq").value.trim().toLowerCase();
+  const tel=n=>n?`<a href="tel:${esc(String(n).replace(/[^0-9+]/g,""))}">${esc(n)}</a>`:"";
+  const strip=n=>(n||"").replace(/^(bro|sis|pr|pastor)\.?\s+/i,"").toLowerCase();
+  const match=f=>!q||f.name.toLowerCase().includes(q)||(f.people||[]).some(p=>(p.name||"").toLowerCase().includes(q));
+  const isP=f=>/pastor/i.test(f.id)||/^(pr|pastor)\b/i.test(f.name);
+  const all=D.dir.filter(match).sort((x,y)=>(isP(y)-isP(x))||strip(x.name).localeCompare(strip(y.name)));
+  const body=f=>{ const ppl=f.people||[], phones=new Set(ppl.map(p=>p.phone).filter(Boolean));
+    const fp=f.phone&&!phones.has(f.phone)?`<div class="fp">Family phone: ${tel(f.phone)}</div>`:"";
+    const where=f.eircode?`<a class="small muted" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.eircode+" Ireland")}" target="_blank" rel="noopener">${esc(f.eircode)} · Map</a>`:"";
+    const an=f.anniv?`<div class="fp">Wedding anniversary: <b>${mdTxt(f.anniv)}</b></div>`:"";
+    return `${fp}${an}${where}<div class="pl2">${ppl.map(p=>{ const away=p.lives&&!/^ireland$/i.test(p.lives)?` · lives in ${esc(p.lives)}`:"";
+      const age=p.months!=null&&p.months<12?` · ${p.months} month${p.months===1?"":"s"}`:p.age!=null&&p.age<18?` · ${p.age}`:"";
+      return `<div class="p"><div><b>${esc(p.name)}</b><small>${esc(p.role||"")}${age}${p.bday?` · Birthday ${mdTxt(p.bday)}`:""}${away}</small></div>${p.phone?tel(p.phone):""}</div>`; }).join("")}</div>`; };
+  D.dirBody=Object.fromEntries(all.filter(f=>f.listed).map(f=>[f.id,{f,html:body(f)}]));
+  const tick=`<svg class="vtick" viewBox="0 0 24 24" aria-label="Confirmed by family"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.09-1.34.25C14.79 2.4 13.49 1.5 12 1.5s-2.79.9-3.39 2.2c-.42-.16-.87-.25-1.34-.25-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.79 2.8 1.98 3.55-.1.38-.15.78-.15 1.2 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.6 1.3 1.9 2.2 3.39 2.2s2.79-.9 3.39-2.2c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.42-.05-.82-.15-1.2 1.19-.75 1.98-2.05 1.98-3.55z"/><path fill="#fff" d="M10.5 16.6 6.9 13l1.4-1.4 2.2 2.2 5.2-5.2 1.4 1.4z"/></svg>`;
+  D.tick=tick;
+  const who=f=>{ const n=(f.people||[]).map(p=>(p.name||"").split(" ")[0]).filter(Boolean); return n.length?esc(n.slice(0,4).join(", "))+(n.length>4?` +${n.length-4}`:""):""; };
+  const row=f=>{ if(!f.listed) return `<div class="pb off">${photoBox({name:f.name},"pbp")}<div class="pbt"><span class="dnm">${esc(f.name)}</span><small>Not shared yet</small></div>${isP(f)?'<span class="ptag">Pastor</span>':""}</div>`;
+    const ph=famPhone(f), wa=waNum(ph);
+    return `<div class="pb"><button type="button" class="pbm" data-fid="${esc(f.id)}">${photoBox(f,"pbp")}<span class="pbt"><span class="dnm">${esc(f.name)}${f.confirmed_at?tick:""}</span><small>${who(f)}</small><span class="pbx">${isP(f)?'<span class="ptag">Pastor</span>':""}<span class="vf">View family<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></span></span></button>
+      <span class="pba">${ph?`<a class="cb" href="tel:${esc(String(ph).replace(/[^0-9+]/g,""))}" aria-label="Call ${esc(f.name)}">${IC.call}<span>Call</span></a>`:""}${wa?`<a class="cb wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(f.name)}">${IC.wa}<span>WhatsApp</span></a>`:""}</span></div>`; };
+  const on=all.filter(f=>f.listed), off=all.filter(f=>!f.listed);
+  $("dir").innerHTML=all.length?`${on.length?`<p class="small muted dleg">${tick} means the family has checked and confirmed their details.</p><div class="pbl">${on.map(row).join("")}</div>`:""}
+    ${off.length?`<h2 class="sh" style="font-size:19px;margin-top:28px">Not shared yet</h2><p class="small muted" style="margin:-6px 0 10px">These families haven't added their details to the directory yet.${ME.family_id&&off.some(f=>f.id===ME.family_id)?` <a href="#" id="dir-me">Add yours</a>`:""}</p><div class="chips">${off.map(f=>`<span class="chipn" style="font-weight:600;color:var(--mute)">${esc(f.name)}</span>`).join("")}</div>`:""}`:empty(q?"No one matches that search.":"No families yet.");
+}
+$("dq").addEventListener("input",loadDir);
+$("dir").addEventListener("click",e=>{ if(e.target.id==="dir-me"){ e.preventDefault(); show("family"); } });
+$("dir").addEventListener("click",e=>{ const t=e.target.closest("[data-fid]"); if(!t) return; const x=D.dirBody[t.dataset.fid]; if(!x) return;
+  $("fd-photo").innerHTML=x.f.photo&&PH[x.f.photo]?`<img src="${esc(PH[x.f.photo])}" alt="${esc(x.f.name)}">`:"";
+  $("fd-name").innerHTML=esc(x.f.name)+(x.f.confirmed_at?D.tick:""); $("fd-badge").innerHTML=x.f.confirmed_at?`<span class="small muted">Confirmed by the family on ${new Date(x.f.confirmed_at).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}</span>`:"";
+  $("fd-body").innerHTML=x.html+(x.f.photo&&document.body.classList.contains("is-admin")?`<p style="margin-top:14px"><button class="link" data-rmph="${esc(x.f.id)}">Remove this family's photo</button></p>`:""); $("fdlg").showModal(); });
+$("fdlg").addEventListener("click",async e=>{ if(e.target.id==="fdlg"||e.target.closest(".fdx")) return $("fdlg").close();
+  const r=e.target.closest("[data-rmph]"); if(!r) return; const f=D.dir.find(x=>x.id===r.dataset.rmph); if(!f||!confirm(`Remove the photo of ${f.name} from the directory?`)) return;
+  const { error } = await sb.rpc("set_family_photo",{path:null,fam:f.id}); if(error) return alert("Couldn't remove it. "+error.message);
+  await sb.storage.from("family-photos").remove([f.photo]); $("fdlg").close(); D.dir=null; loadDir(); });
+
+/* ---------- dues (same rules as the treasurer's accounts app) ---------- */
+const DUE={ CONTRIB:"Family contribution" };
+const todayS=(()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })();
+const r2=v=>Math.round(v*100)/100;
+const MLONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const mLabel=m=>MLONG[+m.slice(5,7)-1]+" "+m.slice(0,4);
+const wActive=(w,m)=>typeof w==="string"||!w?(!w||w<=m):((!w.s||w.s<=m)&&(!w.u||m<=w.u));
+function dueMonths(y,from,until){ const curM=todayS.slice(0,7), out=[]; for(let i=1;i<=12;i++){ const m=y+"-"+String(i).padStart(2,"0"); if(m>=from&&m<=curM&&(!until||m<=until)) out.push(m); } return out; }
+function splitDues(items,S,F,from,y,until,workers,fund,sp,cfg){
+  const ms=dueMonths(y,from,until), ff=cfg.fundFrom||"", spOn=m=>sp&&sp.from&&m>=sp.from, has=v=>v!=null&&v!=="";
+  const subNeed=m=>spOn(m)&&has(sp.sub)?+sp.sub:S;
+  const spFundOn=m=>sp&&(sp.fundFrom||sp.from)&&m>=(sp.fundFrom||sp.from);
+  const fundRate=m=>spFundOn(m)&&has(sp.fund)?+sp.fund:(Array.isArray(workers)&&fund!=null?fund*workers.filter(w=>wActive(w,m)).length:F);
+  const fundNeed=m=>(ff&&m<ff)?0:fundRate(m);
+  const fundDue=ms.reduce((a,m)=>a+fundNeed(m),0), voluntary=fundDue===0;
+  let pool=0,arr=0,oth=0,bfVol=0;
+  for(const t of items){ if(!t.d.startsWith(String(y))) continue; const a=+t.amt||0;
+    if(t.cat==="Building fund") bfVol+=a;
+    if(["Subscription","Building fund","Tithe",DUE.CONTRIB].includes(t.cat)) pool+=a; else if(t.cat==="Arrears") arr+=a; else oth+=a; }
+  const subDue=ms.reduce((a,m)=>a+subNeed(m),0), subP=Math.min(pool,subDue), fundPd=Math.min(pool-subP,fundDue);
+  const fundTarget=voluntary?ms.reduce((a,m)=>a+fundRate(m),0):0;
+  const bfLeft=voluntary?Math.max(Math.min(pool-subP,fundTarget),Math.min(bfVol,pool-subP)):0, tithe=pool-subP-fundPd-bfLeft;
+  let rem=subP+fundPd, thru=null, all=ms.length>0;
+  for(const m of ms){ const need=subNeed(m)+fundNeed(m); if(rem+0.005>=need){ rem-=need; thru=m; } else { all=false; break; } }
+  return {n:ms.length,subDue,fundDue,subP:r2(subP),fundP:r2(fundPd+bfLeft),fundVol:voluntary,tithe:r2(tithe),arr:r2(arr),oth:r2(oth),short:r2(subDue+fundDue-subP-fundPd),thru,all}; }
+function duesFor(md){ const cfg={sub:100,subSingle:null,fund:50,from:"2026-01",fundFrom:"",...(md.dues||{})}, t=md.type||"family";
+  if(t==="wellwisher"||(t==="exmember"&&!md.left)) return null;
+  const Sstd=t==="single"?(cfg.subSingle??cfg.sub):+cfg.sub, workers=Array.isArray(md.workers)?md.workers:[], sp=md.special&&md.special.from?md.special:null;
+  const nowM=todayS.slice(0,7), from=md.joined&&md.joined>cfg.from?md.joined:cfg.from, until=t==="exmember"?md.left:null;
+  const S=(sp&&nowM>=sp.from&&sp.sub!=null&&sp.sub!=="")?+sp.sub:Sstd;
+  const F=(cfg.fundFrom&&nowM<cfg.fundFrom)?0:(sp&&nowM>=(sp.fundFrom||sp.from)&&sp.fund!=null&&sp.fund!=="")?+sp.fund:(+cfg.fund)*workers.filter(w=>wActive(w,nowM)).length;
+  return {cfg,S,Sstd,F,from,until,workers,fund:+cfg.fund,sp}; }
+const thruLabel=b=>b.n===0?"":b.all?"Paid up to date":b.thru?`Paid up to ${MON[+b.thru.slice(5,7)-1]} ${b.thru.slice(0,4)}`:"Nothing paid yet";
+const spText=sp=>{ if(!sp||!sp.from) return ""; const h=v=>v!=null&&v!==""; const L=[];
+  if(h(sp.sub)) L.push(+sp.sub?`${eur(+sp.sub)} subscription a month from ${mLabel(sp.from)}`:`no subscription from ${mLabel(sp.from)}`);
+  if(h(sp.fund)) L.push((+sp.fund?`${eur(+sp.fund)} building fund a month`:"no building fund")+` from ${mLabel(sp.fundFrom||sp.from)}`);
+  return L.length?"Special arrangement: "+L.join(", ")+".":""; };
+function renderDues(y){
+  D.gb=null; const md=D.md, du=md&&duesFor(md); if(!du){ $("g-dwrap").hidden=true; return; }
+  const b=splitDues(D.mine,du.Sstd,du.F,du.from,y,du.until,du.workers,du.fund,du.sp,du.cfg); D.gb=b; D.gdm=dueMonths(y,du.from,du.until);
+  if(b.n===0&&!b.subP&&!b.tithe){ $("g-dwrap").hidden=true; return; }
+  $("g-dwrap").hidden=false; $("g-dh").textContent=`Your dues for ${y}`;
+  $("g-dnote").textContent=`${eur(du.S)} subscription and ${eur(du.F)} building fund a month, for ${b.n} month${b.n===1?"":"s"} so far. Payments fill the subscription first, then the building fund, and anything above that counts as tithe. ${spText(du.sp)}`;
+  $("g-dues").innerHTML=`<div class="stat"><small>Subscription</small><b>${eur(b.subP)}</b><span>of ${eur(b.subDue)} due</span></div>
+    <div class="stat"><small>Building fund</small><b>${eur(b.fundP)}</b><span>${b.fundVol?"voluntary this year":"of "+eur(b.fundDue)+" due"}</span></div>
+    <div class="stat"><small>Tithe</small><b>${eur(b.tithe)}</b><span>above your dues</span></div>
+    <div class="stat ${b.short>0?"bad":"good"}"><small>Dues</small><b>${b.short>0?eur(b.short):"Paid"}</b><span>${esc(thruLabel(b))}${b.short>0?" · still to pay":""}</span></div>`; }
+
+/* ---------- my giving ---------- */
+async function loadGiving(){
+  if(!D.mine){ const { data } = ME.family_id ? await sb.from("tx").select("id,d,kind,amt,cat,note,via").eq("fam",ME.family_id).eq("kind","in").order("d",{ascending:false}) : {data:[]}; D.mine=data||[];
+    const yrs=[...new Set(D.mine.map(t=>t.d.slice(0,4)))].sort().reverse(); if(!yrs.includes(String(new Date().getFullYear()))) yrs.unshift(String(new Date().getFullYear()));
+    $("g-yr").innerHTML=yrs.map(y=>`<option>${y}</option>`).join(""); }
+  if(D.md===undefined){ const { data } = await sb.rpc("my_dues"); D.md=data||null; }
+  $("g-sub").textContent=ME.family_name?`${ME.family_name}`:"Your email isn't linked to a family yet. Ask the treasurer.";
+  const y=$("g-yr").value, rows=D.mine.filter(t=>t.d.startsWith(y)); renderDues(y);
+  const by={}; rows.filter(t=>t.cat!=="Passed on").forEach(t=>by[t.cat||"Other"]=(by[t.cat||"Other"]||0)+Number(t.amt));
+  const total=rows.filter(t=>t.cat!=="Passed on").reduce((s,t)=>s+Number(t.amt),0);
+  $("g-stats").innerHTML=`<div class="stat"><small>Given in ${y}</small><b>${eur(total)}</b></div>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><b>${eur(v)}</b></div>`).join("");
+  $("g-rows").innerHTML=rows.map(t=>`<tr><td>${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short"})}</td><td>${t.via==="cash"?"Cash":t.via==="bank"?"Bank":esc(t.via||"")}</td><td class="n ${t.cat==="Passed on"?"muted":"in"}">${eur(t.amt)}${t.cat==="Passed on"?`<div class="small muted" style="font-weight:400">${esc(t.note||"Passed on")}. Not counted as your giving.</div>`:""}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">Nothing recorded for ${y} yet.</td></tr>`;
+}
+$("g-yr").addEventListener("change",loadGiving);
+
+/* ---------- accounts ---------- */
+async function loadAccounts(){
+  if(!D.tx){ const { data } = await sb.from("tx").select("id,d,kind,amt,cat,note,via,fam,move_from").order("d",{ascending:false}).limit(5000); D.tx=(data||[]).map(t=>({...t,amt:+t.amt}));
+    const { data:s } = await sb.from("settings").select("data").eq("id","main").maybeSingle(); D.set=(s&&s.data)||{};
+    const { data:fn } = await sb.from("families").select("id,name"); D.fname=Object.fromEntries((fn||[]).map(f=>[f.id,f.name]));
+    const months=[...new Set(D.tx.map(t=>t.d.slice(0,7)))];
+    $("a-m").innerHTML=`<option value="">All months</option>`+months.map(m=>`<option value="${m}">${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("");
+    $("a-c").innerHTML=`<option value="">All categories</option>`+[...new Set(D.tx.map(t=>t.cat).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+    renderAccTop(); }
+  const m=$("a-m").value, k=$("a-k").value, c=$("a-c").value, rows=D.tx.filter(t=>(!m||t.d.startsWith(m))&&(!k||t.kind===k)&&(!c||t.cat===c));
+  const tin=rows.filter(t=>t.kind==="in").reduce((s,t)=>s+t.amt,0), tout=rows.filter(t=>t.kind==="out").reduce((s,t)=>s+t.amt,0);
+  $("a-stats").innerHTML=`<div class="stat"><small>Money in</small><b class="in">${eur(tin)}</b></div><div class="stat"><small>Money out</small><b class="out">${eur(tout)}</b></div><div class="stat"><small>${rows.length} entries</small><b>${eur(tin-tout)}</b></div>`;
+  $("a-rows").innerHTML=rows.slice(0,800).map(t=>`<tr><td style="white-space:nowrap">${new Date(t.d).toLocaleDateString("en-IE",{day:"numeric",month:"short",year:"2-digit"})}</td><td><b style="font-weight:600">${t.fam?esc(D.fname[t.fam]||t.fam):t.kind==="move"?'<span class="muted" style="font-weight:400">Transfer</span>':t.kind==="out"?'<span class="muted" style="font-weight:400">Expense</span>':'<span class="muted" style="font-weight:400">General</span>'}</b></td><td>${t.kind==="move"?"Cash to bank":esc(t.cat||"")}</td><td class="small">${esc(t.note&&t.note!==t.cat?t.note:"")}</td><td class="small">${t.kind==="move"?(t.move_from==="bank"?"Bank → cash":"Cash → bank"):t.via==="cash"?"Cash":"Bank"}</td><td class="n in">${t.kind==="in"?eur(t.amt):""}</td><td class="n out">${t.kind==="out"?eur(t.amt):""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Nothing to show.</td></tr>`;
+}
+function renderAccTop(){
+  const S=D.set, staff=document.body.classList.contains("is-tr"), rel=S.release, last=D.tx.reduce((mx,t)=>t.d>mx?t.d:mx,"");
+  const ld=d=>d?new Date(d).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"}):"";
+  $("a-sub").textContent=(staff?"Everything the treasurer has recorded":"The church accounts as released by the treasurer")+(last?`, up to ${ld(last)}.`:".")+(S.openDate?` Figures start on ${ld(S.openDate)}, when Febin took over as treasurer.`:"");
+  let bank=+S.openBank||0, cash=+S.openCash||0;
+  for(const t of D.tx){ if(S.openDate&&t.d<S.openDate) continue; if(t.kind==="move"){ if(t.move_from==="bank"){ bank-=t.amt; cash+=t.amt; } else { cash-=t.amt; bank+=t.amt; } continue; } const sg=t.kind==="in"?1:-1; if(t.via==="bank") bank+=sg*t.amt; else cash+=sg*t.amt; }
+  $("a-bal").innerHTML=`<div class="stat"><small>In the bank</small><b>${eur(bank)}</b></div><div class="stat"><small>Cash in hand</small><b>${eur(cash)}</b></div><div class="stat"><small>Total held</small><b>${eur(bank+cash)}</b></div>`;
+  const Y={}; for(const t of D.tx){ if(t.kind==="move") continue; const y=t.d.slice(0,4), o=Y[y]||(Y[y]={in:{},out:{}}); o[t.kind][t.cat||"Other"]=(o[t.kind][t.cat||"Other"]||0)+t.amt; }
+  const ys=Object.keys(Y).sort(); let open=(+S.openBank||0)+(+S.openCash||0); const P=[];
+  for(const y of ys){ const d=Y[y], ti=Object.values(d.in).reduce((a,v)=>a+v,0), to=Object.values(d.out).reduce((a,v)=>a+v,0);
+    const lbl=y==="2025"&&S.openDate&&S.openDate.startsWith("2025-09")?"Sep to Dec 2025":y; P.push({lbl,y,open,inc:d.in,out:d.out,ti,to,close:open+ti-to}); open=open+ti-to; }
+  const cur=String(new Date().getFullYear());
+  $("a-yrs").innerHTML=P.map(p=>`<div class="card yc"><h3>${esc(p.lbl)} <span class="chip${p.y===cur?" pub":""}">${p.y===cur?"this year":"closed"}</span></h3>
+    <div class="ln"><span>Opening balance</span><span>${eur(p.open)}</span></div>
+    ${Object.entries(p.inc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="ln mu"><span>${esc(k)}</span><span>${eur(v)}</span></div>`).join("")}
+    <div class="ln tot"><span>Total in</span><span class="in">${eur(p.ti)}</span></div><div class="ln tot"><span>Total out</span><span class="out">${eur(p.to)}</span></div>
+    <div class="ln cl"><span>Closing balance</span><span>${eur(p.close)}</span></div></div>`).join("");
+  const pal=["#BCD4CC","#5E9488","#002F45"], col=i=>pal[(pal.length-P.length+i+pal.length*3)%pal.length];
+  $("a-lg").innerHTML=P.map((p,i)=>`<span><i style="background:${col(i)}"></i>${esc(p.lbl)}</span>`).join("");
+  const cats=[...new Set(P.flatMap(p=>Object.keys(p.out)))], mx=Math.max(1,...P.flatMap(p=>Object.values(p.out))), lp=P[P.length-1]||{out:{}};
+  cats.sort((a,b)=>(lp.out[b]||0)-(lp.out[a]||0));
+  $("a-cats").innerHTML=cats.map(c=>`<div class="cc"><span>${esc(c)}</span><div>${P.map((p,i)=>{ const v=p.out[c]||0; return `<div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col(i)}"></i><small>${v?eur(v):"–"}</small></div>`; }).join("")}</div></div>`).join("")||empty("No spending recorded.");
+}
+$("a-m").addEventListener("change",loadAccounts); $("a-k").addEventListener("change",loadAccounts); $("a-c").addEventListener("change",loadAccounts);
+
+/* ---------- printing ---------- */
+$("g-print").addEventListener("click",async()=>{ const y=$("g-yr").value, b=D.gb, btn=$("g-print"); btn.disabled=true; btn.textContent="One moment…";
+  const R=async yr=>{ const { data } = await sb.rpc("acct_report",{p_from:yr+"-01-01",p_to:yr+"-12-31"}); return data&&SPFPrint.monthsIn(data)?data:null; };
+  const cur=await R(y), prev=await R(+y-1); btn.disabled=false; btn.textContent="Print";
+  const rows=D.mine.filter(t=>t.d.startsWith(y));
+  SPFPrint.giving({glance:SPFPrint.famGlance({year:y,rows,due:b&&D.gdm&&D.gdm.length?{months:D.gdm,thru:b.thru}:null,prevRows:D.mine.filter(t=>t.d.startsWith(String(+y-1))),cur,prev}),family:ME.family_name||ME.name||"", year:y, by:ME.name||ME.email,
+    dues:b&&(b.n||b.subP||b.tithe)?{subP:b.subP,subDue:b.subDue,fundP:b.fundP,fundDue:b.fundDue,fundVol:b.fundVol,tithe:b.tithe,short:b.short,thru:thruLabel(b)}:null,
+    rows:D.mine.filter(t=>t.d.startsWith(y)).slice().sort((a,c)=>a.d.localeCompare(c.d))}); });
+$("a-print").addEventListener("click",()=>{ const S=D.set||{}, start=(S.openDate||"2025-09-01").slice(0,4), cy=new Date().getFullYear(), ys=[];
+  for(let y=cy;y>=+start;y--) ys.push(String(y));
+  $("pr-y").innerHTML=ys.map(y=>`<option>${y}</option>`).join(""); prMonths();
+  const rel=S.release; $("pr-note").textContent=document.body.classList.contains("is-tr")?"Shows names, since you're the treasurer.":rel?`Money out is listed item by item. Money in shows names up to ${new Date(rel).toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}, when the treasurer released the accounts; after that only totals by category.`:"Money out is listed item by item. Money in shows totals by category, without names.";
+  $("pr-msg").textContent=""; $("prdlg").showModal(); });
+function prMonths(){ const y=$("pr-y").value; $("pr-m").innerHTML=`<option value="">Whole year</option>`+MON.map((m,i)=>`<option value="${y}-${String(i+1).padStart(2,"0")}">${m}</option>`).join(""); prGl(); }
+const prK=()=>($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"";
+function prGl(){ $("pr-glw").hidden=!!($("pr-m").value||prK()); }
+$("pr-y").addEventListener("change",prMonths); $("pr-m").addEventListener("change",prGl);
+$("prdlg").addEventListener("click",e=>{ if(e.target.id==="prdlg"||e.target.closest(".fdx")) $("prdlg").close(); });
+$("pr-k").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; $("pr-k").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); prGl(); });
+$("pr-show").addEventListener("click",async()=>{ const y=$("pr-y").value, m=$("pr-m").value, k=($("pr-k").querySelector("[aria-pressed=true]")||{}).dataset.k||"", S=D.set||{};
+  const P=SPFPrint.period(y,m,S.openDate); $("pr-msg").textContent="Getting the figures…"; $("pr-show").disabled=true;
+  const { data:r, error } = await sb.rpc("acct_report",{p_from:P.from,p_to:P.to}); $("pr-show").disabled=false;
+  if(error||!r){ $("pr-msg").textContent="Couldn't get the figures. Please try again."; return; }
+  let gl=""; if(!m&&!k&&$("pr-gl").checked){ const py=+y-1, { data:pv } = await sb.rpc("acct_report",{p_from:py+"-01-01",p_to:py+"-12-31"}); gl=SPFPrint.glance(r,pv&&SPFPrint.monthsIn(pv)?pv:null,y); }
+  $("prdlg").close(); const word={"":"Income and spending",in:"Income",out:"Spending"}[k], num=a=>(a||[]).map(x=>({...x,total:+x.total,amt:+x.amt}));
+  const bal=b=>({bank:+b.bank,cash:+b.cash});
+  SPFPrint.report({title:word, period:SPFPrint.period(y,m,r.start).label, by:ME.name||ME.email, layout:"both", glance:gl,
+    open:bal(r.open), close:bal(r.close), incCats:num(r.inc), outCats:num(r.outc),
+    inc:k==="out"?null:(r.named?num(r.gifts):[]), names:!!r.named, out:k==="in"?null:num(r.out),
+    incNote:k==="out"?"":r.named?"":"Money in is shown as totals by category. Names are only shown once the treasurer releases the accounts for this period.",
+    file:`SPF ${word} ${m||y}`}); });
+
+/* ---------- access ---------- */
+const ROLES=[["member","Member"],["committee","Committee"],["pastor","Pastor"],["secretary","Secretary"],["treasurer","Treasurer"],["media","Media (projector only)"]];
+async function loadAccess(){
+  const canT=ME.role==="treasurer", opts=ROLES.filter(r=>canT||r[0]!=="treasurer");
+  if(!D.fams){ const { data } = await sb.from("families").select("id,name").eq("active",true).order("name"); D.fams=data||[];
+    $("m-f").innerHTML=`<option value="">Not linked yet</option>`+D.fams.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+    $("m-r").innerHTML=opts.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join(""); }
+  const { data } = await sb.from("members").select("email,name,role,family_id,quiz_team,worship").order("name"); D.people=data||[];
+  const { data:pc } = await sb.from("profile_changes").select("*").order("requested_at",{ascending:false}).limit(80);
+  const fnm=Object.fromEntries(D.fams.map(f=>[f.id,f.name])), pcs=pc||[], open=pcs.filter(c=>c.status==="pending");
+  $("chg-card").hidden=!open.length;
+  $("chg").innerHTML=open.map(c=>`<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:240px"><b>${esc(c.person_name||"")} · ${esc(fnm[c.family_id]||c.family_id)}</b><small>Now: ${esc(wtxt(c.old_value))}<br>Asking for: <b>${esc(wtxt(c.new_value))}</b><br>By ${esc(c.requested_by||"")} · ${ago(c.requested_at)}</small></div><button class="btn sm" data-cok="${c.id}">Approve</button><button class="link" data-cno="${c.id}">Decline</button></div>`).join("");
+  const { data:ar } = await sb.from("access_requests").select("email,name,status,decided_by,decided_at").neq("status","pending").order("decided_at",{ascending:false}).limit(40);
+  const H=[...pcs.filter(c=>c.status!=="pending").map(c=>({t:c.decided_at,txt:`${c.status==="approved"?"Approved":c.status==="declined"?"Declined":"Withdrawn"}: ${c.person_name} (${fnm[c.family_id]||c.family_id}) ${wtxt(c.new_value)}`,by:c.decided_by,note:c.note})),
+    ...(ar||[]).map(a=>({t:a.decided_at,txt:`Access ${a.status}: ${a.name} (${a.email})`,by:a.decided_by}))].filter(h=>h.t).sort((a,b)=>b.t.localeCompare(a.t));
+  $("hist").innerHTML=H.map(h=>`<div class="row"><div class="grow"><b style="font-weight:600">${esc(h.txt)}</b><small>${esc(h.by||"")} · ${new Date(h.t).toLocaleString("en-IE",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}${h.note?" · “"+esc(h.note)+"”":""}</small></div></div>`).join("")||empty("Nothing decided yet.");
+  const { data:pr } = await sb.from("access_requests").select("*").eq("status","pending").order("created_at");
+  $("pend-card").hidden=!(pr&&pr.length);
+  $("pend").innerHTML=(pr||[]).map(r=>`<div class="row" style="flex-wrap:wrap"><div class="grow" style="min-width:220px"><b>${esc(r.name)}</b><small>${esc(r.email)}${r.phone?" · "+esc(r.phone):""} · asked ${ago(r.created_at)}${r.family_text?`<br>Says their family is: <b>${esc(r.family_text)}</b>`:""}</small></div>
+    <select class="role" data-pf="${esc(r.email)}"><option value="">No family yet</option>${D.fams.map(f=>`<option value="${esc(f.id)}"${f.id===r.family_id?" selected":""}>${esc(f.name)}</option>`).join("")}</select>
+    <button class="btn sm" data-ok="${esc(r.email)}">Approve</button><button class="link" data-no="${esc(r.email)}">Decline</button></div>`).join("");
+  const fn=Object.fromEntries(D.fams.map(f=>[f.id,f.name])), q=$("mq").value.trim().toLowerCase();
+  $("m-rows").innerHTML=D.people.filter(m=>!q||(m.name||"").toLowerCase().includes(q)||m.email.includes(q)).map(m=>{
+    const locked=m.email===ME.email||(m.role==="treasurer"&&!canT);
+    return `<tr><td><b style="font-weight:600">${esc(m.name||"")}</b></td><td class="small">${esc(m.email)}</td><td><select class="role" data-mf="${esc(m.email)}"><option value="">Not linked</option>${D.fams.map(f=>`<option value="${esc(f.id)}"${f.id===m.family_id?" selected":""}>${esc(f.name)}</option>`).join("")}</select></td>
+      <td>${locked?esc((ROLES.find(r=>r[0]===m.role)||[,m.role])[1]):`<select class="role" data-mr="${esc(m.email)}">${opts.map(r=>`<option value="${r[0]}"${r[0]===m.role?" selected":""}>${r[1]}</option>`).join("")}</select>`}</td>
+      <td>${m.role==="pastor"?'<span class="small muted">yes, as pastor</span>':m.role==="media"?'<span class="small muted">runs it only</span>':`<input type="checkbox" data-mq="${esc(m.email)}" ${m.quiz_team?"checked":""} style="width:18px;height:18px" aria-label="Writes quizzes">`}</td>
+      <td>${m.role==="media"?"":`<select class="role" data-mw="${esc(m.email)}" aria-label="Worship team for ${esc(m.name||m.email)}"><option value="" ${!m.worship?"selected":""}>No</option><option value="team" ${m.worship==="team"?"selected":""}>Team</option><option value="coord" ${m.worship==="coord"?"selected":""}>Coordinator</option></select>`}</td>
+      <td>${locked?"":`<button class="link" data-mx="${esc(m.email)}">Remove</button>`}</td></tr>`; }).join("")||`<tr><td colspan="7" class="muted">No one yet.</td></tr>`;
+}
+$("mf").addEventListener("submit",async e=>{ e.preventDefault();
+  const email=$("m-e").value.trim().toLowerCase();
+  if(D.people.some(m=>m.email===email)){ $("m-msg").textContent="That email is already on the list."; return; }
+  const { error } = await sb.from("members").insert({email,name:$("m-n").value.trim(),role:$("m-r").value,family_id:$("m-f").value||null});
+  $("m-msg").textContent=error?"Couldn't add that person. Please check the email and try again.":`Added. ${email} can sign in now at shalomprayerfellowship.ie/members`;
+  if(!error){ e.target.reset(); loadAccess(); } });
+$("m-rows").addEventListener("change",async e=>{
+  const f=e.target.closest("[data-mf]"); if(f){ const { error } = await sb.from("members").update({family_id:f.value||null}).eq("email",f.dataset.mf); if(error) alert("Couldn't link that family."); else { D.mine=null; } return loadAccess(); }
+  const mw=e.target.closest("[data-mw]"); if(mw){ const { error } = await sb.from("members").update({worship:mw.value||null}).eq("email",mw.dataset.mw); if(error) alert("Couldn't change that."); return loadAccess(); }
+  const qt=e.target.closest("[data-mq]"); if(qt){ const { error } = await sb.from("members").update({quiz_team:qt.checked}).eq("email",qt.dataset.mq); if(error) alert("Couldn't change that."); return loadAccess(); }
+  const s=e.target.closest("[data-mr]"); if(!s) return;
+  const { error } = await sb.from("members").update({role:s.value}).eq("email",s.dataset.mr); if(error) alert("Couldn't change that role."); loadAccess(); });
+$("m-rows").addEventListener("click",async e=>{ const b=e.target.closest("[data-mx]"); if(!b||!confirm(`Remove access for ${b.dataset.mx}? They won't be able to sign in any more.`)) return;
+  await sb.from("members").delete().eq("email",b.dataset.mx); loadAccess(); });
+$("mq").addEventListener("input",loadAccess);
+$("chg").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cok],[data-cno]"); if(!b) return; const ok=!!b.dataset.cok, id=+(b.dataset.cok||b.dataset.cno);
+  const why=ok?"":prompt("Reason for declining (optional):","");
+  if(!ok&&why===null) return; b.disabled=true;
+  const { error } = await sb.rpc("decide_change",{change_id:id,approve:ok,why:why||null}); if(error) alert(error.message); loadAccess(); });
+$("pend").addEventListener("click",async e=>{
+  const ok=e.target.closest("[data-ok]"); if(ok){ ok.disabled=true; const fam=$("pend").querySelector(`[data-pf="${CSS.escape(ok.dataset.ok)}"]`).value;
+    const { error } = await sb.rpc("approve_request",{req:ok.dataset.ok,fam}); if(error) alert("Couldn't approve that request."); return loadAccess(); }
+  const no=e.target.closest("[data-no]"); if(no&&confirm("Decline this request? They won't get access.")){ await sb.from("access_requests").update({status:"declined",decided_by:ME.email,decided_at:new Date().toISOString()}).eq("email",no.dataset.no); loadAccess(); }
+});
+
+/* ---------- update-your-details banner ---------- */
+async function checkNudge(){
+  if(!ME.family_id) return; let later=false; try{ later=sessionStorage.getItem("spf-nudge")==="later"; }catch(e){}
+  if(later) return;
+  const { data:p } = await sb.from("profiles").select("consent").eq("family_id",ME.family_id).maybeSingle();
+  const c=(p&&p.consent)||{}, by=c.by, at=c.at?new Date(c.at):null, old=at&&(Date.now()-at)>365*864e5;
+  if(by&&!old) return $("nudge").hidden=true;
+  $("nudge-t").innerHTML=old?"<b>It's been a while.</b> Please check your family's details are still right, so the church can stay in touch.":"<b>Help us keep in touch.</b> Please check your family's details and choose whether to share them in the church directory. It takes two minutes.";
+  $("nudge").hidden=false;
+}
+$("nudge-go").addEventListener("click",()=>show("family"));
+$("nudge-x").addEventListener("click",()=>{ $("nudge").hidden=true; try{ sessionStorage.setItem("spf-nudge","later"); }catch(e){} });
+
+/* ---------- my family ---------- */
+const ROLES_P=["Husband","Wife","Son","Daughter","Father","Mother","Self","Other"];
+function personHtml(p={}){ const o=(v,l)=>`<option${v===l?" selected":""}>${l}</option>`;
+  const pend=(D.pend||[]).find(c=>c.person_pid===p.pid), W=pend?pend.new_value:{working:!!p.working,wsince:p.wsince||"",wuntil:p.wuntil||""};
+  return `<div class="person" data-pid="${esc(p.pid||"")}"><button type="button" class="link rm">Remove</button>
+  <div class="form">
+    <label class="field w2">Name<input data-k="name" value="${esc(p.name||"")}" maxlength="80"></label>
+    <label class="field">Role<select data-k="role">${["",...ROLES_P].map(r=>o(p.role||"",r)).join("")}</select></label>
+    <label class="field">Date of birth<input data-k="dob" type="date" value="${esc(p.dob||"")}"></label>
+    <label class="field">Phone<input data-k="phone" type="tel" value="${esc(p.phone||"")}" maxlength="25"></label>
+    <label class="field">Email<input data-k="email" type="email" value="${esc(p.email||"")}" maxlength="120"></label>
+    <label class="field">Lives in<select data-k="lives">${["Ireland","India","UK","Other"].map(l=>o(p.lives||"Ireland",l)).join("")}</select></label>
+    <label class="field">Gender<select data-k="gender">${["","Male","Female"].map(g=>o(p.gender||"",g)).join("")}</select></label>
+  </div>
+  <div class="work">
+    <label class="wk"><input type="checkbox" data-w="working"${W.working?" checked":""}> Working</label>
+    <label class="field">From<input data-w="wsince" type="month" value="${esc(W.wsince||"")}"></label>
+    <label class="field">Until (leave empty if still working)<input data-w="wuntil" type="month" value="${esc(W.wuntil||"")}"></label>
+    <p class="small ${pend?"pend":"muted"}">${pend?`Waiting for the treasurer or secretary to approve: ${esc(wtxt(pend.new_value))}. Currently recorded: ${esc(wtxt(pend.old_value))}.`:"Stopped working? Keep the box ticked and set the Until month, so your dues stop from the right month. Changes are checked by the treasurer or secretary before they count."}</p>
+  </div></div>`; }
+const MONTH=m=>m?`${MON[+m.slice(5,7)-1]} ${m.slice(0,4)}`:"";
+const wtxt=v=>!v?"":v.working?`working${v.wsince?" from "+MONTH(v.wsince):""}${v.wuntil?" until "+MONTH(v.wuntil):""}`:`not working${v.wuntil?" (stopped "+MONTH(v.wuntil)+")":""}`;
+async function loadFamily(){
+  if(!ME.family_id){ $("fam-none").hidden=false; return; }
+  const { data:p } = await sb.from("profiles").select("*").eq("family_id",ME.family_id).maybeSingle();
+  const { data:pc } = await sb.from("profile_changes").select("*").eq("family_id",ME.family_id).eq("status","pending"); D.pend=pc||[];
+  const P=p||{}; $("ff").hidden=false; D.myPhoto=P.photo||null; await photoUrls([D.myPhoto]); drawMyPhoto(); $("ff-name").textContent=ME.family_name||"Your family";
+  $("f-phone").value=P.phone||""; $("f-email").value=P.email||""; $("f-eir").value=P.eircode||""; $("f-addr").value=P.address||""; $("f-anniv").value=P.anniv||"";
+  $("f-consent").checked=!!(P.consent&&P.consent.given);
+  /* someone under 16 can update the details but can't give or withdraw consent */
+  const me=(P.people||[]).find(x=>(x.email||"").toLowerCase()===(ME.email||"").toLowerCase()&&x.dob), age=me?Math.floor((Date.now()-new Date(me.dob+"T00:00:00"))/(365.2425*864e5)):99;
+  $("f-consent").disabled=age<16; $("f-cminor").hidden=!(age<16);
+  $("f-people").innerHTML=(P.people&&P.people.length?P.people:[{}]).map(personHtml).join("");
+}
+function drawMyPhoto(){ $("fphc").hidden=false; const u=D.myPhoto&&PH[D.myPhoto];
+  $("fph-pv").innerHTML=u?`<img class="pv" src="${esc(u)}" alt="Our family photo">`:`<span class="pv noph"><img src="/assets/emblem.png" alt=""></span>`;
+  $("fph-lbl").textContent=u?"Change photo":"Add a family photo"; $("fph-rm").hidden=!u; }
+/* crop to a 4:3 frame the family chooses: drag to move, slider, wheel or pinch to zoom */
+function cropPhoto(bmp){ return new Promise(done=>{
+  const dlg=$("cropdlg"), cv=$("crop-cv"), z=$("crop-z"), ctx=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
+  dlg.showModal(); const W=cv.clientWidth, H=Math.round(W*3/4); cv.style.height=H+"px"; cv.width=W*dpr; cv.height=H*dpr;
+  const base=Math.max(W/bmp.width,H/bmp.height); let zoom=1, cx=bmp.width/2, cy=bmp.height/2; z.value=1;
+  const clamp=()=>{ const sc=base*zoom, hw=W/2/sc, hh=H/2/sc; cx=Math.min(Math.max(cx,hw),bmp.width-hw); cy=Math.min(Math.max(cy,hh),bmp.height-hh); };
+  const draw=()=>{ clamp(); const sc=base*zoom; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.drawImage(bmp,W/2-cx*sc,H/2-cy*sc,bmp.width*sc,bmp.height*sc);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; for(const t of [1/3,2/3]){ ctx.beginPath(); ctx.moveTo(W*t,0); ctx.lineTo(W*t,H); ctx.moveTo(0,H*t); ctx.lineTo(W,H*t); ctx.stroke(); } };
+  const pts=new Map(); let pinch=0;
+  const down=e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); cv.style.cursor="grabbing"; };
+  const move=e=>{ if(!pts.has(e.pointerId)) return; const [px,py]=pts.get(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){ const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) zoom=Math.min(3,Math.max(1,zoom*d/pinch)); pinch=d; z.value=zoom; }
+    else { const sc=base*zoom; cx-=(e.clientX-px)/sc; cy-=(e.clientY-py)/sc; } draw(); };
+  const up=e=>{ pts.delete(e.pointerId); pinch=0; cv.style.cursor="grab"; };
+  const wheel=e=>{ e.preventDefault(); zoom=Math.min(3,Math.max(1,zoom*(e.deltaY<0?1.08:1/1.08))); z.value=zoom; draw(); };
+  const slide=()=>{ zoom=+z.value; draw(); };
+  const finish=ok=>{ cv.removeEventListener("pointerdown",down); cv.removeEventListener("pointermove",move); cv.removeEventListener("pointerup",up); cv.removeEventListener("pointercancel",up); cv.removeEventListener("wheel",wheel); z.removeEventListener("input",slide);
+    $("crop-ok").onclick=$("crop-no").onclick=null; dlg.onclose=null; dlg.close();
+    if(!ok) return done(null);
+    const OW=Math.min(1200,Math.round(W/(base*zoom))*1||1200), OH=Math.round(OW*3/4), o=document.createElement("canvas"); o.width=OW; o.height=OH;
+    const sc=base*zoom*OW/W; o.getContext("2d").drawImage(bmp,OW/2-cx*sc,OH/2-cy*sc,bmp.width*sc,bmp.height*sc); o.toBlob(b=>done(b),"image/jpeg",.86); };
+  cv.addEventListener("pointerdown",down); cv.addEventListener("pointermove",move); cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up); cv.addEventListener("wheel",wheel,{passive:false}); z.addEventListener("input",slide);
+  $("crop-ok").onclick=()=>finish(true); $("crop-no").onclick=()=>finish(false); dlg.onclose=()=>finish(false); draw(); }); }
+$("fph-in").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; $("fph-msg").textContent="Opening…";
+  let bmp; try{ bmp=await createImageBitmap(f); }catch(_){ $("fph-msg").textContent="That photo type can't be opened here. Try a JPG or PNG, or upload it from your phone."; return; }
+  $("fph-msg").textContent=""; const blob=await cropPhoto(bmp); if(!blob) return; $("fph-msg").textContent="Uploading…";
+  try{ const path=`${ME.family_id}/${Date.now()}.jpg`, old=D.myPhoto;
+    const up=await sb.storage.from("family-photos").upload(path,blob,{contentType:"image/jpeg"}); if(up.error) throw up.error;
+    const { error } = await sb.rpc("set_family_photo",{path}); if(error) throw error;
+    if(old) await sb.storage.from("family-photos").remove([old]);
+    D.myPhoto=path; D.dir=null; await photoUrls([path]); drawMyPhoto(); $("fph-msg").textContent="Saved.";
+  }catch(err){ $("fph-msg").textContent="Couldn't upload that photo. Please try a different one."; } });
+$("fph-rm").addEventListener("click",async()=>{ if(!confirm("Remove your family photo from the directory?")) return;
+  const old=D.myPhoto; const { error } = await sb.rpc("set_family_photo",{path:null}); if(error) return alert("Couldn't remove it. Please try again.");
+  if(old) await sb.storage.from("family-photos").remove([old]); D.myPhoto=null; D.dir=null; drawMyPhoto(); $("fph-msg").textContent="Removed."; });
+$("f-add").addEventListener("click",()=>$("f-people").insertAdjacentHTML("beforeend",personHtml()));
+$("f-people").addEventListener("click",e=>{ const r=e.target.closest(".rm"); if(r&&confirm("Remove this person from your family?")) r.closest(".person").remove(); });
+$("ff").addEventListener("submit",async e=>{ e.preventDefault(); const b=$("f-save"); b.disabled=true; $("f-msg").textContent="Saving…";
+  const people=[...document.querySelectorAll("#f-people .person")].map(el=>{ const o={pid:el.dataset.pid}; el.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim());
+    o.working=el.querySelector('[data-w="working"]').checked; o.wsince=el.querySelector('[data-w="wsince"]').value; o.wuntil=el.querySelector('[data-w="wuntil"]').value; return o; });
+  const { error } = await sb.rpc("save_my_profile",{info:{phone:$("f-phone").value.trim(),email:$("f-email").value.trim(),eircode:$("f-eir").value.trim(),address:$("f-addr").value.trim(),anniv:$("f-anniv").value,consent:$("f-consent").checked,people}});
+  b.disabled=false; $("f-msg").textContent=error?"Couldn't save. Please try again.":"Saved. Any change to working details is now waiting for approval."; if(!error){ D.dir=null; loadFamily(); checkNudge(); } });
+
+/* ---------- tabs ---------- */
+const loaders={worship:()=>window.SPFWorship&&SPFWorship.open(),directory:loadDir,family:()=>{ loadFamily(); loadGiving(); },accounts:loadAccounts,access:loadAccess};
+function famSwitch(w){ document.querySelectorAll("#fsw [data-fs]").forEach(b=>b.setAttribute("aria-selected",b.dataset.fs===w)); $("fam-det").hidden=w!=="det"; $("giving").hidden=w!=="giv"; }
+$("fsw").addEventListener("click",e=>{ const b=e.target.closest("[data-fs]"); if(b) famSwitch(b.dataset.fs); });
+function show(t){ if(t==="giving"){ t="family"; famSwitch("giv"); } else if(t==="family") famSwitch("det"); if(t==="events") t="home"; if(t==="accounts"&&document.body.classList.contains("no-acc")) t="home"; if(t==="worship"&&!document.body.classList.contains("has-worship")) t="home"; if(t==="treasurer"&&!document.body.classList.contains("is-tr")) t="home";
+  document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  $("ob").classList.toggle("on",!!document.querySelector(`#om [data-t="${t}"]`)&&(t!=="accounts"||innerWidth<=700)); closeOffice();
+  document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==t); if(loaders[t]) loaders[t](); scrollTo(0,0); }
+function closeOffice(){ $("om").hidden=true; $("ob").setAttribute("aria-expanded","false"); }
+document.querySelector(".tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(b) return show(b.dataset.t);
+  if(e.target.closest("#ob")){ const o=$("om").hidden; $("om").hidden=!o; $("ob").setAttribute("aria-expanded",String(o)); } });
+document.addEventListener("click",e=>{ if(!e.target.closest("#office")) closeOffice(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOffice(); });
+sb.auth.onAuthStateChange(ev=>{ if(ev==="SIGNED_OUT") location.replace("index.html"); });
+start();
+</script>
+<script src="print.js?v=9"></script><script src="present.js?v=8"></script><script src="treasurer.js?v=19"></script>
+<script src="quiz.js?v=4"></script>
+<script src="worship.js?v=2"></script>
+<script src="app-notify.js?v=2"></script>
+<script src="/assets/promise.js?v=2"></script>
+<script src="home-week.js?v=1"></script>
+<script src="newyear.js?v=1"></script><!-- new year -->
+</body>
+</html>
