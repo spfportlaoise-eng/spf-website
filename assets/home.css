@@ -254,3 +254,5 @@ footer .fine{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-
 .promise h3{font-family:var(--serif);font-size:26px;line-height:1.2;color:var(--db);margin:6px 0 6px}
 .promise p{margin:0;color:var(--mute);line-height:1.5}
 .promise .btn{flex:none;margin:0}
+
+.has-vcard #v-text,.has-vcard #v-text + .ref,.has-vcard #v-ml,.has-vcard #v-mlr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

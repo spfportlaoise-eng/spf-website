@@ -36,7 +36,7 @@ function homeCard(){ const el=$("app-card"); if(!el) return; let h="";
     h=card(`<h3 style="margin:0">Get the SPF app</h3>${android?(deferred?`<p class="small muted" style="margin:4px 0 10px">Put SPF on your home screen. It opens like an app and can tell you about new notices and your worship Sundays.</p><button class="btn gold" id="ap-inst">Install the app</button>`
       :`<p class="small muted" style="margin:4px 0 0">In Chrome, tap <b>⋮</b> at the top right, then <b>Install app</b> or <b>Add to Home screen</b>.</p>`)
       :`<p class="small muted" style="margin:4px 0 6px">It opens like an app and can send you notifications.</p><ol class="small" style="margin:0;padding-left:20px;line-height:1.8"><li>Tap ${shareIc} <b>Share</b> at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open SPF from the new icon and turn on notifications</li></ol>`}
-      <button class="link small" id="ap-later" style="margin-top:8px">Not now</button>`);
+      <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap"><a class="small" href="/app/" style="font-weight:700">Step-by-step guide</a><button class="link small" id="ap-later">Not now</button></div>`);
   } else if(canPush&&ready&&PUB&&!SUB&&Notification.permission==="default"&&!quiet&&(standalone()||!iOS)){
     h=card(`<h3 style="margin:0">Turn on notifications</h3><p class="small muted" style="margin:4px 0 10px">Hear about new notices, the Bible quiz, and your worship Sundays. You choose what, under My family.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn gold" id="ap-on">Turn on</button><button class="link small" id="ap-later">Not now</button></div>`);

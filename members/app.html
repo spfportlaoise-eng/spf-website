@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPF">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Sans+Malayalam:wght@400;500&display=swap">
 <link rel="stylesheet" href="m.css">
 <style>
 .mtop{background:linear-gradient(180deg,#0B4A66,#002F45);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
@@ -41,6 +41,7 @@ body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:n
 .om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
 .om[hidden]{display:none}
 #share-card[hidden],#app-card[hidden],#nf-card[hidden]{display:none!important}
+.has-vcard #v-text,.has-vcard #v-text + .ref,.has-vcard #v-ml,.has-vcard #v-mlr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bdg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .bd{background:var(--ash-l);border-radius:12px;padding:10px 12px;min-width:0}
 .bd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -962,7 +963,7 @@ start();
 </script>
 <script src="print.js?v=9"></script><script src="present.js?v=8"></script><script src="treasurer.js?v=19"></script>
 <script src="quiz.js?v=4"></script>
-<script src="worship.js?v=1"></script>
-<script src="app-notify.js?v=1"></script>
+<script src="worship.js?v=2"></script>
+<script src="app-notify.js?v=2"></script>
 </body>
 </html>
