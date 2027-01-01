@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://www.shalomprayerfellowship.ie/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Sans+Malayalam:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/home.css?v=1798600000">
+<link rel="stylesheet" href="assets/home.css?v=1798610000">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Church","name":"Shalom Prayer Fellowship Church of God","url":"https://www.shalomprayerfellowship.ie/","logo":"https://www.shalomprayerfellowship.ie/assets/icon-512.png","image":"https://www.shalomprayerfellowship.ie/assets/share.jpg","telephone":"+353894234944",
 "address":{"@type":"PostalAddress","streetAddress":"9 Well Road, above VetCare, Kylekiproe","addressLocality":"Portlaoise","addressRegion":"Co. Laois","postalCode":"R32 CRC0","addressCountry":"IE"},
@@ -70,6 +70,21 @@
   </div>
 </section>
 
+
+<section class="verse" id="votd">
+  <div class="wrap vgrid">
+  <div class="vleft">
+    <span class="eyebrow">Verse for today</span>
+    <blockquote id="v-text"></blockquote>
+    <div class="ref"><span id="v-ref"></span> <span id="v-ver" style="font-weight:500;letter-spacing:0;color:var(--mute);font-size:13px">KJV</span></div>
+    <blockquote id="v-ml" lang="ml" hidden style="font-style:normal;font-size:clamp(19px,2.3vw,25px);line-height:1.6;margin-top:26px"></blockquote>
+    <div class="ref" id="v-mlr" hidden><span id="v-mlref"></span> <span id="v-mlver" style="font-weight:500;letter-spacing:0;color:var(--mute);font-size:13px"></span></div>
+    <div style="margin-top:14px"><a id="v-link" class="ref" style="display:inline" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a></div>
+    <div id="v-cr" hidden style="font-size:13px;opacity:.7;margin:12px auto 0;max-width:640px"></div>
+  </div>
+  <div class="vright"><span class="eyebrow">A promise for you</span><div data-promise style="margin-top:16px"></div></div>
+  </div>
+</section>
 
 <section class="story" id="about">
   <div class="wrap">
@@ -128,19 +143,6 @@
       <article class="evrow"><div class="dt"><b>27</b><span>Dec</span></div><div><h3>Last Sunday of the year</h3><p>Worship, testimonies and thanks as we close 2026 together.</p><div class="meta">Sunday · usual service times</div></div><a href="#" class="ics" data-t="Sunday worship, SPF" data-s="20261227T100000" data-e="20261227T123000" data-d="Last Sunday of the year. Sunday School from 8:45am.">Add to calendar</a></article>
       <article class="evrow"><div class="dt yr"><b>2027</b><span>Date soon</span></div><div><h3>SPF Bible Quiz</h3><p>Our church-wide Bible quiz is back. Study the passages, form your team and join in.</p><div class="meta">Details coming soon</div></div><span></span></article>
     </div>
-  </div>
-</section>
-
-<section class="verse" id="votd">
-  <div class="wrap">
-    <span class="eyebrow">Verse for today</span>
-    <blockquote id="v-text"></blockquote>
-    <div class="ref"><span id="v-ref"></span> <span id="v-ver" style="font-weight:500;letter-spacing:0;color:var(--mute);font-size:13px">KJV</span></div>
-    <blockquote id="v-ml" lang="ml" hidden style="font-style:normal;font-size:clamp(19px,2.3vw,25px);line-height:1.6;margin-top:26px"></blockquote>
-    <div class="ref" id="v-mlr" hidden><span id="v-mlref"></span> <span id="v-mlver" style="font-weight:500;letter-spacing:0;color:var(--mute);font-size:13px"></span></div>
-    <div style="margin-top:14px"><a id="v-link" class="ref" style="display:inline" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a></div>
-    <div id="v-cr" hidden style="font-size:13px;opacity:.7;margin:12px auto 0;max-width:640px"></div>
-    <div class="promise"><div><span class="eyebrow">A promise for you</span><h3>Pick a promise card</h3><p>Draw a promise from the Bible to carry with you this week.</p></div><a class="btn gold" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener">Open a promise card</a></div>
   </div>
 </section>
 
@@ -273,5 +275,6 @@ document.querySelectorAll(".ics").forEach(a=>a.addEventListener("click",e=>{ e.p
   d.addEventListener("click",e=>{ if(e.target===d) d.close(); }); })();
 </script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});</script>
+<script src="/assets/promise.js?v=1"></script>
 </body>
 </html>

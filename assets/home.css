@@ -256,3 +256,11 @@ footer .fine{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-
 .promise .btn{flex:none;margin:0}
 
 .has-vcard #v-text,.has-vcard #v-text + .ref,.has-vcard #v-ml,.has-vcard #v-mlr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* verse and promise side by side, straight after the welcome */
+.verse{padding:64px 0}
+.verse .vgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;text-align:left}
+.verse .vleft blockquote{margin-left:0;margin-right:0}
+.verse .vleft #v-cr{margin-left:0!important}
+.verse .vright{text-align:center}
+@media(max-width:900px){.verse .vgrid{grid-template-columns:1fr;gap:44px;text-align:center}.verse .vleft blockquote{margin-left:auto;margin-right:auto}.verse .vleft #v-cr{margin-left:auto!important}}
