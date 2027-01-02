@@ -7,13 +7,14 @@
 <title>Members · Shalom Prayer Fellowship</title>
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/vcard.css?v=1">
 <meta name="theme-color" content="#002F45">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPF">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Noto+Sans+Malayalam:wght@400;500&display=swap">
 <link rel="stylesheet" href="m.css">
 <style>
 .mtop{background:linear-gradient(180deg,#0B4A66,#002F45);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
@@ -41,12 +42,22 @@ body.no-acc [data-t="accounts"],body.no-acc section[data-p="accounts"]{display:n
 .om{position:absolute;right:0;top:calc(100% - 2px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,47,69,.16);min-width:210px;padding:6px;display:grid;z-index:40}
 .om[hidden]{display:none}
 #share-card[hidden],#app-card[hidden],#nf-card[hidden]{display:none!important}
+.side-pair{text-align:center}
+.side-pair .k2{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--earth-d,#9a6a1f)}
+.side-pair .vc{margin-top:12px}
+.side-pair .vc-face{padding:30px 24px 22px;border-radius:22px}
+.side-pair .vc-sw{height:56px;margin-top:12px}.side-pair .vc-sw button{font-size:15px}
+.side-pair .vc-foot{font-size:13.5px}
+.nf[hidden]{display:none!important}
+
+.has-vcard #v-text,.has-vcard #v-text + .ref,.has-vcard #v-ml,.has-vcard #v-mlr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bdg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .bd{background:var(--ash-l);border-radius:12px;padding:10px 12px;min-width:0}
 .bd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd small{color:var(--mute);font-size:13px}
 .bdd{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--earth-d,#9a6a1f);margin-bottom:2px}
 .bd.now{background:#fbefd9;outline:1.5px solid #f0d49c}
+.wish{display:block;margin-top:8px;border:0;border-radius:999px;background:#25D366;color:#fff;font:800 13px 'Nunito Sans',sans-serif;padding:7px 12px;cursor:pointer}
 .bdm summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--db);margin-top:10px;list-style:none}
 .bdm summary::-webkit-details-marker{display:none}.bdm[open] summary{display:none}
 @media(max-width:520px){.bd{padding:8px 10px}.bd b{font-size:14px}}
@@ -308,14 +319,16 @@ dialog img{border-radius:12px;max-height:85vh}
 
 <section data-p="home">
   <div class="hello"><div><h1 id="greet"></h1><p id="today"></p></div></div>
+  <div id="ny" hidden></div><!-- new year -->
+  <div class="wk" id="wk" hidden></div>
   <div class="card" id="app-card" hidden style="margin-bottom:20px;border-color:#E3A750"></div>
   <div class="card" id="share-card" hidden style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(135deg,#0B4A66,#002F45);color:#fff;border:0;margin-bottom:20px">
     <div style="min-width:0"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E3A750;font-weight:700;margin:0 0 4px">Church accounts</p><h3 style="color:#fff;margin:0" id="share-t"></h3><p class="small" style="color:#cfe0dc;margin:4px 0 0" id="share-s"></p></div>
     <button class="btn gold" id="share-go" style="min-height:48px">View the presentation</button></div>
   <div class="g2">
     <div class="stack">
-      <div class="card"><h3>Notices</h3><div id="notices"></div>
-        <form class="staff nf" id="nf">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Notices</h3><button type="button" class="btn sm line staff" id="nf-open">+ Post a notice</button></div><div id="notices" style="margin-top:10px"></div>
+        <form class="staff nf" id="nf" hidden>
           <label class="field">New notice<input id="n-t" maxlength="200" placeholder="e.g. Sunday School resumes on 3 January"></label>
           <div style="display:flex;gap:10px;align-items:center"><label class="small"><input type="checkbox" id="n-p"> Pin to top</label><button class="btn sm" style="margin-left:auto">Post</button></div>
         </form>
@@ -336,8 +349,20 @@ dialog img{border-radius:12px;max-height:85vh}
     </form></div></details></div>
     </div>
     <div class="stack">
-      <div class="card verse"><div class="k">Verse for today</div><blockquote id="v-text"></blockquote><div class="ref"><span id="v-ref"></span> · <span id="v-ver">KJV</span></div><blockquote id="v-ml" lang="ml" hidden style="font-size:17px;line-height:1.6;margin-top:16px"></blockquote><div class="ref" id="v-mlr" hidden><span id="v-mlref"></span> · <span id="v-mlver"></span></div><div class="ref" style="margin-top:10px"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener" style="color:inherit">Read on Bible.com</a></div><div id="v-cr" class="small" hidden style="opacity:.75;margin:8px 0 0"></div></div>
-      <a class="card promise" href="https://www.promisecard.co/shalom-prayer-fellowship" target="_blank" rel="noopener"><span class="pk">A promise for you</span><b>Open your promise card</b><span class="small">Slide to reveal a promise from the Bible, just for you today.</span><span class="pgo">Open →</span></a>
+      <div class="side-pair">
+        <span class="k2">Verse for today</span>
+        <div class="vc" id="vc" role="button" tabindex="0" aria-label="Verse for today. Press to switch between English and Malayalam.">
+          <div class="vc-in">
+            <div class="vc-face vc-en"><span class="sh"></span><blockquote id="v-text"></blockquote><div class="vc-ref"><span id="v-ref"></span> <span id="v-ver">KJV</span></div><small>SHALOM PRAYER FELLOWSHIP</small></div>
+            <div class="vc-face vc-ml" lang="ml" aria-hidden="true"><span class="sh"></span><blockquote id="v-ml"></blockquote><div class="vc-ref"><span id="v-mlref"></span> <span id="v-mlver"></span></div><small>ഷാലോം പ്രെയർ ഫെലോഷിപ്പ്</small></div>
+          </div>
+        </div>
+        <div class="vc-sw" id="vc-sw" hidden role="group" aria-label="Language"><span class="vc-pick"></span><button type="button" data-vl="en" aria-pressed="true">English</button><button type="button" data-vl="ml" aria-pressed="false">മലയാളം</button></div>
+        <div class="vc-foot"><a id="v-link" href="https://www.bible.com/verse-of-the-day" target="_blank" rel="noopener">Read on Bible.com</a><span id="v-crsep" hidden> · </span><span id="v-cr" hidden></span></div>
+        <span id="v-mlr" hidden></span>
+        <span class="k2" style="margin-top:28px">A promise for you</span>
+      <div data-promise data-size="small" style="margin-top:12px"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -483,14 +508,26 @@ async function showVerse(els){ let [en,ml]=await Promise.all([getVotd("en"),getV
   if(!en){ const d=new Date(), day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5), f=VERSES[day%VERSES.length];
     en={text:f[1],reference:f[0],version:"KJV",link:"https://www.bible.com/verse-of-the-day",copyright:""}; ml=null; }
   if(ml&&en.passage_id&&ml.passage_id!==en.passage_id) ml=null;
-  els.text.textContent="\u201C"+en.text+"\u201D"; els.ref.textContent=en.reference.toUpperCase(); els.ver.textContent=en.version; els.link.href=en.link;
-  els.ml.hidden=els.mlr.hidden=!ml;
-  if(ml){ els.ml.textContent="\u201C"+ml.text+"\u201D"; els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
-  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length;
+  const q=t=>/^[\u2018\u201C"']/.test(t)?t:"\u201C"+t+"\u201D";
+  els.text.textContent=q(en.text); els.ref.textContent=en.reference.toUpperCase(); els.ver.textContent=en.version; els.link.href=en.link;
+  els.mlr.hidden=!ml;
+  if(ml){ els.ml.textContent=q(ml.text); els.mlref.textContent=ml.reference; els.mlver.textContent=ml.version; }
+  { const fit=(el,t,big,small,k)=>el.style.fontSize=`${Math.max(small,Math.min(big,big-(t.length-90)/k))}px`; fit(els.text,en.text,26,17,12); if(ml) fit(els.ml,ml.text,21,15,14); vcSetup(!!ml); }
+  const cr=[en,ml].filter(v=>v&&v.copyright); els.cr.replaceChildren(); els.cr.hidden=!cr.length; { const sp=$("v-crsep"); if(sp) sp.hidden=!cr.length; }
   if(cr.length){ const d=document.createElement("details"), s=document.createElement("summary");
     s.textContent="Scripture copyright"; s.style.cssText="cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px"; d.append(s);
     cr.forEach(v=>{ const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:12px;line-height:1.5"; p.textContent=v.copyright; d.append(p); });
     els.cr.append(d); } }
+/* verse card: hover (computer) or tap (phone) to turn it over to Malayalam */
+function vcSetup(hasMl){ const vc=$("vc"), sw=$("vc-sw"); if(!vc||!hasMl||vc.dataset.ready) return; vc.dataset.ready=1; vc.classList.add("has-ml"); sw.hidden=false;
+  const hover=matchMedia("(hover:hover)").matches; let pinned=null; vc.title=hover?"Hover for Malayalam":"Tap for Malayalam";
+  const show=l=>{ vc.classList.toggle("flip",l==="ml"); sw.classList.toggle("on-ml",l==="ml"); sw.querySelectorAll("[data-vl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vl===l));
+    vc.querySelector(".vc-en").setAttribute("aria-hidden",l==="ml"); vc.querySelector(".vc-ml").setAttribute("aria-hidden",l!=="ml"); };
+  const cur=()=>vc.classList.contains("flip")?"ml":"en";
+  if(hover){ vc.addEventListener("mouseenter",()=>{ if(!pinned) show("ml"); }); vc.addEventListener("mouseleave",()=>{ if(!pinned) show("en"); }); }
+  vc.addEventListener("click",()=>{ pinned=cur()==="en"?"ml":"en"; show(pinned); });
+  vc.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pinned=cur()==="en"?"ml":"en"; show(pinned); } });
+  sw.addEventListener("click",e=>{ const b=e.target.closest("[data-vl]"); if(b){ pinned=b.dataset.vl; show(pinned); } }); }
 const VERSES=[["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Proverbs 3:5-6","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."],["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["1 Thessalonians 5:16-18","Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you."],["Numbers 6:24-25","The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee."],["Lamentations 3:22-23","It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."]];
 
 async function start(){
@@ -500,7 +537,7 @@ async function start(){
   $("loading").hidden=true;
   if(!data||!data.length) return requestFlow(session.user.email);
   ME=data[0]; if(ME.role==="media") return location.replace("/quiz/host.html"); $("app").hidden=false;
-  window.SPF_ME=ME; if(window.SPFWorship) SPFWorship.init(ME.email); if(window.SPFNotify) SPFNotify.init();
+  window.SPF_ME=ME; if(window.SPFWorship) window.SPF_WINIT=SPFWorship.init(ME.email); if(window.SPFNotify) SPFNotify.init();
   const staff=["treasurer","secretary","pastor","committee"].includes(ME.role);
   document.body.classList.toggle("is-staff",staff);
   /* only the treasurer sees the accounts before they're released */
@@ -519,6 +556,8 @@ async function start(){
   $("today").textContent=`${DAY[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
   showVerse({text:$("v-text"),ref:$("v-ref"),ver:$("v-ver"),link:$("v-link"),cr:$("v-cr"),ml:$("v-ml"),mlr:$("v-mlr"),mlref:$("v-mlref"),mlver:$("v-mlver")});
   await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge(),loadShare()]);
+  if(window.SPFNewYear) SPFNewYear.show(); if(window.SPFHome) SPFHome.run();
+  if(location.hash==="#access"&&document.body.classList.contains("is-admin")){ show("access"); history.replaceState(null,"",location.pathname+location.search); }
 }
 
 
@@ -549,6 +588,7 @@ async function loadNotices(){
   const staff=document.body.classList.contains("is-staff");
   $("notices").innerHTML=(data||[]).map(n=>`<div class="row"><div class="grow"><b>${esc(n.title)}${n.pinned?'<span class="pin">Pinned</span>':""}</b><small>${esc(n.by_name||"Church office")} · ${ago(n.created_at)}</small></div>${staff?`<button class="link" data-dn="${n.id}">Remove</button>`:""}</div>`).join("")||empty("No notices right now.");
 }
+$("nf-open").addEventListener("click",()=>{ const f=$("nf"); f.hidden=!f.hidden; $("nf-open").textContent=f.hidden?"+ Post a notice":"Cancel"; if(!f.hidden) $("n-t").focus(); });
 $("nf").addEventListener("submit",async e=>{ e.preventDefault(); const t=$("n-t").value.trim(); if(!t) return;
   const { error } = await sb.from("notices").insert({title:t,pinned:$("n-p").checked}); if(error) return alert("Couldn't post that notice.");
   e.target.reset(); loadNotices(); });
@@ -608,7 +648,8 @@ async function loadDays(){
   const { data } = await sb.rpc("upcoming_days"); const t=new Date(); t.setHours(0,0,0,0);
   const list=(data||[]).map(r=>{ const [m,d]=r.md.split("-").map(Number); let x=new Date(t.getFullYear(),m-1,d); if(x<t) x=new Date(t.getFullYear()+1,m-1,d); return {...r,x,off:Math.round((x-t)/864e5)}; })
     .filter(r=>r.off<=14).sort((a,b)=>a.off-b.off);
-  const tile=r=>`<div class="bd${r.off===0?" now":""}"><span class="bdd">${r.off===0?"Today":r.off===1?"Tomorrow":`${r.x.getDate()} ${MON[r.x.getMonth()]}`}</span><b>${esc(r.name)}</b><small>${r.kind==="birthday"?(r.turns?`Turns ${r.turns}`:"Birthday"):"Anniversary"}</small></div>`;
+  const tile=r=>`<div class="bd${r.off===0?" now":""}"><span class="bdd">${r.off===0?"Today":r.off===1?"Tomorrow":`${r.x.getDate()} ${MON[r.x.getMonth()]}`}</span><b>${esc(r.name)}</b><small>${r.kind==="birthday"?(r.turns?`Turns ${r.turns}`:"Birthday"):"Anniversary"}</small>${r.off===0?`<button type="button" class="wish" data-wish="${esc(r.name)}|${r.kind}">Send wishes</button>`:""}</div>`;
+  window.SPF_DAYS=list;
   const N=matchMedia("(max-width:520px)").matches?4:6, more=list.length-N;
   $("bdays").innerHTML=list.length?`<div class="bdg">${list.slice(0,N).map(tile).join("")}</div>${more>0?`<details class="bdm"><summary>Show ${more} more</summary><div class="bdg">${list.slice(N).map(tile).join("")}</div></details>`:""}`:`<p class="small muted">None in the next two weeks.</p>`;
 }
@@ -963,6 +1004,9 @@ start();
 <script src="print.js?v=9"></script><script src="present.js?v=8"></script><script src="treasurer.js?v=19"></script>
 <script src="quiz.js?v=4"></script>
 <script src="worship.js?v=2"></script>
-<script src="app-notify.js?v=1"></script>
+<script src="app-notify.js?v=2"></script>
+<script src="/assets/promise.js?v=2"></script>
+<script src="home-week.js?v=1"></script>
+<script src="newyear.js?v=1"></script><!-- new year -->
 </body>
 </html>
