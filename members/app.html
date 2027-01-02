@@ -319,6 +319,7 @@ dialog img{border-radius:12px;max-height:85vh}
 
 <section data-p="home">
   <div class="hello"><div><h1 id="greet"></h1><p id="today"></p></div></div>
+  <div id="ny" hidden></div><!-- new year -->
   <div class="wk" id="wk" hidden></div>
   <div class="card" id="app-card" hidden style="margin-bottom:20px;border-color:#E3A750"></div>
   <div class="card" id="share-card" hidden style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(135deg,#0B4A66,#002F45);color:#fff;border:0;margin-bottom:20px">
@@ -555,7 +556,7 @@ async function start(){
   $("today").textContent=`${DAY[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}`;
   showVerse({text:$("v-text"),ref:$("v-ref"),ver:$("v-ver"),link:$("v-link"),cr:$("v-cr"),ml:$("v-ml"),mlr:$("v-mlr"),mlref:$("v-mlref"),mlver:$("v-mlver")});
   await Promise.all([loadNotices(),loadEvents(),loadPrayer(),loadDays(),checkNudge(),loadShare()]);
-  if(window.SPFHome) SPFHome.run();
+  if(window.SPFNewYear) SPFNewYear.show(); if(window.SPFHome) SPFHome.run();
 }
 
 
@@ -1005,5 +1006,6 @@ start();
 <script src="app-notify.js?v=2"></script>
 <script src="/assets/promise.js?v=2"></script>
 <script src="home-week.js?v=1"></script>
+<script src="newyear.js?v=1"></script><!-- new year -->
 </body>
 </html>
